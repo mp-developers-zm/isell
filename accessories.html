@@ -6,7 +6,7 @@
 <title>iSell Accessories</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://asctcxkbhfigfdggksgi.supabase.co; connect-src 'self' https://asctcxkbhfigfdggksgi.supabase.co; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://asctcxkbhfigfdggksgi.supabase.co; connect-src 'self' https://asctcxkbhfigfdggksgi.supabase.co; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>if(window.top!==window.self){document.documentElement.innerHTML='';throw new Error('framed')}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -575,7 +575,7 @@ function editForm(id){const p=id?C.pmap[id]:{name:'',brand:'',cat:'Earphones & h
   $('#pf').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),o={...(id?strip(p):{}),id:id||uniq(slug(fd.get('brand')+' '+fd.get('name'))),name:fd.get('name').trim(),brand:fd.get('brand').trim(),cat:fd.get('cat'),cost:+fd.get('cost')||0,price:+fd.get('price')||0,min:+fd.get('min')||0,sku:fd.get('sku').trim(),barcode:(fd.get('barcode')||'').trim(),active:!!fd.get('active'),note:p.note||''};
     if(await saveProduct(o)){if(!id){const lines=STORES.map(s=>({s:s.id,q:+fd.get('o_'+s.id)||0})).filter(x=>x.q>0);for(const x of lines)await put('moves',{type:'opening',ts:Date.now(),store:x.s,by:staff||'–',note:'Opening stock',lines:[{pid:o.id,qty:x.q}]})}closePanel();toast('Saved')}}}
 const uniq=id=>{let k=id,i=2;while(C.pmap[k])k=id+'-'+i++;return k};
-function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='acc-xlsx-0.20.3.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function importFile(file){if(!file)return;try{await loadXLSX()}catch(e){return toast('Could not load the Excel reader')}
   const wb=XLSX.read(await file.arrayBuffer());const rows=[];for(const n of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});let h=-1,cols={};
     for(let i=0;i<Math.min(a.length,15);i++){const r=a[i].map(x=>String(x).toLowerCase().trim());const d=r.findIndex(x=>/^(desc|description|name|item|product)/.test(x));if(d>=0){h=i;cols={name:d,qty:r.findIndex(x=>/^(qty|quantity|stock)$/.test(x)),price:r.findIndex(x=>/selling|^price/.test(x)),cost:r.findIndex(x=>/cost|buy|last price/.test(x)),brand:r.findIndex(x=>x==='brand'),cat:r.findIndex(x=>/categ/.test(x)),store:r.findIndex(x=>/shop|store|branch/.test(x))};break}}
