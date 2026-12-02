@@ -596,9 +596,9 @@ function logo3D(cls = '', live = false){
 
 /* ---------- state ---------- */
 const A = { session:null, me:null, demo:false, tab:'overview', anim:true,
-  orders:[], products:[], codes:[], settings:{}, staff:{}, log:[], admins:[], txns:[], stockLog:[], loyalty:[], messages:[], quotes:[], quotesOk:false, subs:[], campaigns:[], costs:{}, members:[],
+  orders:[], products:[], codes:[], settings:{}, staff:{}, log:[], admins:[], txns:[], stockLog:[], loyalty:[], messages:[], subs:[], campaigns:[], costs:{}, members:[],
   period:30, of:{ status:'all', q:'', pay:'all', deliv:'all', range:'all', sort:'created_at', dir:-1 }, cf:{ q:'', sort:'spent', view:'customers' }, pf:{ q:'', cat:'all' },
-  payf:{ s:'pending', q:'' }, txf:{ k:'all', r:'30', q:'' }, skf:{ q:'', cat:'all', low:false, counts:{}, lows:{} }, lyf:{ q:'' }, mf:{ s:'new', sel:null }, qf:{ s:'new', sel:null }, rp:{ p:'month' },
+  payf:{ s:'pending', q:'' }, txf:{ k:'all', r:'30', q:'' }, skf:{ q:'', cat:'all', low:false, counts:{}, lows:{} }, lyf:{ q:'' }, mf:{ s:'new', sel:null }, rp:{ p:'month' },
   pos:{ items:[], method:'cash', name:'', phone:'', ref:'' }, camp:{ audience:'both', title:'', body:'', picks:[], sent:{} },
   sel:new Set(), sound:store.get('isell.admin.sound') !== false, newIds:new Set(), moreOpen:false, pillY:null };
 
@@ -631,12 +631,12 @@ const Q = {
   orders:'orders?select=*,order_items(*)&order=created_at.desc&limit=3000', products:'products?select=*&order=sort.asc,name.asc', codes:'promo_codes?select=*&order=created_at.desc',
   settings:'settings?select=*&id=eq.1', staff:'staff_settings?select=*&id=eq.1', log:'admin_log?select=*&order=id.desc&limit=300', admins:'admins?select=name,role,created_at',
   txns:'transactions?select=*&order=at.desc&limit=3000', stockLog:'stock_log?select=*&order=id.desc&limit=300', loyalty:'loyalty?select=*&order=points.desc',
-  messages:'messages?select=*&order=at.desc&limit=500', quotes:'quote_requests?select=*&order=at.desc&limit=500', subs:'subscribers?select=*&order=at.desc', campaigns:'campaigns?select=*&order=at.desc&limit=60', costs:'product_costs?select=*', members:'members?select=name,phone,created_at,marketing_ok&order=created_at.desc'
+  messages:'messages?select=*&order=at.desc&limit=500', subs:'subscribers?select=*&order=at.desc', campaigns:'campaigns?select=*&order=at.desc&limit=60', costs:'product_costs?select=*', members:'members?select=name,phone,created_at,marketing_ok&order=created_at.desc'
 };
 async function load(...keys){
   if (A.demo) return;
   const res = await Promise.all(keys.map(k => api(Q[k]).catch(e => { console.warn(k, e.message); return null; })));
-  keys.forEach((k, i) => { const v = res[i]; if (v == null) return; if (k === 'quotes') A.quotesOk = true;
+  keys.forEach((k, i) => { const v = res[i]; if (v == null) return;
     if (k === 'settings') A.settings = v[0] || {}; else if (k === 'staff') A.staff = v[0] || {}; else if (k === 'costs') A.costs = Object.fromEntries(v.map(c => [c.product_id, c.cost])); else A[k] = v; });
 }
 const loadAll = () => load(...Object.keys(Q));
@@ -648,7 +648,6 @@ async function poll(){
     if (fresh.length){ A.orders = [...fresh, ...A.orders]; fresh.forEach(o => A.newIds.add(o.id)); chime(); toast(`New order ${fresh[0].order_no} · ${fmt(fresh[0].total)}`); }
     if (msgs.length){ A.messages = [...msgs, ...A.messages]; if (!fresh.length){ chime(); toast(`New message from ${msgs[0].name}`); } }
     if ((fresh.length || msgs.length) && !$('#drawer').classList.contains('on')) render(false);
-    if (A.quotesOk){ const qs = A.quotes[0] ? A.quotes[0].at : new Date(0).toISOString(); api('quote_requests?select=*&at=gt.' + encodeURIComponent(qs) + '&order=at.desc').then(n => { if (n && n.length){ A.quotes = [...n, ...A.quotes]; chime(); toast(`New quote request from ${n[0].name}`); if (!$('#drawer').classList.contains('on')) render(false); } }).catch(() => {}); }
   } catch (e) {}
 }
 let AC = null;
@@ -839,9 +838,9 @@ const NAMES = Object.fromEntries(NAVG.flatMap(g => g[1]));
 const SUBS = { overview:'How the shop is doing.', orders:'Every website order. Customers see the status when they track their order.', payments:'Check the money arrived, then confirm or decline. Confirmed payments go into revenue, stock and points.',
   pos:'Record walk-in sales so they count in revenue, stock and Rewards points.', txns:'Every confirmed payment, in-store sale, refund and points change.', products:'Prices, stock, “New in” and what shows on the website.',
   stock:'Count what’s on the shelf, type it in, save. Sales take stock off by themselves.', codes:'Codes customers type at checkout.', promos:'Announcement bar, sales, the “New in” carousel and the Black Friday pop-up.',
-  customers:'Everyone who has ordered, and people who signed up for offers.', loyalty:'iSell Rewards points, by phone number.', messages:'Questions sent from the website’s “Ask iSell” form.', quotes:'Requests from the website’s “Request a quote” form for IT services. Price them, send the quote on WhatsApp and track what you win.',
+  customers:'Everyone who has ordered, and people who signed up for offers.', loyalty:'iSell Rewards points, by phone number.', messages:'Questions sent from the website’s “Ask iSell” form.', quotes:'Requests from the website’s “Request a quote” form for IT services.',
   campaigns:'Send offers on WhatsApp to people who said yes to hearing from iSell.', reports:'Money in, money out and profit.', settings:'Store details used across the website.', activity:'Who changed what, and when.' };
-const badges = () => ({ orders:A.orders.filter(o => o.status === 'new').length, payments:A.orders.filter(o => (o.payment_status || 'pending') === 'pending' && ['new','confirmed'].includes(o.status)).length, messages:A.messages.filter(m => m.status === 'new').length, quotes:A.quotes.filter(q => q.status === 'new').length, stock:A.products.filter(p => p.active && isLow(p)).length });
+const badges = () => ({ orders:A.orders.filter(o => o.status === 'new').length, payments:A.orders.filter(o => (o.payment_status || 'pending') === 'pending' && ['new','confirmed'].includes(o.status)).length, messages:A.messages.filter(m => m.status === 'new').length, stock:A.products.filter(p => p.active && isLow(p)).length });
 const MAIN4 = ['overview','orders','payments','products'];
 function render(anim = true){
   if (!A.me) return;
@@ -881,7 +880,7 @@ function topRight(){
     orders:snd + ref + `<button class="btn gh sm" data-act="ocsv">${I.dl}Export CSV</button>`, payments:ref + `<button class="btn gh sm" data-tab="txns">Transaction history</button>`,
     txns:`<button class="btn gh sm" data-act="txcsv">${I.dl}Export CSV</button>`, products:`<button class="btn pri sm" data-act="pnew">${I.plus}Add product</button>`,
     stock:`<button class="btn gh sm" data-act="skrecv">${I.plus}Stock received</button><button class="btn gh sm" data-act="skprint">${I.print}Count sheet</button><button class="btn gh sm" data-act="skcsv">${I.dl}CSV</button>`,
-    quotes:`<button class="btn gh sm" data-act="qcsv">${I.dl}Export CSV</button>`, codes:`<button class="btn pri sm" data-act="cnew">${I.plus}New code</button>`, customers:`<button class="btn gh sm" data-act="ccsv">${I.dl}Export CSV</button>`, reports:`<button class="btn gh sm" data-act="rcsv">${I.dl}Export CSV</button>`, messages:snd + ref };
+    codes:`<button class="btn pri sm" data-act="cnew">${I.plus}New code</button>`, customers:`<button class="btn gh sm" data-act="ccsv">${I.dl}Export CSV</button>`, reports:`<button class="btn gh sm" data-act="rcsv">${I.dl}Export CSV</button>`, messages:snd + ref };
   return T[A.tab] || '';
 }
 
@@ -892,10 +891,10 @@ VIEWS.overview = () => {
   const s = stats(cur), p = stats(prev), ser = series(cur, from, to), top = topProducts(cur).slice(0, 6), pays = groupBy(cur, 'payment'), dl = groupBy(cur, 'delivery');
   const tx = inRange(A.txns, from, to, 'at'), money = tx.filter(t => t.kind !== 'points').reduce((a, t) => a + t.amount, 0), instore = tx.filter(t => t.kind === 'instore').reduce((a, t) => a + t.amount, 0);
   const waiting = A.orders.filter(o => (o.payment_status || 'pending') === 'pending' && ['new','confirmed'].includes(o.status)), late = A.orders.filter(o => o.status === 'new' && now() - new Date(o.created_at) > 2 * 3600e3);
-  const low = A.products.filter(x => x.active && isLow(x)), cs = customers(), repeat = cs.filter(c => c.orders > 1).length, msgs = A.messages.filter(m => m.status === 'new'), qn = A.quotes.filter(q => q.status === 'new');
+  const low = A.products.filter(x => x.active && isLow(x)), cs = customers(), repeat = cs.filter(c => c.orders > 1).length, msgs = A.messages.filter(m => m.status === 'new');
   const label = A.period === 1 ? 'today' : A.period ? `last ${A.period} days` : 'all time', vs = A.period ? `vs previous ${A.period === 1 ? 'day' : A.period + ' days'}` : '';
   return `<div class="qa"><button class="btn pri" data-act="pnew">${I.plus}Add product</button><button class="btn gh" data-tab="pos">${I.pos}Record in-store sale</button><button class="btn gh" data-act="cnew">${I.codes}New code</button><button class="btn gh" data-tab="campaigns">${I.campaigns}New campaign</button></div>
-  ${late.length || low.length || msgs.length || qn.length ? `<div class="banner warn mt">${I.info}<span style="flex:1">${[late.length ? `${late.length} new order${late.length === 1 ? ' has' : 's have'} waited over 2 hours.` : '', low.length ? `${low.length} product${low.length === 1 ? ' is' : 's are'} low on stock.` : '', msgs.length ? `${msgs.length} unanswered message${msgs.length === 1 ? '' : 's'}.` : '', qn.length ? `${qn.length} quote request${qn.length === 1 ? '' : 's'} to price.` : ''].filter(Boolean).join(' ')}</span>${late.length ? `<button class="btn gh sm" data-go="orders" data-status="new">New orders</button>` : ''}${low.length ? `<button class="btn gh sm" data-go="stock" data-low="1">Low stock</button>` : ''}${msgs.length ? `<button class="btn gh sm" data-tab="messages">Messages</button>` : ''}${qn.length ? `<button class="btn gh sm" data-tab="quotes">Quote requests</button>` : ''}</div>` : ''}
+  ${late.length || low.length || msgs.length ? `<div class="banner warn mt">${I.info}<span style="flex:1">${[late.length ? `${late.length} new order${late.length === 1 ? ' has' : 's have'} waited over 2 hours.` : '', low.length ? `${low.length} product${low.length === 1 ? ' is' : 's are'} low on stock.` : '', msgs.length ? `${msgs.length} unanswered message${msgs.length === 1 ? '' : 's'}.` : ''].filter(Boolean).join(' ')}</span>${late.length ? `<button class="btn gh sm" data-go="orders" data-status="new">New orders</button>` : ''}${low.length ? `<button class="btn gh sm" data-go="stock" data-low="1">Low stock</button>` : ''}${msgs.length ? `<button class="btn gh sm" data-tab="messages">Messages</button>` : ''}</div>` : ''}
   <div class="kpis stagger mt">
     <div class="card kpi hov"><div class="k">Orders value, ${label}</div><div class="v num" ${kv(s.rev)}>${fmt(s.rev)}</div><div class="d">${delta(s.rev, p.rev)} ${vs}</div>${spark(ser.pts.map(x => x.rev))}</div>
     <div class="card kpi hov"><div class="k">Money received</div><div class="v num" ${kv(money)}>${fmt(money)}</div><div class="d">Confirmed payments and in-store, after refunds</div></div>
@@ -1165,36 +1164,8 @@ VIEWS.campaigns = () => { const c = A.camp, R = audience(c.audience), text = cam
     <div class="card mt"><div class="ch"><h3>Past campaigns</h3></div>${A.campaigns.length ? `<div class="tl">${A.campaigns.map(k => `<div><i></i><p><b>${esc(k.title)}</b> · ${k.sent_to} recipient${k.sent_to === 1 ? '' : 's'}<span>${dTime(k.at)} · ${esc(k.by_name || '')}</span></p></div>`).join('')}</div>` : '<p class="mut">None yet.</p>'}</div>`; };
 
 
-/* ---------- quote requests (IT services) ---------- */
-const QST = { new:'New', quoted:'Quoted', won:'Won', lost:'Lost' }, QCLS = { new:'new', quoted:'replied', won:'done', lost:'declined' };
-async function setQuote(id, row){
-  const q = A.quotes.find(x => x.id === id); if (!q) return; const before = { ...q };
-  Object.assign(q, row, { handled_by:A.me ? A.me.name : null, handled_at:new Date().toISOString() });
-  try { if (A.demo) logLocal('quote_' + (row.status || 'edit'), q.service, { name:q.name }); else await api('quote_requests?id=eq.' + id, { method:'PATCH', body:{ ...row, handled_by:q.handled_by, handled_at:q.handled_at }, prefer:'return=minimal' }); }
-  catch (e) { Object.assign(q, before); throw e; }
-}
-function quotesCsv(){
-  download(`isell-quote-requests-${dayKey(now())}.csv`, [['Date','Service','Name','Organisation','Phone','Email','When','Details','Status','Quoted (K)','Staff note','Handled by'],
-    ...A.quotes.map(q => [dTime(q.at), q.service, q.name, q.organisation, q.phone, q.email, q.timing, q.details, QST[q.status] || q.status, q.amount, q.note, q.handled_by])]);
-}
-VIEWS.quotes = () => {
-  if (!A.demo && !A.quotesOk) return `<div class="card"><div class="empty"><b>Quote requests aren’t saved here yet</b>The website’s “Request a quote” form already sends each request to iSell on WhatsApp or email. To keep them here as well, ask M&amp;P Developers to run the file <code>supabase/setup-quotes-and-categories.sql</code> once in Supabase, then refresh this page.</div></div>`;
-  const f = A.qf, L = A.quotes.filter(x => f.s === 'all' || x.status === f.s), q = A.quotes.find(x => x.id === f.sel) || L[0], c = s => A.quotes.filter(x => s === 'all' || x.status === s).length;
-  const sum = s => A.quotes.filter(x => x.status === s).reduce((a, x) => a + (+x.amount || 0), 0), decided = c('won') + c('lost');
-  const tpl = q ? [['Thanks, pricing it', `Hi ${first(q.name)}, this is iSell. Thanks for your quote request for ${q.service}. We are preparing your quotation and will send it to you shortly.`],
-    ['Ask for a visit', `Hi ${first(q.name)}, this is iSell. To give you an accurate quotation for ${q.service}, can one of our technicians call you or visit? Which day suits you?`],
-    +q.amount > 0 ? ['Send the quote', `Hi ${first(q.name)}, here is your iSell quotation for ${q.service}: ${fmt(+q.amount)}. Reply here to go ahead, or ask us anything.`] : null].filter(Boolean) : [];
-  return `<div class="stats stagger"><div class="card stat"><small>To price</small><b class="num">${c('new')}</b></div><div class="card stat"><small>Quoted, waiting</small><b class="num">${fmt(sum('quoted'))}</b></div><div class="card stat"><small>Won</small><b class="num">${fmt(sum('won'))}</b></div><div class="card stat"><small>Win rate</small><b class="num">${decided ? Math.round(c('won') / decided * 100) + '%' : '—'}</b></div></div>
-    <div class="filters"><div class="seg">${[['new','New'],['quoted','Quoted'],['won','Won'],['lost','Lost'],['all','All']].map(([k, n]) => `<button class="${f.s === k ? 'on' : ''}" data-qf="${k}">${n} <i>${c(k)}</i></button>`).join('')}</div></div>
-    ${A.quotes.length ? `<div class="inbox"><div class="list">${L.map(x => `<button class="msg glass ${q && x.id === q.id ? 'on' : ''} ${x.status === 'new' ? 'unread' : ''}" data-qsel="${x.id}"><b><span>${esc(x.name)}${x.organisation ? ` · ${esc(x.organisation)}` : ''}</span><span class="muted">${ago(x.at)}</span></b><p><em style="font-style:normal;font-weight:600;color:var(--ink,inherit)">${esc(x.service)}</em> · ${esc(x.details)}</p></button>`).join('') || '<p class="mut" style="padding:12px">Nothing here.</p>'}</div>
-    ${q ? `<div class="card"><div class="ch"><div><h3>${esc(q.service)}</h3><div class="muted">${esc(q.name)}${q.organisation ? ' · ' + esc(q.organisation) : ''} · ${dTime(q.at)}</div></div><div class="r"><span class="st ${QCLS[q.status] || ''}">${QST[q.status] || esc(q.status)}</span></div></div>
-      <div class="hbar" style="grid-template-columns:1fr auto;margin-bottom:10px"><span class="n num"><a href="tel:${esc(q.phone)}">${esc(q.phone)}</a>${q.email ? ` · <a href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Your iSell quotation: ' + q.service)}">${esc(q.email)}</a>` : ''}</span><span class="muted">${esc(q.timing || '')}</span></div>
-      <div class="bubble">${esc(q.details)}</div>
-      <h4 style="margin:18px 0 8px">Reply on WhatsApp</h4><div class="msgs">${tpl.map(([t, x]) => `<a href="${wa(q.phone, x)}" target="_blank" rel="noopener" class="btn gh sm" data-qreplied="${q.id}">${esc(t)}</a>`).join('')}</div>
-      <div class="two mt"><div class="f"><label for="qAmt">Quoted amount (K)</label><input id="qAmt" class="inp num" inputmode="numeric" value="${q.amount != null ? q.amount : ''}" placeholder="0"></div><div class="f"><label for="qNote">Staff note</label><textarea id="qNote" maxlength="500" rows="2">${esc(q.note || '')}</textarea></div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gh sm" data-qsave="${q.id}">Save</button>${q.status !== 'won' ? `<button class="btn pri sm" data-qstatus="won" data-qid="${q.id}">${I.check}Won</button>` : ''}${q.status !== 'lost' ? `<button class="btn gh sm" data-qstatus="lost" data-qid="${q.id}">Lost</button>` : ''}${q.status !== 'new' ? `<button class="btn gh sm" data-qstatus="new" data-qid="${q.id}">Reopen</button>` : ''}</div>
-      ${q.handled_by ? `<p class="mut mt">${esc(q.handled_by)} · ${dTime(q.handled_at)}</p>` : ''}</div>` : ''}</div>`
-    : '<div class="card"><div class="empty"><b>No quote requests yet</b>Requests from the website’s “Request a quote” form appear here. A sound plays when one arrives.</div></div>'}`; };
+/* ---------- quote requests live in iSell Billing, next to the quotations made from them ---------- */
+VIEWS.quotes = () => `<div class="card"><div class="empty"><b>Quote requests are handled in iSell Billing</b>Every request from the website’s “Request a quote” form goes to iSell Billing. There your team can price it, reply on WhatsApp, turn it into a quotation, mark it won or lost and download a spreadsheet.<div style="margin-top:16px"><a class="btn pri" href="https://hedezfx.github.io/isell/" target="_blank" rel="noopener">Open iSell Billing</a></div></div></div>`;
 VIEWS.messages = () => { const f = A.mf, L = A.messages.filter(m => f.s === 'all' || m.status === f.s), m = A.messages.find(x => x.id === f.sel) || L[0], c = s => A.messages.filter(x => s === 'all' || x.status === s).length;
   const p = m && m.product_id && prod(m.product_id);
   return `<div class="filters"><div class="seg">${[['new','New'],['replied','Replied'],['done','Done'],['all','All']].map(([k, n]) => `<button class="${f.s === k ? 'on' : ''}" data-mf="${k}">${n} <i>${c(k)}</i></button>`).join('')}</div></div>
@@ -1448,11 +1419,6 @@ document.addEventListener('click', async e => {
   if ((el = g('[data-posm]'))){ capturePos(); A.pos.method = el.dataset.posm; render(false); return; }
   if ((el = g('[data-posdel]'))){ capturePos(); A.pos.items.splice(+el.dataset.posdel, 1); render(false); return; }
   if ((el = g('[data-csent]'))){ A.camp.sent[el.dataset.csent] = 1; setTimeout(() => { captureCamp(); render(false); }, 300); return; }
-  if ((el = g('[data-qsel]'))){ const v = el.dataset.qsel; A.qf.sel = (A.quotes.find(x => String(x.id) === v) || {}).id; render(false); return; }
-  if ((el = g('[data-qf]'))){ A.qf.s = el.dataset.qf; A.qf.sel = null; render(false); return; }
-  if ((el = g('[data-qreplied]'))){ const q = A.quotes.find(x => String(x.id) === el.dataset.qreplied); if (q && q.status === 'new' && +q.amount > 0) setQuote(q.id, { status:'quoted' }).then(() => render(false)).catch(err => toast('Couldn’t save: ' + err.message, true)); return; }
-  if ((el = g('[data-qsave]'))){ const q = A.quotes.find(x => String(x.id) === el.dataset.qsave), raw = $('#qAmt').value.trim(), amt = raw ? Math.max(0, int(raw)) : null, row = { amount:amt, note:$('#qNote').value.trim() || null }; if (amt > 0 && q.status === 'new') row.status = 'quoted'; try { await setQuote(q.id, row); toast(row.status ? 'Saved and marked quoted' : 'Saved'); render(false); } catch (err) { toast('Couldn’t save: ' + err.message, true); } return; }
-  if ((el = g('[data-qstatus]'))){ const q = A.quotes.find(x => String(x.id) === el.dataset.qid), st = el.dataset.qstatus; try { await setQuote(q.id, { status:st }); toast(st === 'won' ? 'Marked won' : st === 'lost' ? 'Marked lost' : 'Reopened'); render(false); } catch (err) { toast('Couldn’t save: ' + err.message, true); } return; }
   if ((el = g('[data-msel]'))){ const v = el.dataset.msel; A.mf.sel = (A.messages.find(x => String(x.id) === v) || {}).id; render(false); return; }
   if ((el = g('[data-mf]'))){ A.mf.s = el.dataset.mf; A.mf.sel = null; render(false); return; }
   if ((el = g('[data-mreplied]'))){ const m = A.messages.find(x => String(x.id) === el.dataset.mreplied); if (m && m.status === 'new') setMessage(m.id, { status:'replied' }).then(() => render(false)).catch(err => toast('Couldn’t save: ' + err.message, true)); return; }
@@ -1468,10 +1434,9 @@ document.addEventListener('click', async e => {
     case 'signout': signOut(); return;
     case 'refresh': try { await loadAll(); render(false); toast('Up to date'); } catch (err) { toast('Couldn’t refresh: ' + err.message, true); } return;
     case 'sound': A.sound = !A.sound; store.set('isell.admin.sound', A.sound, true); if (A.sound) chime(); render(false); toast(A.sound ? 'A sound plays when a new order or message comes in' : 'Sound off'); return;
-    case 'qcsv': quotesCsv(); return;
     case 'shelfimport': { const miss = SHELF_ROWS.filter(r => !prod(r.id)); if (!miss.length) return; const add = miss.map(r => ({ ...r, in_stock:true, active:true, image_url:null, old_price:null, featured:false }));
       try { if (A.demo) A.products.push(...add.map(r => ({ qty:null, low_at:2, ...r }))); else { const r = await api('products', { method:'POST', body:add, prefer:'return=representation' }); A.products.push(...r); load('log'); } toast(`${add.length} products added. Change their prices and stock here.`); render(false); }
-      catch (err) { toast('Couldn’t add them: ' + err.message + (/categor|check/i.test(err.message) ? ' Run supabase/setup-quotes-and-categories.sql first.' : ''), true); } return; }
+      catch (err) { toast('Couldn’t add them: ' + err.message + (/categor|check/i.test(err.message) ? ' Run supabase/setup-categories.sql first.' : ''), true); } return; }
     case 'ocsv': ordersCsv(filteredOrders(), `isell-orders-${dayKey(now())}.csv`); return;
     case 'ocsv-sel': ordersCsv(A.orders.filter(o => A.sel.has(o.id)), `isell-orders-selected-${dayKey(now())}.csv`); return;
     case 'clearsel': A.sel.clear(); render(false); return;
@@ -1644,12 +1609,6 @@ function startDemo(){
   orders.sort((a, b) => new Date(b.created_at) - new Date(a.created_at)); A.orders = orders;
   A.codes = [{ code:'ISELL5', kind:'percent', value:5, min_spend:0, uses:orders.filter(o => o.promo_code).length, active:true, note:'Website launch code', scope:'all', first_order:false, created_at:new Date(t0 - 40 * day).toISOString() }, { code:'XMAS500', kind:'fixed', value:500, min_spend:5000, uses:0, max_uses:100, active:true, scope:'phones', first_order:false, starts_at:new Date(new Date().getFullYear(), 11, 1).toISOString(), ends_at:new Date(new Date().getFullYear(), 11, 26).toISOString(), note:'Christmas promotion' }, { code:'WELCOME10', kind:'percent', value:10, min_spend:0, uses:3, active:true, scope:'accessories', first_order:true, note:'First order on accessories' }];
   A.messages = [['Natasha Phiri','097 555 1212','Hi, do you have the Galaxy S26 Ultra in black? And can I pay half now?','s26u',.2,'new'],['Kelvin Zulu','096 777 3434','Is the iPhone 18 Pro Max 1TB available in Silver?','ip18pm',3,'new'],['Ruth Sakala','097 222 9090','What time do you close on Saturday?',null,26,'replied'],['Daniel Mwansa','096 111 8080','Can you deliver to Chongwe?',null,50,'done']].map(([name, phone, body, pid, h, status], i) => ({ id:i + 1, at:new Date(t0 - h * 3600e3).toISOString(), name, phone, body, product_id:pid, status, handled_by:status !== 'new' ? 'Sample staff' : null, handled_at:status !== 'new' ? new Date(t0 - (h - 1) * 3600e3).toISOString() : null }));
-  A.quotes = [['Computer maintenance: hardware & software','Grace Lungu','Lusaka Day Secondary School','097 555 2020','bursar@example.com','Within a month','Quarterly maintenance for 40 desktop computers in our computer lab, plus antivirus.',.5,'new',null],
-    ['Networking & configuration','Joseph Mulenga','Mulenga Logistics','096 333 4141',null,'As soon as possible','Wi-Fi and cabling for a new two-floor office, about 25 users.',5,'new',null],
-    ['System development','Esther Nkhata','Nkhata Pharmacy','097 444 1010','esther@example.com','Just planning','A stock and sales system for 3 pharmacy branches with daily reports.',30,'quoted',38500],
-    ['Penetration testing','Brian Chileshe','Chileshe Microfinance','096 909 1212',null,'Within a month','Security test of our loan website and mobile app before launch.',80,'won',24000],
-    ['Printer maintenance','Moses Kabwe',null,'097 121 3434',null,'As soon as possible','Service for 6 office printers that are streaking.',120,'lost',4200]]
-    .map(([service, name, organisation, phone, email, timing, details, h, status, amount], i) => ({ id:i + 1, at:new Date(t0 - h * 3600e3).toISOString(), service, name, organisation, phone, email, timing, details, status, amount, note:null, handled_by:status !== 'new' ? 'Sample staff' : null, handled_at:status !== 'new' ? new Date(t0 - (h - 1) * 3600e3).toISOString() : null }));
   A.subs = names.slice(0, 9).map((n, i) => ({ phone:intlPhone(phones[i]), name:n, topics:i % 3 ? ['blackfriday'] : ['offers','blackfriday'], at:new Date(t0 - i * 2 * day).toISOString(), active:i !== 4 }));
   A.campaigns = [{ id:1, at:new Date(t0 - 9 * day).toISOString(), title:'New Pixel 11 Pro Fold', body:'…', audience:'both', sent_to:14, by_name:'Sample owner' }];
   A.admins = [{ name:'Sample owner', role:'owner' }, { name:'Sample staff', role:'staff' }];

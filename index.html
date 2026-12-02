@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.pexels.com https://asctcxkbhfigfdggksgi.supabase.co; media-src 'self' blob:; connect-src 'self' https://asctcxkbhfigfdggksgi.supabase.co wss://asctcxkbhfigfdggksgi.supabase.co https://us.i.posthog.com https://us-assets.i.posthog.com; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.pexels.com https://asctcxkbhfigfdggksgi.supabase.co; media-src 'self' blob:; connect-src 'self' https://asctcxkbhfigfdggksgi.supabase.co wss://asctcxkbhfigfdggksgi.supabase.co https://fwifvwthvgmcclrwdtqm.supabase.co https://us.i.posthog.com https://us-assets.i.posthog.com; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>iSell Innovations · Your Tech Plug</title>
@@ -3823,6 +3823,8 @@ const svBlock = (d, body, extra = '') => `<section class="wrap v5-svd" id="${d.i
 
 /* ---------- request a quote for any IT service: the request goes to iSell on WhatsApp or email; nothing is stored on the site ---------- */
 const SV_QUOTE = new Set(['sv-tech', 'sv-dev', 'sv-sec']);
+// iSell Billing's database: the publishable key can only call the locked, rate-limited isell_request_quote function
+const BILLING_URL = 'https://fwifvwthvgmcclrwdtqm.supabase.co', BILLING_KEY = 'sb_publishable_sAafIVB3Kv9PIgzX9NRoHA_x_HI5DYQ';
 const QUOTE_GROUPS = () => [['Computer maintenance & repairs', SV5.tech], ['System & software development', SV5.dev], ['Cybersecurity', [...SV5.test, ...SV5.mon]]];
 function quoteDialog(){
   let d = $('#quoteDlg'); if (d) return d;
@@ -3863,8 +3865,8 @@ function quoteDialog(){
     const text = lines.join('\n');
     if (via === 'mail') location.href = `mailto:${CO.email}?subject=${encodeURIComponent('Quotation request: ' + v('qdSvc'))}&body=${encodeURIComponent(text)}`;
     else window.open(`${WA}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    // a copy for iSell's admin page (Quote requests); the WhatsApp or email message is sent either way
-    rest('rpc/request_quote', { method:'POST', body:JSON.stringify({ p_service:v('qdSvc'), p_name:v('qdName'), p_org:v('qdOrg'), p_phone:ph, p_email:v('qdEmail').toLowerCase(), p_timing:v('qdWhen'), p_details:v('qdMsg') }) }).catch(() => {});
+    // a copy for iSell Billing (Quote requests); the WhatsApp or email message is sent either way
+    fetch(BILLING_URL + '/rest/v1/rpc/isell_request_quote', { method:'POST', headers:{ apikey:BILLING_KEY, 'Content-Type':'application/json' }, body:JSON.stringify({ p_service:v('qdSvc'), p_name:v('qdName'), p_org:v('qdOrg'), p_phone:ph, p_email:v('qdEmail').toLowerCase(), p_timing:v('qdWhen'), p_details:v('qdMsg') }) }).catch(() => {});
     try { track('quote_request', { service:v('qdSvc'), via }); } catch (err) {}
     d.close(); $('#qdForm', d).reset(); toast('Your quote request is ready to send.');
   });
