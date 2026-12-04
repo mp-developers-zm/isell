@@ -1573,6 +1573,13 @@ body:has(.cg-tray.on) .dotx{bottom:96px}
 .lglass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.35) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.35) 80%,rgba(255,255,255,.9) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .ap-lnk.lglass{display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:999px;color:var(--hxp);font-weight:500;transition:transform .35s var(--spring)}
 .ap-lnk.lglass:hover{transform:scale(1.03)}
+.ap-desk{position:relative;width:min(100%,1040px);height:clamp(230px,30vw,420px);margin:34px auto 0}
+.ap-desk img{position:absolute;bottom:22px;height:auto;object-fit:contain;filter:drop-shadow(0 28px 24px rgba(33,19,54,.30));user-select:none;pointer-events:none}
+.ap-desk .d-left{left:0;width:34%;z-index:1}
+.ap-desk .d-mid{left:50%;transform:translateX(-50%);width:36%;z-index:2}
+.ap-desk .d-right{right:0;width:34%;z-index:1}
+.ap-desk .d-shelf{position:absolute;left:0;right:0;bottom:0;height:32px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.3));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6),0 24px 40px -22px rgba(33,19,54,.45)}
+@media (max-width:720px){.ap-desk{height:auto;aspect-ratio:1.9;margin-top:22px}.ap-desk img{bottom:12px}.ap-desk .d-shelf{height:18px}}
 .ap-proof{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:26px auto 0;padding:0;list-style:none}
 .ap-proof li{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 12px;border-radius:999px;font:500 13.5px var(--f-ui);color:var(--hxk,#211336)}
 .ap-proof li svg{width:16px;height:16px;color:var(--hxp)}
@@ -3640,15 +3647,21 @@ function secProfile(){
     ['ZPPA','Supplier registration','34635','Zambia Public Procurement Authority','<path d="M4 7h16v13H4z"/><path d="M9 7V4h6v3M4 12h16"/><path d="M11 12v2h2v-2"/>'],
     ['ZICTA','Dealer’s certificate','SET/RDL/3624','Zambia Information and Communications Technology Authority','<path d="M12 20v-6"/><circle cx="12" cy="12" r="2"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>']];
   const kpis = [['3','','Outlets in Lusaka'],['6','','Business divisions'],['45','+','Products & services'],['9','+','Global brands supplied'],['100','%','Zambian-owned'],['4','','Regulatory registrations']];
-  const doing = ['Computers, printers & phones','Repairs & maintenance','System development','Networking & cybersecurity'];
+  const doing = ['Formal quotations & invoices','Delivery & installation','Warranty & after-sales support','100% Zambian-owned','PACRA registered'];
   return `<div class="ap">  <section class="ap-hero" id="pfHero">
     <div class="ap-plate" aria-hidden="true"><video id="apVid" muted playsinline autoplay preload="auto" poster="img/hero-silk.webp" src="img/hero-silk.mp4"></video></div>
     <div class="wrap ap-top">
-      <p class="ap-kick in-blur" style="--d:150ms">iSell Innovations · Company profile 2027</p>
+      <p class="ap-kick in-blur" style="--d:150ms">Office equipment &amp; IT supplier · Lusaka, Zambia</p>
       <h1 class="ap-h1 in-fade" style="--d:300ms;--dur:1.2s;--rise:28px" data-t="Your tech plug."><span class="ap-h1-sh" aria-hidden="true">Your tech plug.</span>Your tech plug.</h1>
       <p class="ap-sub in-blur" style="--d:650ms">Office equipment for ministries, councils, schools and businesses: computers, printers, original HP toner and network gear, supplied with warranty, installed and maintained by one Zambian-owned team.</p>
-      <div class="ap-cta in-fade" style="--d:850ms"><a class="ap-btn" href="#/catalog">Shop the catalog</a><a class="ap-lnk lglass" href="#/services">Explore services ›</a></div>
-      <ul class="ap-proof in-fade" style="--d:1050ms" aria-label="What iSell does">${doing.map(t => `<li class="lglass">${pfChk}${t}</li>`).join('')}</ul>
+      <div class="ap-cta in-fade" style="--d:850ms"><a class="ap-btn" href="${esc(waLink('Hi iSell! We would like a quotation for office equipment. Organisation: \nItems needed: '))}" target="_blank" rel="noopener">Request a quotation</a><a class="ap-lnk lglass" href="#/catalog" data-shop-cat="office">Shop office equipment ›</a></div>
+      <div class="ap-desk in-fade" style="--d:1000ms" aria-hidden="true">
+        <img class="d-left" src="img/p/canon-g3410.webp" alt="" draggable="false">
+        <img class="d-right" src="img/p/canon-g2410.webp" alt="" draggable="false">
+        <img class="d-mid" src="img/p/canon-mf667cdw.webp" alt="" draggable="false">
+        <span class="d-shelf"></span>
+      </div>
+      <ul class="ap-proof in-fade" style="--d:1150ms" aria-label="Why organisations buy from iSell">${doing.map(t => `<li class="lglass">${pfChk}${t}</li>`).join('')}</ul>
     </div>
     ${heroNew()}
   </section></div><div class="hx">
@@ -4243,6 +4256,7 @@ function mountCatalog(){
   });
   $('#cgm').addEventListener('click', e => { if (e.target.id === 'cgm') cgClose(); });
 }
+document.addEventListener('click', e => { const a = e.target.closest('[data-shop-cat]'); if (!a) return; CG.cat = a.dataset.shopCat; CG.q = ''; setTimeout(() => { cgRefresh(true); }, 0); });
 function cgSetCat(k){ CG.cat = k; CG.limit = 500; if (CG.view !== 'browse') cgView('browse'); cgRefresh(true); }
 
 // catalog clicks (run before the site's own click handler)
@@ -4290,11 +4304,11 @@ const DOTS = { hello:[292, 600], main:[350, 720] };
 const dotHTML = (m = 'hello') => { const [w, h] = DOTS[m] || DOTS.hello; return `<span class="dot3d m-${m}"><span class="sh" aria-hidden="true"></span><img src="img/dot-${m}.webp" width="${w}" height="${h}" alt="" draggable="false" loading="lazy" decoding="async"></span>`; };
 const waLink = msg => `${WA}?text=${encodeURIComponent(msg)}`;
 const NEWIN = [
-  { img:'new-iphone18-promax', w:800, h:694, op:'55% 40%', t:'iPhone 18 Pro Max', d:'Now in store. Ask us for today’s price and colours.', alt:'iPhone 18 Pro Max in deep red, close-up of the cameras', wa:'Hi iSell! Is the iPhone 18 Pro Max in stock? What is the price?' },
-  { img:'new-hp-colour-toner', w:800, h:1000, op:'50% 40%', t:'Original HP colour toner', d:'201A, 203A, 216A, 410A and more, in cyan, magenta and yellow. From K2,500.', alt:'Original HP LaserJet 203A magenta and 201A cyan toner boxes with cartridges', wa:'Hi iSell! I need original HP colour toner. My printer model is: ' },
   { img:'new-canon-ink-tank', w:800, h:1000, op:'50% 40%', t:'Canon PIXMA ink tank printers', d:'G3410 with Wi-Fi K4,000 · G2410 K3,400. Thousands of pages per refill.', alt:'Black Canon PIXMA G3410 ink tank printer with colour ink tanks on the side', wa:'Hi iSell! I am interested in the Canon PIXMA ink tank printers (G3410 / G2410). Are they in stock?' },
   { img:'new-canon-mf667', w:800, h:1000, op:'50% 40%', t:'Canon i-SENSYS MF667Cdw', d:'Colour laser for offices: print, scan, copy and fax. K13,700.', alt:'White Canon i-SENSYS MF667Cdw colour laser multifunction printer with touchscreen', wa:'Hi iSell! I am interested in the Canon i-SENSYS MF667Cdw colour laser printer. Is it in stock?' },
+  { img:'new-hp-colour-toner', w:800, h:1000, op:'50% 40%', t:'Original HP colour toner', d:'201A, 203A, 216A, 410A and more, in cyan, magenta and yellow. From K2,500.', alt:'Original HP LaserJet 203A magenta and 201A cyan toner boxes with cartridges', wa:'Hi iSell! I need original HP colour toner. My printer model is: ' },
   { img:'new-hp-black-toner', w:800, h:1000, op:'50% 40%', t:'Original HP black toner', d:'05A, 26A, 80A, 89A, 147A and more. From K2,100.', alt:'Original HP LaserJet 80A black toner box with cartridge', wa:'Hi iSell! I need original HP black toner. My printer model is: ' },
+  { img:'new-iphone18-promax', w:800, h:694, op:'55% 40%', t:'iPhone 18 Pro Max', d:'Now in store. Ask us for today’s price and colours.', alt:'iPhone 18 Pro Max in deep red, close-up of the cameras', wa:'Hi iSell! Is the iPhone 18 Pro Max in stock? What is the price?' },
   { img:'new-cases-colours', w:800, h:608, op:'58% 50%', t:'Soft-touch cases', d:'Colour that lasts, for the iPhone 17 series.', alt:'Soft-touch phone cases in grey, light grey, navy and orange', wa:'Hi iSell! I would like a soft-touch case for my iPhone 17. Which colours do you have?' }
 ];
 const nwPrev = ic('<path d="m14.5 6-6 6 6 6"/>'), nwNext = ic('<path d="m9.5 6 6 6-6 6"/>');
