@@ -3952,7 +3952,12 @@ function cgRingList(){
   let L = P.filter(p => p.featured && !p.soldOut);
   if (L.length < 6) L = [...L, ...P.filter(p => !p.featured && !p.soldOut && (p.tag === 'New' || p.tag === 'Flash sale' || p.old))];
   if (L.length < 6) L = [...L, ...P.filter(p => !L.includes(p) && !p.soldOut)];
-  const seen = new Set(); return L.filter(p => !seen.has(p.name) && seen.add(p.name)).slice(0, 8);
+  const seen = new Set(); L = L.filter(p => !seen.has(p.name) && seen.add(p.name));
+  // mix in most of the laptops and tablets, alternating with the phones and gadgets
+  const comp = P.filter(p => p.cat === 'computers' && !p.soldOut && !seen.has(p.name) ? (seen.add(p.name), true) : false);
+  const base = L.filter(p => p.cat !== 'computers').slice(0, 6), pcs = [...L.filter(p => p.cat === 'computers'), ...comp].slice(0, 6), out = [];
+  for (let i = 0; i < Math.max(base.length, pcs.length); i++){ if (base[i]) out.push(base[i]); if (pcs[i]) out.push(pcs[i]); }
+  return out.slice(0, 12);
 }
 function cgGridHTML(){
   const L = cgList(), show = L.slice(0, CG.limit);
@@ -3968,7 +3973,7 @@ function secCatalog(){
   const R = cgRingList(), brands = [...new Set(P.map(p => p.brand).filter(Boolean))].sort();
   return `<section class="sec cg" id="catalog"><div class="wrap">
     <div class="cg-head">
-      <div class="rv"><span class="eyebrow"><i class="cg-live"></i>Live prices and stock</span><h2 class="cg-h">The iSell <b>Catalog.</b></h2>
+      <div class="rv"><span class="eyebrow">Phones, computers, printers and more</span><h2 class="cg-h">The iSell <b>Catalog.</b></h2>
         <p>Everything we have, with today’s prices and stock. Tap any product to turn it in 3D, pick a colour and add it to your cart.</p></div>
       <div class="cg-views rv d1" role="tablist" aria-label="Catalog view"><span class="cg-vp" id="cgVp"></span>
         <button role="tab" data-cg="view" data-v="browse" aria-selected="${CG.view === 'browse'}" class="${CG.view === 'browse' ? 'on' : ''}">${I.grid}Browse</button>
