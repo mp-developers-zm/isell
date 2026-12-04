@@ -1213,6 +1213,26 @@ img.logo3d{display:block;height:auto;aspect-ratio:756/307;object-fit:contain;fil
 .cg-tg i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .35s var(--spring)}
 .cg-tg input:checked+i{background:var(--p2)}.cg-tg input:checked+i::after{transform:translateX(14px)}
 .cg-tg input:focus-visible+i{outline:2px solid var(--p2);outline-offset:2px}
+.cg-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cg-cat-t em{font-family:var(--f-ui,Inter),system-ui,sans-serif}
+.cg-cat{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border:0;border-radius:30px;overflow:hidden;cursor:pointer;color:var(--ink);background:linear-gradient(165deg,var(--c1,#ECE6FA),#fff 72%);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(91,46,158,.08),0 24px 40px -28px rgba(33,19,54,.45);transition:transform .35s var(--spring,ease),box-shadow .35s}
+.cg-cat:hover{transform:translateY(-4px);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(91,46,158,.14),0 30px 46px -26px rgba(33,19,54,.5)}
+.cg-cat:focus-visible{outline:3px solid #7D4BDB;outline-offset:3px}
+.cg-cat-ph{position:relative;height:230px;display:block}
+.cg-cat-ph>span{position:absolute;bottom:14px;display:block;transition:transform .45s var(--spring,ease)}
+.cg-cat-ph img{width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 18px 16px rgba(33,19,54,.28))}
+.cg-cat-ph .j0{left:50%;width:62%;height:78%;transform:translateX(-50%);z-index:3}
+.cg-cat-ph .j1{left:4%;width:40%;height:56%;z-index:2;opacity:.92}
+.cg-cat-ph .j2{right:4%;width:40%;height:56%;z-index:1;opacity:.92}
+.cg-cat:hover .j0{transform:translateX(-50%) translateY(-6px) scale(1.03)}
+.cg-cat-t{display:flex;flex-direction:column;gap:4px;padding:4px 22px 22px}
+.cg-cat-t b{font:800 22px/1.1 var(--f-d);letter-spacing:-.02em}
+.cg-cat-t small{font-size:13.5px;color:var(--ink2);line-height:1.4}
+.cg-cat-t em{font-style:normal;font-size:12.5px;font-weight:600;color:#5B2E9E;margin-top:6px}
+.cg-cat-go{position:absolute;right:16px;bottom:18px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#8A5BE6,#5B2E9E);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 18px -10px rgba(91,46,158,.8)}
+.cg-cat-go svg{width:18px;height:18px}
+
+@media (max-width:820px){.cg-cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cg-cat-ph{height:150px}.cg-cat-t{padding:2px 46px 16px 14px}.cg-cat-t b{font-size:18px}.cg-cat-t small{display:none}.cg-cat-go{width:32px;height:32px;right:12px;bottom:14px}}
 .cg-count{font-size:14px;color:var(--ink2);margin-bottom:16px;display:flex;gap:12px;align-items:center}
 .cg-count b{color:var(--ink)}
 .cg-cmp{position:absolute;z-index:3;left:12px;top:12px;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px var(--line2);font:500 12px var(--f-ui);color:var(--ink2);opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s,background .3s}
@@ -3933,9 +3953,35 @@ const cgIco = {
   wand: ic('<path d="m4 20 11-11"/><path d="m14 4 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="m19 11 .7 1.3L21 13l-1.3.7L19 15l-.7-1.3L17 13l1.3-.7z"/>'),
   list: ic('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>')
 };
+/* catalog groups shown as category tiles (laptops and tablets split; printers + toner = office) */
+const cgTab = p => /\b(ipad|tab)\b/i.test(p.name);
+const CG_GROUPS = [
+  ['phones', 'Phones', 'Apple, Samsung, Google and OPPO', p => p.cat === 'phones'],
+  ['laptops', 'Laptops', 'For work, school and gaming', p => p.cat === 'computers' && !cgTab(p)],
+  ['tablets', 'Tablets', 'iPad and Galaxy Tab', p => p.cat === 'computers' && cgTab(p)],
+  ['office', 'Office & printing', 'Printers, original toner and ink', p => p.cat === 'printers' || p.cat === 'toner'],
+  ['accessories', 'Accessories', 'Cases, chargers, storage and more', p => p.cat === 'accessories'],
+  ['audio', 'Audio', 'Earbuds, headphones and speakers', p => p.cat === 'audio'],
+  ['gaming', 'Gaming', 'Consoles, controllers and games', p => p.cat === 'gaming'],
+  ['cameras', 'Cameras', 'Cameras and lenses', p => p.cat === 'cameras']
+];
+const cgIn = (p, k) => { if (k === 'all' || k === 'every') return true; const g = CG_GROUPS.find(x => x[0] === k); return g ? g[3](p) : p.cat === k; };
+const cgTiles = () => CG.cat === 'all' && !CG.q.trim() && CG.brand === 'all' && CG.range === 'all' && !CG.stock;
+function cgCatsHTML(){
+  const G = CG_GROUPS.map(g => [g, P.filter(g[3])]).filter(([, L]) => L.length);
+  return `<div class="cg-count"><b class="num">${G.length}</b> categories · <b class="num">${P.length}</b> products <button class="lnk" data-cg="cat" data-k="every">See every product</button></div>
+    <div class="cg-cats">${G.map(([[k, l, d], L], i) => {
+      const rk = p => (p.soldOut ? 9 : 0) - (p.featured ? 3 : 0) - (p.tag === 'New' ? 2 : 0), seen = new Set();
+      const pics = [...L].sort((a, b) => rk(a) - rk(b)).filter(p => !seen.has(p.img) && seen.add(p.img)).slice(0, 3);
+      const [c1] = DCX_BG[i % DCX_BG.length], lo = Math.min(...L.map(p => p.price));
+      return `<button class="cg-cat rv d${i % 4}" data-cg="cattile" data-k="${k}" style="--c1:${c1}">
+        <span class="cg-cat-ph" aria-hidden="true">${pics.map((p, j) => `<span class="j${j}"><img ${im(p)} alt="" draggable="false"></span>`).join('')}</span>
+        <span class="cg-cat-t"><b>${esc(l)}</b><small>${esc(d)}</small><em>${L.length} ${L.length === 1 ? 'product' : 'products'} · from ${fmt(lo)}</em></span>
+        <span class="cg-cat-go" aria-hidden="true">${I.fwd}</span></button>`; }).join('')}</div>`;
+}
 function cgList(){
   const q = CG.q.trim().toLowerCase(), [lo, hi] = CG.range === 'all' ? [0, Infinity] : CG.range.split('-').map(Number);
-  let L = P.filter(p => (CG.cat === 'all' || p.cat === CG.cat) && (CG.brand === 'all' || p.brand === CG.brand) && p.price >= lo && p.price < hi && (!CG.stock || !p.soldOut)
+  let L = P.filter(p => cgIn(p, CG.cat) && (CG.brand === 'all' || p.brand === CG.brand) && p.price >= lo && p.price < hi && (!CG.stock || !p.soldOut)
     && (!q || (p.name + ' ' + p.brand + ' ' + (CATN[p.cat] || '') + ' ' + p.spec + ' ' + (p.desc || '')).toLowerCase().includes(q)));
   const rank = p => (p.soldOut ? 10 : 0) - (p.featured ? 3 : 0) - (p.tag === 'New' ? 2 : 0) - (p.tag === 'Flash sale' || p.old ? 1 : 0);
   if (CG.sort === 'featured') L = L.map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
@@ -3957,17 +4003,21 @@ function cgRingList(){
   const comp = P.filter(p => p.cat === 'computers' && !p.soldOut && !seen.has(p.name) ? (seen.add(p.name), true) : false);
   const base = L.filter(p => p.cat !== 'computers').slice(0, 6), pcs = [...L.filter(p => p.cat === 'computers'), ...comp].slice(0, 6), out = [];
   for (let i = 0; i < Math.max(base.length, pcs.length); i++){ if (base[i]) out.push(base[i]); if (pcs[i]) out.push(pcs[i]); }
-  return out.slice(0, 12);
+  // two printers, placed among the first products
+  const pr = ['canon-g3410', 'canon-mf667'].map(id => P.find(p => p.id === id && !p.soldOut)).filter(p => p && !out.includes(p));
+  pr.forEach((p, i) => out.splice(Math.min(out.length, 3 + i * 4), 0, p));
+  return out.slice(0, 14);
 }
 function cgGridHTML(){
+  if (cgTiles()) return cgCatsHTML();
   const L = cgList(), show = L.slice(0, CG.limit);
   return `<div class="cg-count"><b class="num">${L.length}</b> ${L.length === 1 ? 'product' : 'products'}${CG.q ? ` for “${esc(CG.q)}”` : ''}${CG.cat !== 'all' || CG.brand !== 'all' || CG.range !== 'all' || CG.stock || CG.q ? ` <button class="lnk" data-cg="reset">Clear filters</button>` : ''}</div>
     <div class="grid cg-grid">${show.map(cgCard).join('') || `<p class="empty">Nothing matches. Try another word or <button class="lnk" data-cg="reset">clear the filters</button>.</p>`}</div>
     ${L.length > CG.limit ? `<div class="more"><button class="btn gh" data-cg="more">Show more <span class="num" style="color:var(--ink3)">(${L.length - CG.limit} left)</span></button></div>` : ''}`;
 }
 function cgChips(){
-  const cats = [['all','All'], ...CATS.filter(c => c[0] !== 'all')];
-  return cats.map(([k, l]) => { const n = k === 'all' ? P.length : P.filter(p => p.cat === k).length; return `<button class="chip ${CG.cat === k ? 'on' : ''}" data-cg="cat" data-k="${k}">${l}<small class="num">${n}</small></button>`; }).join('');
+  const cats = [['all','All categories'], ...CG_GROUPS.filter(g => P.some(g[3])).map(g => [g[0], g[1]])];
+  return cats.map(([k, l]) => { const n = k === 'all' ? P.length : P.filter(p => cgIn(p, k)).length; return `<button class="chip ${CG.cat === k ? 'on' : ''}" data-cg="cat" data-k="${k}">${l}<small class="num">${n}</small></button>`; }).join('');
 }
 function secCatalog(){
   const R = cgRingList(), brands = [...new Set(P.map(p => p.brand).filter(Boolean))].sort();
@@ -4209,6 +4259,7 @@ document.addEventListener('click', e => {
   const v = a.dataset.v, id = a.dataset.id;
   switch (a.dataset.cg){
     case 'cat': cgSetCat(a.dataset.k); return;
+    case 'cattile': { cgSetCat(a.dataset.k); const bar = $('#cgBar'); if (bar) scrollTo({ top:bar.getBoundingClientRect().top + scrollY - 110, behavior:reduce ? 'instant' : 'smooth' }); return; }
     case 'more': CG.limit += 24; cgRefresh(true); return;
     case 'reset': Object.assign(CG, { q:'', cat:'all', brand:'all', range:'all', stock:false, limit:500 }); $('#cgQ').value = ''; $('#cgBrand').value = 'all'; $('#cgRange').value = 'all'; $('#cgStock').checked = false; cgRefresh(true); return;
     case 'cmp': { const i = CG.cmp.indexOf(id); if (i >= 0) CG.cmp.splice(i, 1); else { if (CG.cmp.length >= 3){ toast('You can compare up to 3. Remove one first.'); return; } CG.cmp.push(id); }
