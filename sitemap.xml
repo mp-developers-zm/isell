@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://mp-developers-zm.github.io/isell/</loc>
+    <loc>https://isellzm.com/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
-    <loc>https://mp-developers-zm.github.io/isell/joshua-sasiyana-makasa/</loc>
+    <loc>https://isellzm.com/joshua-sasiyana-makasa/</loc>
     <lastmod>2026-12-07</lastmod>
-    <image:image><image:loc>https://mp-developers-zm.github.io/isell/img/joshua-makasa-photo-1600.webp</image:loc></image:image>
+    <image:image><image:loc>https://isellzm.com/img/joshua-makasa-photo-1600.webp</image:loc></image:image>
   </url>
 </urlset>
