@@ -2364,7 +2364,7 @@ const REAL = [
 P.splice(0, P.length, ...REAL); REAL.forEach(p => p.real = true);
 
 /* ===== Printers, original HP toner and storage from the iSell shelf (Dec 2026) — prices set in the site code; staff can override any of them in admin with a product row that uses the same id ===== */
-Object.assign(IMG, {"canon-g3410": "img/p/canon-g3410.webp", "canon-g2410": "img/p/canon-g2410.webp", "canon-mf667cdw": "img/p/canon-mf667cdw.webp", "sandisk-cruzer-blade": "img/p/sandisk-cruzer-blade.webp", "hp-201a-black": "img/p/hp-201a-black.webp", "hp-201a-cyan": "img/p/hp-201a-cyan.webp", "hp-203a-black": "img/p/hp-203a-black.webp", "hp-203a-magenta": "img/p/hp-203a-magenta.webp", "hp-89a": "img/p/hp-89a.webp", "hp-147a": "img/p/hp-147a.webp", "hp-80a": "img/p/hp-80a.webp", "hp-05a": "img/p/hp-05a.webp", "hp-26a": "img/p/hp-26a.webp", "hp-230a-black": "img/p/hp-230a-black.webp", "hp-230a-yellow": "img/p/hp-230a-yellow.webp", "hp-222a-black": "img/p/hp-222a-black.webp", "hp-222a-yellow": "img/p/hp-222a-yellow.webp", "hp-216a-yellow": "img/p/hp-216a-yellow.webp", "hp-415a-black": "img/p/hp-415a-black.webp", "hp-415a-cyan": "img/p/hp-415a-cyan.webp", "hp-410a-magenta": "img/p/hp-410a-magenta.webp"});
+Object.assign(IMG, {"canon-g3410": "img/p/canon-g3410.webp?v=3", "canon-g2410": "img/p/canon-g2410.webp?v=3", "canon-mf667cdw": "img/p/canon-mf667cdw.webp?v=3", "sandisk-cruzer-blade": "img/p/sandisk-cruzer-blade.webp?v=3", "hp-201a-black": "img/p/hp-201a-black.webp?v=3", "hp-201a-cyan": "img/p/hp-201a-cyan.webp?v=3", "hp-203a-black": "img/p/hp-203a-black.webp?v=3", "hp-203a-magenta": "img/p/hp-203a-magenta.webp?v=3", "hp-89a": "img/p/hp-89a.webp?v=3", "hp-147a": "img/p/hp-147a.webp?v=3", "hp-80a": "img/p/hp-80a.webp?v=3", "hp-05a": "img/p/hp-05a.webp?v=3", "hp-26a": "img/p/hp-26a.webp?v=3", "hp-230a-black": "img/p/hp-230a-black.webp?v=3", "hp-230a-yellow": "img/p/hp-230a-yellow.webp?v=3", "hp-222a-black": "img/p/hp-222a-black.webp?v=3", "hp-222a-yellow": "img/p/hp-222a-yellow.webp?v=3", "hp-216a-yellow": "img/p/hp-216a-yellow.webp?v=3", "hp-415a-black": "img/p/hp-415a-black.webp?v=3", "hp-415a-cyan": "img/p/hp-415a-cyan.webp?v=3", "hp-410a-magenta": "img/p/hp-410a-magenta.webp?v=3"});
 // photos on a white background: blend the white into the card
 ['canon-mf667cdw','sandisk-cruzer-blade','hp-201a-black','hp-201a-cyan','hp-203a-black','hp-203a-magenta','hp-89a','hp-147a','hp-80a','hp-05a','hp-26a','hp-230a-black','hp-230a-yellow','hp-222a-black','hp-222a-yellow','hp-216a-yellow','hp-415a-black','hp-415a-cyan','hp-410a-magenta'].forEach(k => MB.add(k));
 const SHELF = [
@@ -2423,7 +2423,7 @@ const SHELF = [
     desc:'Small, reliable SanDisk flash drive for documents, photos and music. Plug-and-play on Windows and Mac.' },
 ];
 /* ===== Office equipment, networking and ink from the iSell shelf (7 Dec 2026): shelf sticker prices; product photos from the web ===== */
-Object.assign(IMG, Object.fromEntries(['tl-wn725n','tl-sf1016d','tl-sg1008d','tl-sg1016d','tl-ls1008','logitech-c270','logitech-h390','logitech-h111','hdmi-splitter-1x4','hdmi-cable-30m','usbc-hdmi-cable','usbc-hub','usbc-ethernet','hp-cs10','hp-k200','hp-m10','flamingo-fps990','laminator-260','warmcolor-w2988','hp-652','hp-650','hp-963','hp-gt53xl','canon-gi41','canon-pg445','canon-pgi1400xl','epson-103','epson-664','pantum-tl5120'].map(k => { MB.add('o-' + k); return ['o-' + k, 'img/p/' + k + '.webp']; })));
+Object.assign(IMG, Object.fromEntries(['tl-wn725n','tl-sf1016d','tl-sg1008d','tl-sg1016d','tl-ls1008','logitech-c270','logitech-h390','logitech-h111','hdmi-splitter-1x4','hdmi-cable-30m','usbc-hdmi-cable','usbc-hub','usbc-ethernet','hp-cs10','hp-k200','hp-m10','flamingo-fps990','laminator-260','warmcolor-w2988','hp-652','hp-650','hp-963','hp-gt53xl','canon-gi41','canon-pg445','canon-pgi1400xl','epson-103','epson-664','pantum-tl5120'].map(k => { MB.add('o-' + k); return ['o-' + k, 'img/p/' + k + '.webp?v=3']; })));
 const ofc = (id, name, brand, cat, price, tag, word, spec, img, desc, colors, opts) => ({ id, name, brand, cat, price, tag, word, spec, img:'o-' + img,
   colors:(colors || [['Black','#1E1E22',0]]).map(c => [c[0], c[1], 'o-' + img, c[2] || 0]), opts:opts || [['Standard',0]], desc });
 const OFFICE = [
@@ -3753,9 +3753,9 @@ function secProfile(){
       <p class="ap-sub in-blur" style="--d:650ms">Office equipment for ministries, councils, schools and businesses: computers, printers, original HP toner and network gear, supplied with warranty, installed and maintained by one Zambian-owned team.</p>
       <div class="ap-cta in-fade" style="--d:850ms"><a class="ap-btn" href="${esc(waLink('Hi iSell! We would like a quotation for office equipment. Organisation: \nItems needed: '))}" target="_blank" rel="noopener">Request a quotation</a><a class="ap-lnk lglass" href="#/catalog" data-shop-cat="office">Shop office equipment ›</a></div>
       <div class="ap-desk in-fade" style="--d:1000ms" aria-hidden="true">
-        <img class="d-left" src="img/p/canon-g3410.webp" alt="" draggable="false">
-        <img class="d-right" src="img/p/canon-g2410.webp" alt="" draggable="false">
-        <img class="d-mid" src="img/p/canon-mf667cdw.webp" alt="" draggable="false">
+        <img class="d-left" src="img/p/canon-g3410.webp?v=3" alt="" draggable="false">
+        <img class="d-right" src="img/p/canon-g2410.webp?v=3" alt="" draggable="false">
+        <img class="d-mid" src="img/p/canon-mf667cdw.webp?v=3" alt="" draggable="false">
         <span class="d-shelf"></span>
       </div>
       <ul class="ap-proof in-fade" style="--d:1150ms" aria-label="Why organisations buy from iSell">${doing.map(t => `<li class="lglass">${pfChk}${t}</li>`).join('')}</ul>
