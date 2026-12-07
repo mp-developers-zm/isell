@@ -135,6 +135,19 @@ svg{flex:none}
 .side .me b{display:block;font-weight:600}
 .side .me span{color:var(--ink3);font-size:12px}
 .side .lic{font-size:11px;color:var(--ink3);margin:10px 4px 0;line-height:1.45}
+
+/* M&P developer credit */
+.mp-badge{display:inline-flex;align-items:center;gap:10px;text-decoration:none;padding:7px 16px 7px 9px;border-radius:999px;background:linear-gradient(180deg,#fff,#F4F1FB);border:1px solid rgba(27,14,54,.12);box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(27,14,54,.10);color:var(--ink,#1B0E36);transition:transform .2s,box-shadow .2s}
+.mp-badge:hover,.mp-badge:focus-visible{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,0 10px 22px rgba(28,84,242,.18)}
+.mp-badge:focus-visible{outline:2px solid #1C54F2;outline-offset:3px}
+.mp-logo{width:22px;height:27px;flex:none;filter:drop-shadow(0 2px 4px rgba(28,84,242,.35))}
+.mp-badge span{display:flex;flex-direction:column;line-height:1.15;text-align:left}
+.mp-badge small{font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3,#6B6384)}
+.mp-badge b{font-weight:700;font-size:13px;letter-spacing:-.01em}
+.gcard .mp-badge{margin-top:20px}
+.side .mp-badge{margin:12px 4px 0;align-self:flex-start}
+.side .mp-badge+.lic{margin-top:6px}
+@media (prefers-reduced-motion:reduce){.mp-badge{transition:none}.mp-badge:hover{transform:none}}
 .main{min-width:0;padding:6px 6px 60px}
 .top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:6px 0 20px}
 .top h1{font-size:40px;letter-spacing:-.045em;font-weight:700}
@@ -853,7 +866,7 @@ function render(anim = true){
       <div class="grow"></div>
       <div class="sbtn"><a class="btn gh sm" href="${SITE}" target="_blank" rel="noopener">${I.ext}View store</a><a class="btn gh sm" href="${POSTHOG}" target="_blank" rel="noopener">${I.ext}Website visits</a></div>
       <div class="me"><span class="ball">${esc(A.me.name.slice(0, 1).toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(A.me.name)}</b><span>${A.demo ? 'Sample data' : A.me.role === 'owner' ? 'Owner' : 'Staff'}</span></div><button class="ib" data-act="signout" aria-label="Sign out" title="Sign out">${I.out}</button></div>
-      <p class="lic">Admin system © ${new Date().getFullYear()} M&amp;P Developers. Made for iSell.</p></nav>
+      <a class="mp-badge" href="https://mp-developers-zm.github.io/" target="_blank" rel="noopener" aria-label="Developed by M&amp;P Developers (opens their website)">${MP_LOGO}<span><small>Developed by</small><b>M&amp;P Developers</b></span></a><p class="lic">Admin system © ${new Date().getFullYear()} M&amp;P Developers. Made for iSell.</p></nav>
     <main class="main"><div class="top"><div><h1>${NAMES[A.tab]}</h1><p class="sub">${A.tab === 'overview' ? `Welcome back, ${esc(first(A.me.name))}. ` : ''}${SUBS[A.tab]}</p></div><div class="r">${topRight()}</div></div>
       ${A.demo ? `<div class="banner warn">${I.info}<span>You’re looking at <b>sample data</b>. Nothing here is real and nothing is saved to the shop.</span></div>` : ''}
       <div class="view ${anim ? 'anim' : ''}" id="view">${VIEWS[A.tab]()}</div></main></div>
@@ -1547,7 +1560,8 @@ document.addEventListener('submit', async e => {
 });
 
 /* ---------- sign-in screens ---------- */
-function gate(inner){ $('#root').innerHTML = `<div class="gate"><div class="gwrap"><div class="gcard"><div class="logo">${logo3D('', true)}<span>Admin</span></div>${inner}<p class="lic">Software by M&amp;P Developers · Made for iSell</p></div></div></div>`; }
+const MP_LOGO = '<svg class="mp-logo" viewBox="-8 -8 114 140" aria-hidden="true" focusable="false"><path d="M49,0 L98,18 L98,61 C98,93 76.5,114 49,124 C21.5,114 0,93 0,61 L0,18 Z" fill="#1C54F2" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M28,44 L46.5,60 L28,76 M54,77 L72.5,77" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function gate(inner){ $('#root').innerHTML = `<div class="gate"><div class="gwrap"><div class="gcard"><div class="logo">${logo3D('', true)}<span>Admin</span></div>${inner}<a class="mp-badge" href="https://mp-developers-zm.github.io/" target="_blank" rel="noopener" aria-label="Developed by M&amp;P Developers (opens their website)">${MP_LOGO}<span><small>Developed by</small><b>M&amp;P Developers</b></span></a></div></div></div>`; }
 function renderGate(msg, mode){
   closeDrawer(); document.title = 'iSell Admin';
   const forms = {
