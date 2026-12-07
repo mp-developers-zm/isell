@@ -1807,6 +1807,48 @@ img.mb{mix-blend-mode:multiply}
 .v5-head{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(16px,3vw,48px);align-items:end;margin-bottom:clamp(22px,3vw,36px)}
 .v5-head .pfx-p{max-width:50ch}
 .v5-h{font-size:clamp(34px,4.4vw,60px);color:var(--hxk,var(--ink))}
+/* ---- Leadership: owner feature (7 Dec 2026) ---- */
+.ow{position:relative;isolation:isolate;overflow:hidden;margin-top:clamp(70px,9vw,120px);scroll-margin-top:80px;color:#fff;background:radial-gradient(70% 90% at 78% 40%,#4A1F93 0%,rgba(74,31,147,0) 60%),radial-gradient(60% 70% at 10% 100%,#2B1159 0%,rgba(43,17,89,0) 70%),linear-gradient(160deg,#0E0719 0%,#1A0B33 55%,#120824 100%)}
+.ow:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:72px 72px;-webkit-mask-image:radial-gradient(80% 80% at 70% 45%,#000 20%,transparent 75%);mask-image:radial-gradient(80% 80% at 70% 45%,#000 20%,transparent 75%)}
+.ow:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,180,255,.6),transparent)}
+.ow-mono{position:absolute;right:-2vw;top:50%;transform:translateY(-52%);z-index:-1;font:700 clamp(220px,34vw,520px)/.8 var(--f-d);letter-spacing:-.08em;color:transparent;-webkit-text-stroke:1.5px rgba(196,170,255,.09);pointer-events:none;user-select:none}
+.ow-in{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:clamp(24px,4vw,64px);min-height:clamp(560px,52vw,760px)}
+.ow-txt{align-self:center;padding:clamp(64px,8vw,110px) 0}
+.ow .v5-kick{color:#C9B3FF}
+.ow-role{display:inline-flex;align-items:center;gap:10px;margin:26px 0 0;padding:8px 16px 8px 10px;border-radius:999px;font:600 12.5px var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ow-role i{width:8px;height:8px;border-radius:50%;background:#B595FF;box-shadow:0 0 0 4px rgba(181,149,255,.22),0 0 14px #B595FF}
+.ow-name{margin:20px 0 0;font:600 clamp(44px,6.2vw,92px)/.94 var(--f-d);letter-spacing:-.045em;color:#fff;text-wrap:balance}
+.ow-name em{display:inline-block;background:linear-gradient(100deg,#E9DEFF 0%,#B595FF 55%,#8D5CEB 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.1em}
+.ow-rule{width:72px;height:2px;margin:30px 0 0;border:0;background:linear-gradient(90deg,#B595FF,rgba(181,149,255,0))}
+.ow-q{margin:26px 0 0;max-width:34ch;font:400 clamp(22px,2.2vw,31px)/1.3 var(--f-serif);font-style:italic;letter-spacing:-.005em;color:rgba(255,255,255,.92)}
+.ow-p{margin:20px 0 0;max-width:52ch;font-size:clamp(15px,1.15vw,16.5px);line-height:1.7;color:rgba(255,255,255,.72)}
+.ow-facts{display:flex;flex-wrap:wrap;gap:0;margin:34px 0 0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.12)}
+.ow-facts li{flex:1 1 0;min-width:120px;padding:18px 18px 0 0}
+.ow-facts li+li{padding-left:18px;border-left:1px solid rgba(255,255,255,.12)}
+.ow-facts b{display:block;font:600 clamp(26px,2.4vw,34px)/1 var(--f-d);letter-spacing:-.03em;color:#fff}
+.ow-facts span{display:block;margin-top:6px;font:500 12.5px var(--f-ui);color:rgba(255,255,255,.6)}
+.ow-sig{margin:34px 0 0;display:flex;align-items:center;gap:14px}
+.ow-sig b{font:400 clamp(26px,2.4vw,34px)/1 var(--f-serif);font-style:italic;color:#fff}
+.ow-sig small{display:block;margin-top:4px;font:500 12px var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.ow-fig{position:relative;margin:0 calc(-1 * var(--gut)) 0 0;align-self:end;display:flex;align-items:flex-end;justify-content:center;padding-top:48px}
+.ow-ph{position:relative;display:block;width:min(100%,680px)}
+.ow-halo{position:absolute;left:50%;top:-6%;width:96%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(181,149,255,.55) 0%,rgba(108,59,209,.28) 38%,rgba(108,59,209,0) 70%);filter:blur(10px);z-index:0}
+.ow-ring{position:absolute;left:50%;top:-1%;width:74%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(220,205,255,.28),0 0 0 18px rgba(220,205,255,.04),0 0 0 19px rgba(220,205,255,.12);z-index:0}
+.ow-fig img{position:relative;z-index:1;display:block;width:100%;height:auto;filter:drop-shadow(0 40px 60px rgba(0,0,0,.45))}
+.ow-tag{position:absolute;z-index:2;right:-2%;bottom:30%;padding:14px 18px 14px 14px;border-radius:20px;display:flex;align-items:center;gap:12px;color:#fff;background:linear-gradient(135deg,rgba(28,18,52,.62),rgba(14,9,26,.38));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.16),0 24px 40px -20px rgba(0,0,0,.7)}
+.ow-tag i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:600 14px var(--f-d);letter-spacing:-.02em;background:linear-gradient(135deg,#8D5CEB,#4A1F93);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.ow-tag b{display:block;font:600 14.5px var(--f-ui)}
+.ow-tag small{display:block;margin-top:2px;font:500 12px var(--f-ui);color:rgba(255,255,255,.65)}
+@media (max-width:900px){
+  .ow-in{grid-template-columns:1fr;min-height:0;gap:0}
+  .ow-fig{order:-1;margin:0;padding-top:56px}
+  .ow-ph{width:min(92%,480px)}
+  .ow-txt{padding:28px 0 64px}
+  .ow-mono{top:22%;right:-6vw}
+  .ow-tag{right:0;bottom:12%}
+}
+@media (max-width:520px){.ow-facts li{min-width:0;padding:16px 10px 0 0}.ow-facts li+li{padding-left:12px}.ow-tag{display:none}}
+
 .v5-sub{font:600 clamp(20px,1.8vw,24px)/1.15 var(--f-d,var(--f-ui));letter-spacing:-.02em;color:var(--hxk,var(--ink));margin:clamp(30px,4vw,48px) 0 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .v5-sub small{font:500 12px var(--f-ui);letter-spacing:.06em;color:var(--v5mut)}
 /* silver glass: no live blur (fast scrolling); a sheen + hairline does the work */
@@ -3556,7 +3598,7 @@ const CO = {
   email:'isellinnovations@gmail.com'
 };
 Object.assign(PAGES, { catalog:'Catalog', services:'Services', contact:'Contact' });
-Object.assign(ROUTES, { catalog:['catalog'], shop:['catalog'], about:['home','about'], what:['home','what'], services:['services'], repairs:['services','sv-tech'], 'it-services':['services','sv-tech'], pawning:['services','sv-fin'], tech:['services','sv-tech'], systems:['services','sv-dev'], security:['services','sv-sec'], creative:['services','sv-creative'], finance:['services','sv-fin'], supply:['services','sv-supply'], government:['home','government'], compliance:['home','compliance'], glance:['home','glance'], ethics:['home','ethics'], contact:['contact'], visit:['contact'], vision:['home','vision'], products:['home','products'], clients:['home','clients'] });
+Object.assign(ROUTES, { catalog:['catalog'], shop:['catalog'], about:['home','about'], what:['home','what'], services:['services'], repairs:['services','sv-tech'], 'it-services':['services','sv-tech'], pawning:['services','sv-fin'], tech:['services','sv-tech'], systems:['services','sv-dev'], security:['services','sv-sec'], creative:['services','sv-creative'], finance:['services','sv-fin'], supply:['services','sv-supply'], government:['home','government'], compliance:['home','compliance'], glance:['home','glance'], ethics:['home','ethics'], contact:['contact'], visit:['contact'], vision:['home','vision'], leadership:['home','leadership'], owner:['home','leadership'], products:['home','products'], clients:['home','clients'] });
 
 /* ---------------- home: introducing iSell Innovations (company profile 2026) ---------------- */
 const pfChk = ic('<path d="m6 12.5 4 4 8-9"/>');
@@ -3681,14 +3723,34 @@ function secProfile(){
       <div class="v5-g v5-vm"><div class="v5-kick">Our mission</div><p>To supply genuine technology, deliver dependable technical and digital services, and provide accessible financial solutions to individuals, businesses and public institutions across Zambia, with integrity, speed and lasting after-sales care.</p></div>
       <div class="pfx-card pfx-note"><span class="pfx-ic">${pfChk}</span><p class="pfx-p" style="color:var(--hxk)"><b>Bought here, looked after here.</b> Every product carries a warranty and a product-lifespan guarantee, backed by our in-house technical team.</p></div></div>
   </section>
+  <section class="ow" id="leadership" aria-label="Leadership">
+    <span class="ow-mono" aria-hidden="true">JSM</span>
+    <div class="wrap ow-in">
+      <div class="ow-txt">
+        <div class="v5-kick rv">02 · Leadership</div>
+        <p class="ow-role rv"><i aria-hidden="true"></i>Owner &amp; Managing Director</p>
+        <h2 class="ow-name rv d1">Joshua Sasiyana <em>Makasa.</em></h2>
+        <hr class="ow-rule rv d1">
+        <blockquote class="ow-q rv d2">“We built iSell on a simple promise: genuine technology, honest advice and care that continues long after the sale.”</blockquote>
+        <p class="ow-p rv d2">Joshua Sasiyana Makasa is the owner of iSell Innovations Limited. Under his leadership, iSell has grown from a gadget supply business into a diversified, fully Zambian-owned technology company serving individuals, businesses and public institutions across Zambia.</p>
+        <ul class="ow-facts rv d3"><li><b>3</b><span>Outlets in Lusaka</span></li><li><b>6</b><span>Business divisions</span></li><li><b>100%</b><span>Zambian-owned</span></li></ul>
+        <div class="ow-sig rv d3"><div><b>Joshua S. Makasa</b><small>Owner · iSell Innovations Limited</small></div></div>
+      </div>
+      <figure class="ow-fig rv d1">
+        <span class="ow-ph"><span class="ow-halo" aria-hidden="true"></span><span class="ow-ring" aria-hidden="true"></span>
+        <img src="img/joshua-makasa-1400.webp" srcset="img/joshua-makasa-700.webp 700w, img/joshua-makasa-1400.webp 1400w" sizes="(max-width:900px) 88vw, 45vw" width="1400" height="1564" alt="Joshua Sasiyana Makasa, owner of iSell Innovations" loading="lazy" decoding="async">
+        <figcaption class="ow-tag"><i aria-hidden="true">JM</i><span><b>Joshua Sasiyana Makasa</b><small>Owner, iSell Innovations</small></span></figcaption></span>
+      </figure>
+    </div>
+  </section>
   <section class="pfx-band pfx-vision" id="vision"><div class="pfx-ph">${pfImg('vision')}</div><div class="wrap">
-    <div class="pfx-glass pfx-quote rv"><div class="pfx-kick">02 · Our vision</div><p>“${words.join(' ')}”</p></div>
+    <div class="pfx-glass pfx-quote rv"><div class="pfx-kick">03 · Our vision</div><p>“${words.join(' ')}”</p></div>
     <div class="pfx-glass pfx-eth rv" id="ethics"><h2 class="pfx-h">Core values & <em>ethics.</em></h2><p class="pfx-p">A deliberate company policy anchored on high ethical conduct, principles and values: the highest business standards, upheld as our company culture.</p></div>
     <div class="pfx-vals">${values.map(([t, d], i) => `<div class="pfx-glass pfx-val rv d${i % 3}"><i>0${i + 1}</i><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
   </div></section>
 
   <section class="wrap hx-sec" id="what">
-    ${v5head('03 · What we do', 'Our business <em>divisions.</em>', 'Supply, technical support, systems, security, media and finance: everything an organisation needs from one technology partner.')}
+    ${v5head('04 · What we do', 'Our business <em>divisions.</em>', 'Supply, technical support, systems, security, media and finance: everything an organisation needs from one technology partner.')}
     <div class="v5-divs">${V5DIV.map((d, i) => `<a class="v5-div rv d${i % 3}" href="${d.go}" id="do-${d.id.slice(3)}"><span class="v5-div-ph">${v5img(d.k, d.pos)}</span><span class="v5-div-b"><small>Division ${d.n}</small><b>${d.t}</b><span>${d.d}</span><em>${d.cta} ${pfArr}</em></span></a>`).join('')}</div>
   </section>
 
@@ -3702,7 +3764,7 @@ function secProfile(){
   </section>
 
   <section class="pfx-band v5-gov" id="government"><div class="pfx-ph">${pfImg('board', '50% 45%')}</div><div class="wrap">
-    <div class="pfx-glass dk v5-gov-in rv"><div class="pfx-kick">04 · Serving government & institutions</div><h2 class="pfx-h">Built for public-sector <em>procurement.</em></h2>
+    <div class="pfx-glass dk v5-gov-in rv"><div class="pfx-kick">05 · Serving government & institutions</div><h2 class="pfx-h">Built for public-sector <em>procurement.</em></h2>
       <p class="pfx-p">We understand the documentation, accountability and after-sales care that institutions require, from the first quotation to long-term support.</p>
       <div class="pfx-svlinks"><button type="button" class="pfx-btn" data-quote="">Request a quotation</button><a class="ghost" href="#/compliance">Our registrations ›</a></div></div>
   </div></section>
