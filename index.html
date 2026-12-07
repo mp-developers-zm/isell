@@ -1536,6 +1536,12 @@ body:has(.cg-tray.on) .dotx{bottom:96px}
 .nw-rail{padding-top:22px;padding-bottom:96px;margin-top:-16px;margin-bottom:-66px}
 .ap-hero{overflow:visible;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){.nw-card,.nw-cap,.nw-no,.nw-img{transform:none}}
+/* office slideshow: product photos on white, shown whole */
+.nw-card.pr .nw-img{background:linear-gradient(180deg,#fff 0%,#fff 48%,#E6E1EE 100%)}
+.nw-card.pr .nw-img img{inset:9% 9% 30%;width:82%;height:61%;object-fit:contain;object-position:50% 50%;mix-blend-mode:multiply}
+.nw-card.pr .nw-img::after{background:linear-gradient(180deg,rgba(25,10,55,0) 55%,rgba(25,10,55,.14))}
+.nw-card.pr .nw-ph{cursor:pointer}
+.nw-t small .nw-pr{font:600 12.5px/1.35 var(--f-ui);letter-spacing:0;font-style:normal;color:var(--hxk,#211336)}
 
 /* ===== clients: logos on 3D liquid-glass tiles ===== */
 .cl-grid .tile.cl{min-height:190px;justify-content:space-between;gap:14px;padding:18px 18px 16px;border-radius:26px;transform-style:preserve-3d;background:linear-gradient(135deg,rgba(255,255,255,.86),rgba(255,255,255,.46) 55%,rgba(236,226,255,.62))!important;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.7),inset 0 -12px 26px -16px rgba(125,75,219,.35),0 26px 46px -30px rgba(40,15,90,.5)!important}
@@ -2163,7 +2169,7 @@ function circuits(w, h, n, seed){
 }
 
 /* catalogue: product photos from plugzm.com and the images supplied in chat; prices are placeholders */
-const CAT_LIST = [['phones','Phones'],['computers','Laptops & tablets'],['printers','Printers'],['toner','Toner & ink'],['gaming','Gaming'],['audio','Audio'],['cameras','Cameras'],['accessories','Accessories']];
+const CAT_LIST = [['phones','Phones'],['computers','Laptops & tablets'],['printers','Printers'],['toner','Toner & ink'],['office','Office & networking'],['gaming','Gaming'],['audio','Audio'],['cameras','Cameras'],['accessories','Accessories']];
 const CATS = [['all','All'], ...CAT_LIST];
 const P = [
   { id:'ip18pm', name:'iPhone 18 Pro Max', brand:'Apple', cat:'phones', price:38500, tag:'New', word:'PRO', spec:'6.9" · A20 Pro · Triple 48MP', img:'u18-burgundy',
@@ -2416,7 +2422,42 @@ const SHELF = [
     colors:[['Black / Red','#C8102E','sandisk-cruzer-blade',0]], opts:[['2GB',0],['32GB',200]],
     desc:'Small, reliable SanDisk flash drive for documents, photos and music. Plug-and-play on Windows and Mac.' },
 ];
-P.push(...SHELF); SHELF.forEach(p => p.real = false);
+/* ===== Office equipment, networking and ink from the iSell shelf (7 Dec 2026): shelf sticker prices; product photos from the web ===== */
+Object.assign(IMG, Object.fromEntries(['tl-wn725n','tl-sf1016d','tl-sg1008d','tl-sg1016d','tl-ls1008','logitech-c270','logitech-h390','logitech-h111','hdmi-splitter-1x4','hdmi-cable-30m','usbc-hdmi-cable','usbc-hub','usbc-ethernet','hp-cs10','hp-k200','hp-m10','flamingo-fps990','laminator-260','warmcolor-w2988','hp-652','hp-650','hp-963','hp-gt53xl','canon-gi41','canon-pg445','canon-pgi1400xl','epson-103','epson-664','pantum-tl5120'].map(k => { MB.add('o-' + k); return ['o-' + k, 'img/p/' + k + '.webp']; })));
+const ofc = (id, name, brand, cat, price, tag, word, spec, img, desc, colors, opts) => ({ id, name, brand, cat, price, tag, word, spec, img:'o-' + img,
+  colors:(colors || [['Black','#1E1E22',0]]).map(c => [c[0], c[1], 'o-' + img, c[2] || 0]), opts:opts || [['Standard',0]], desc });
+const OFFICE = [
+  ofc('tl-sg1016d','TP-Link 16-Port Gigabit Switch TL-SG1016D','TP-Link','office',1450,'Brand new','SWITCH','16 × Gigabit · Desktop or rackmount · Metal','tl-sg1016d','16-port Gigabit switch for offices. Plug and play, metal case, fits on a desk or in a 19-inch rack, with traffic prioritisation and loop prevention.'),
+  ofc('tl-sf1016d','TP-Link 16-Port 10/100 Switch TL-SF1016D','TP-Link','office',750,'Brand new','SWITCH','16 × 10/100 Mbps · Desktop','tl-sf1016d','16-port Fast Ethernet desktop switch. Plug and play, for connecting office computers, printers and phones to one network.'),
+  ofc('tl-sg1008d','TP-Link 8-Port Gigabit Switch TL-SG1008D','TP-Link','office',475,'Brand new','SWITCH','8 × Gigabit · Desktop','tl-sg1008d','8-port Gigabit desktop switch. Plug and play, with traffic prioritisation and energy-saving Green Tech.'),
+  ofc('tl-ls1008','TP-Link LiteWave 8-Port Switch LS1008','TP-Link','office',425,'Brand new','SWITCH','8 × 10/100 Mbps · Fanless','tl-ls1008','8-port 10/100 Mbps desktop switch for basic networks. Plug and play and fanless, so it runs silently.',[['White','#ECECEC',0]]),
+  ofc('tl-wn725n','TP-Link TL-WN725N Nano USB Wi-Fi Adapter','TP-Link','office',250,'Brand new','WI-FI','150 Mbps · Nano size · USB 2.0','tl-wn725n','Tiny USB Wi-Fi adapter that adds wireless internet to a desktop or laptop. Works with Windows, Mac and Linux.'),
+  ofc('usbc-ethernet','USB-C Gigabit Ethernet Adapter','Power Lap','office',200,'Brand new','LAN','USB-C to RJ45 · 10/100/1000 Mbps','usbc-ethernet','Connect a USB-C laptop to a network cable at up to 1,000 Mbps. Plug and play.'),
+  ofc('usbc-hub','USB-C to HDMI Multiport Hub','USB-C','office',800,'Brand new','HUB','HDMI 4K · LAN · USB · Card reader','usbc-hub','Turn one USB-C port into HDMI, network, USB and more. 6-in-1: LAN, HDMI, 2 × USB, 2 × USB-C. 11-in-1 adds VGA, SD card, audio and charging. 12-in-1 has two HDMI ports, VGA, SD and TF cards, audio and LAN.',[['Grey','#8E9096',0]],[['6-in-1',0],['11-in-1',300],['12-in-1',450]]),
+  ofc('usbc-hdmi-cable','USB-C to HDMI Cable 4K','USB-C','office',245,'Brand new','HDMI','USB-C to HDMI · 4K','usbc-hdmi-cable','Connect a USB-C laptop or phone straight to a TV, monitor or projector in 4K.',[['Grey','#8E9096',0]]),
+  ofc('hdmi-splitter-1x4','HDMI 4K 1×4 Splitter','Power Lap','office',550,'Brand new','SPLIT','1 in · 4 out · 4K','hdmi-splitter-1x4','Show one HDMI source on four screens at once, in up to 4K. For boardrooms, shops and classrooms.'),
+  ofc('hdmi-cable-30m','Power Lap 30m Premium HDMI Cable','Power Lap','office',1250,'Brand new','HDMI','30 metres · 4K · HDR','hdmi-cable-30m','30-metre high-speed HDMI cable (PLHD4k-30) with 4K and HDR, for projectors and screens across a room or hall.'),
+  ofc('logitech-c270','Logitech C270 HD Webcam','Logitech','office',490,'Brand new','WEBCAM','720p / 30 fps · Built-in mic','logitech-c270','HD webcam for video calls and online meetings, with a built-in microphone. Plug and play over USB.'),
+  ofc('logitech-h390','Logitech H390 USB Headset','Logitech','office',700,'Brand new','HEADSET','USB-A · Noise-cancelling mic','logitech-h390','Comfortable USB headset with a noise-cancelling microphone and in-line volume controls. For calls, meetings and call centres.'),
+  ofc('logitech-h111','Logitech H111 Stereo Headset','Logitech','office',400,'Brand new','HEADSET','3.5 mm jack · Microphone','logitech-h111','Light stereo headset with an adjustable microphone and a single 3.5 mm plug.'),
+  ofc('hp-cs10','HP CS10 Wireless Keyboard and Mouse','HP','office',850,'Brand new','COMBO','2.4 GHz wireless · Nano receiver','hp-cs10','Full-size wireless keyboard with number pad and a matching mouse, on one small USB receiver.'),
+  ofc('hp-k200','HP K200 Wired Keyboard','HP','office',400,'Brand new','KEYBOARD','USB · Full size','hp-k200','Full-size USB keyboard with number pad. Plug and play.'),
+  ofc('hp-m10','HP M10 Wired Mouse','HP','office',200,'Brand new','MOUSE','USB · Optical','hp-m10','Simple, reliable USB optical mouse for everyday office work.'),
+  ofc('flamingo-fps990','Flamingo FPS-990 Paper Shredder','Flamingo','office',1900,'Brand new','SHRED','8 sheets · Strip cut · 13 L basket','flamingo-fps990','Strip-cut paper shredder that takes 8 sheets at a time, with a 13-litre basket. One-year guarantee.'),
+  ofc('laminator-260','Type 260 Laminator','Office','office',1450,'Brand new','LAMINATE','A4 · Hot and cold · Temperature control','laminator-260','Laminating machine (plastic sealer) for certificates, IDs, menus and notices, with temperature control.',[['White','#ECECEC',0]]),
+  ofc('warmcolor-w2988','Warmcolor W2988 Comb Binding Machine','Warmcolor','office',1350,'Brand new','BIND','A4 · Punches 12 sheets · Binds 450','warmcolor-w2988','Comb binder for reports and proposals. Punches up to 12 sheets at a time and binds up to 450 sheets.'),
+  ofc('hp-652','HP 652 Black Ink Advantage','HP','toner',700,'Original HP','652','Black ink cartridge','hp-652','Original HP 652 black ink cartridge (F6V25AE) for HP DeskJet Ink Advantage 1115, 2135, 3635, 3835 and more.'),
+  ofc('hp-650','HP 650 Black Ink Advantage','HP','toner',550,'Original HP','650','Black ink cartridge','hp-650','Original HP 650 black ink cartridge (CZ101AE) for HP DeskJet Ink Advantage 1015, 2515, 2545, 3515 and more.'),
+  ofc('hp-963','HP 963 Original Ink','HP','toner',630,'Original HP','963','Cyan, magenta, yellow, black','hp-963','Original HP 963 ink for the HP OfficeJet Pro 9010, 9020 and 9022 series. Cyan, magenta and yellow K630, black K750.',[['Cyan','#1BA7E0',0],['Magenta','#D6247E',0],['Yellow','#F2C21B',0],['Black','#1E1E22',120]]),
+  ofc('hp-gt-ink','HP GT53XL / GT52 Ink Bottles','HP','toner',450,'Original HP','GT52','Ink bottles for HP Smart Tank','hp-gt53xl','Original HP ink bottles for HP Smart Tank and DeskJet GT printers. GT52 Yellow K450, GT53XL Black (135 ml) K550.',[['Yellow GT52','#F2C21B',0],['Black GT53XL','#1E1E22',100]]),
+  ofc('canon-gi41','Canon GI-41 Ink Bottles','Canon','toner',600,'Genuine Canon','GI-41','PIXMA MegaTank ink','canon-gi41','Genuine Canon GI-41 ink bottles for PIXMA MegaTank G2420, G3420, G2460 and more. Cyan K600, black PGBK K650.',[['Cyan','#1BA7E0',0],['Black PGBK','#1E1E22',50]]),
+  ofc('canon-fine','Canon PIXMA FINE Ink Cartridges','Canon','toner',575,'Genuine Canon','PG-445','PG-440 · CL-441 · PG-445 · CL-446','canon-pg445','Genuine Canon FINE cartridges for PIXMA printers. PG-440 Black K575, PG-445 Black K600, CL-446 Colour K650, CL-441 Colour K700.',[['Genuine','#C8102E',0]],[['PG-440 Black',0],['PG-445 Black',25],['CL-446 Colour',75],['CL-441 Colour',125]]),
+  ofc('canon-maxify-xl','Canon MAXIFY XL Multipack','Canon','toner',2750,'Genuine Canon','XL','Black, cyan, magenta, yellow','canon-pgi1400xl','Genuine Canon MAXIFY XL multi value pack with all four colours. PGI-2400XL K2,750 (MAXIFY iB4040, MB5040, MB5140). PGI-1400XL K2,850 (MAXIFY MB2040, MB2140, MB2340).',[['Genuine','#C8102E',0]],[['PGI-2400XL',0],['PGI-1400XL',100]]),
+  ofc('epson-103','Epson 103 EcoTank Ink','Epson','toner',550,'Genuine Epson','103','EcoTank ink bottle','epson-103','Genuine Epson 103 ink bottles for EcoTank L1110, L3110, L3150, L5190 and more. Magenta and cyan in stock.',[['Magenta','#D6247E',0],['Cyan','#1BA7E0',0]]),
+  ofc('epson-664','Epson 664 Black Ink Bottle','Epson','toner',600,'Genuine Epson','664','Black · EcoTank','epson-664','Genuine Epson 664 black ink bottle for EcoTank L120, L210, L220, L360, L380 and more.'),
+  ofc('pantum-tl5120','Pantum TL-5120 Toner','Pantum','toner',2700,'Original Pantum','TL-5120','Black · ~3,000 pages','pantum-tl5120','Pantum TL-5120 black toner for the BP5100DN, BP5100DW, BM5100ADN, BM5100ADW, BM5100FDN and BM5100FDW. About 3,000 pages.'),
+];
+P.push(...SHELF, ...OFFICE); [...SHELF, ...OFFICE].forEach(p => p.real = false);
 for (let i = CATS.length - 1; i > 0; i--) if (!P.some(p => p.cat === CATS[i][0])) CATS.splice(i, 1);
 const hasRange = p => p.opts.some(o => o[1] > 0) || p.colors.some(c => c[3] > 0);
 const priceOf = (p, ci = 0, oi = 0) => p.price + (p.opts[oi] ? p.opts[oi][1] : 0) + ((p.colors[ci] && p.colors[ci][3]) || 0);
@@ -2436,7 +2477,7 @@ RAIL.splice(0, RAIL.length, 'app3', 'magpower', 'watch', 'carcharger', 'mouse', 
 let WA = 'https://wa.me/260978088880';
 const TEL = '+260978088880';
 const TEL2 = '+260965088880';
-const CATN = { phones:'Phones', computers:'Computers', printers:'Printers', toner:'Toner & ink', gaming:'Gaming', audio:'Audio', cameras:'Cameras', accessories:'Accessories' };
+const CATN = { phones:'Phones', computers:'Computers', printers:'Printers', toner:'Toner & ink', office:'Office & networking', gaming:'Gaming', audio:'Audio', cameras:'Cameras', accessories:'Accessories' };
 const disc = p => p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
 const W = { cat:'all', sort:'featured', limit:8, step:'cart', sel:null, ci:0, oi:0 };
 
@@ -2455,7 +2496,7 @@ const head2 = (ey, title, sub = '', right = '') => `<div class="sec-head"><div c
 
 /* ---------- sections ---------- */
 function secBrands(){
-  const b = [...new Set(P.map(p => p.brand))];
+  const b = [...new Set(P.map(p => p.brand))].filter(x => x && x !== 'Office' && x !== 'USB-C');
   return `<div class="brands" aria-label="Brands we stock"><div>${[...b, ...b].map(x => `<span>${x}</span>`).join('')}</div></div>`;
 }
 function secCats(){
@@ -4058,7 +4099,7 @@ const CG_GROUPS = [
   ['phones', 'Phones', 'Apple, Samsung, Google and OPPO', p => p.cat === 'phones'],
   ['laptops', 'Laptops', 'For offices, schools and home', p => p.cat === 'computers' && !cgTab(p)],
   ['tablets', 'Tablets', 'iPad and Galaxy Tab', p => p.cat === 'computers' && cgTab(p)],
-  ['office', 'Office & printing', 'Printers, original toner and ink', p => p.cat === 'printers' || p.cat === 'toner'],
+  ['office', 'Office & printing', 'Printers, ink, toner, networking and office machines', p => p.cat === 'printers' || p.cat === 'toner' || p.cat === 'office'],
   ['accessories', 'Accessories', 'Cases, chargers, storage and more', p => p.cat === 'accessories'],
   ['audio', 'Audio', 'Earbuds, headphones and speakers', p => p.cat === 'audio'],
   ['gaming', 'Gaming', 'Consoles, controllers and games', p => p.cat === 'gaming'],
@@ -4392,30 +4433,27 @@ function logo3D(cls = ''){ return `<img class="logo3d ${cls}" src="${LOGO_IMG}" 
 const DOTS = { hello:[292, 600], main:[350, 720] };
 const dotHTML = (m = 'hello') => { const [w, h] = DOTS[m] || DOTS.hello; return `<span class="dot3d m-${m}"><span class="sh" aria-hidden="true"></span><img src="img/dot-${m}.webp" width="${w}" height="${h}" alt="" draggable="false" loading="lazy" decoding="async"></span>`; };
 const waLink = msg => `${WA}?text=${encodeURIComponent(msg)}`;
-const NEWIN = [
-  { img:'new-canon-ink-tank', w:800, h:1000, op:'50% 40%', t:'Canon PIXMA ink tank printers', d:'G3410 with Wi-Fi K4,000 · G2410 K3,400. Thousands of pages per refill.', alt:'Black Canon PIXMA G3410 ink tank printer with colour ink tanks on the side', wa:'Hi iSell! I am interested in the Canon PIXMA ink tank printers (G3410 / G2410). Are they in stock?' },
-  { img:'new-canon-mf667', w:800, h:1000, op:'50% 40%', t:'Canon i-SENSYS MF667Cdw', d:'Colour laser for offices: print, scan, copy and fax. K13,700.', alt:'White Canon i-SENSYS MF667Cdw colour laser multifunction printer with touchscreen', wa:'Hi iSell! I am interested in the Canon i-SENSYS MF667Cdw colour laser printer. Is it in stock?' },
-  { img:'new-hp-colour-toner', w:800, h:1000, op:'50% 40%', t:'Original HP colour toner', d:'201A, 203A, 216A, 410A and more, in cyan, magenta and yellow. From K2,500.', alt:'Original HP LaserJet 203A magenta and 201A cyan toner boxes with cartridges', wa:'Hi iSell! I need original HP colour toner. My printer model is: ' },
-  { img:'new-hp-black-toner', w:800, h:1000, op:'50% 40%', t:'Original HP black toner', d:'05A, 26A, 80A, 89A, 147A and more. From K2,100.', alt:'Original HP LaserJet 80A black toner box with cartridge', wa:'Hi iSell! I need original HP black toner. My printer model is: ' },
-  { img:'new-iphone18-promax', w:800, h:694, op:'55% 40%', t:'iPhone 18 Pro Max', d:'Now in store. Ask us for today’s price and colours.', alt:'iPhone 18 Pro Max in deep red, close-up of the cameras', wa:'Hi iSell! Is the iPhone 18 Pro Max in stock? What is the price?' },
-  { img:'new-cases-colours', w:800, h:608, op:'58% 50%', t:'Soft-touch cases', d:'Colour that lasts, for the iPhone 17 series.', alt:'Soft-touch phone cases in grey, light grey, navy and orange', wa:'Hi iSell! I would like a soft-touch case for my iPhone 17. Which colours do you have?' }
-];
 const nwPrev = ic('<path d="m14.5 6-6 6 6 6"/>'), nwNext = ic('<path d="m9.5 6 6 6-6 6"/>');
+// office slideshow: every product in Office & printing (printers, ink, toner, networking, office machines), from the live catalogue
+const nwList = () => P.filter(p => !p.hidden && (p.cat === 'printers' || p.cat === 'toner' || p.cat === 'office'));
+const nwSrc = p => p.imgUrl || IMG[(p.colors[0] && p.colors[0][2]) || p.img] || IMG[p.img] || '';
 function heroNew(){
+  const L = nwList();
   return `<div class="wrap nw" id="new">
     <div class="nw-bar rv d2">
       <div class="nw-dot" aria-hidden="true">${dotHTML('hello')}</div>
-      <h2 class="nw-kick" id="nwH">Just landed</h2><span class="nw-hint" aria-hidden="true">Swipe for more →</span>
+      <h2 class="nw-kick" id="nwH">Office &amp; printing</h2><span class="nw-hint" aria-hidden="true">Swipe for more →</span>
       <div class="nw-ctl"><button type="button" data-nw="-1" aria-label="Previous" disabled>${nwPrev}</button><button type="button" data-nw="1" aria-label="Next">${nwNext}</button></div>
     </div>
-    <div class="nw-rail" id="nwRail" tabindex="0" role="region" aria-labelledby="nwH">
-      ${NEWIN.map((n, i) => `<figure class="nw-card" style="--op:${n.op}">
-        <div class="nw-ph" data-tilt><span class="nw-glass" aria-hidden="true"></span>
-          <div class="nw-img"><img src="img/${n.img}.webp" width="${n.w}" height="${n.h}" alt="${esc(n.alt)}" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false"></div>
+    <div class="nw-rail" id="nwRail" tabindex="0" role="region" aria-roledescription="slideshow" aria-labelledby="nwH">
+      ${L.map((p, i) => { const wa = `Hi iSell! I am interested in the ${p.name}${p.price ? ' (' + fmt(p.price) + ')' : ''}. Is it in stock?`;
+        return `<figure class="nw-card pr">
+        <div class="nw-ph" data-tilt data-pid="${p.id}" role="button" tabindex="-1" aria-label="${esc(p.name)}, ${hasRange(p) ? 'from ' : ''}${fmt(p.price)}"><span class="nw-glass" aria-hidden="true"></span>
+          <div class="nw-img"><img src="${esc(nwSrc(p))}" width="800" height="800" alt="${esc(p.name)}" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false"></div>
           <span class="nw-no num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-          <figcaption class="nw-cap"><span class="nw-t"><b>${esc(n.t)}</b><small>${esc(n.d)}</small></span><a class="nw-ask" href="${esc(waLink(n.wa))}" data-wa="${esc(n.wa)}" target="_blank" rel="noopener" aria-label="Ask about the ${esc(n.t)} on WhatsApp">${pfWa}</a></figcaption>
+          <figcaption class="nw-cap"><span class="nw-t"><b>${esc(p.name)}</b><small><em class="nw-pr">${hasRange(p) ? 'From ' : ''}${fmt(p.price)}</em> · ${esc(p.spec)}</small></span><a class="nw-ask" href="${esc(waLink(wa))}" data-wa="${esc(wa)}" target="_blank" rel="noopener" aria-label="Ask about the ${esc(p.name)} on WhatsApp">${pfWa}</a></figcaption>
         </div>
-      </figure>`).join('')}
+      </figure>`; }).join('')}
     </div>
   </div>`;
 }
@@ -4433,9 +4471,20 @@ function mountNew(){
   };
   const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
   rail.addEventListener('scroll', ask, { passive:true }); addEventListener('resize', ask); ask();
-  $('.nw-ctl').addEventListener('click', e => { const b = e.target.closest('[data-nw]'); if (!b) return;
-    const step = (cards[0] ? cards[0].getBoundingClientRect().width : 300) + 20;
-    rail.scrollBy({ left:step * +b.dataset.nw, behavior:reduce ? 'instant' : 'smooth' }); });
+  let seen = true, held = 0;
+  const hold = () => { held = Date.now() + 7000; };
+  const step = () => (cards[0] ? cards[0].getBoundingClientRect().width : 300) + parseFloat(getComputedStyle(rail).columnGap || 20);
+  const go = d => { const max = rail.scrollWidth - rail.clientWidth - 2;
+    if (d > 0 && rail.scrollLeft >= max) rail.scrollTo({ left:0, behavior:reduce ? 'instant' : 'smooth' });
+    else rail.scrollBy({ left:step() * d, behavior:reduce ? 'instant' : 'smooth' }); };
+  $('.nw-ctl').addEventListener('click', e => { const b = e.target.closest('[data-nw]'); if (!b) return; hold(); go(+b.dataset.nw); });
+  // slideshow: moves on by itself every few seconds; stops while someone is touching, hovering or using the keyboard on it, and when it is off screen
+  if (reduce || !cards.length) return;
+  ['pointerdown', 'touchstart', 'wheel', 'focusin', 'keydown'].forEach(ev => rail.addEventListener(ev, hold, { passive:true }));
+  rail.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') held = Infinity; });
+  rail.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') held = Date.now() + 1500; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(rail);
+  const tick = setInterval(() => { if (!rail.isConnected){ clearInterval(tick); return; } if (seen && !document.hidden && Date.now() > held) go(1); }, 3800);
 }
 // WhatsApp links use the number from the live settings, even if it changed after the page drew
 document.addEventListener('click', e => { const a = e.target.closest('a[data-wa]'); if (!a) return;
