@@ -1599,6 +1599,8 @@ body:has(.cg-tray.on) .dotx{bottom:96px}
 .ap-desk .d-left{left:0;width:34%;z-index:1}
 .ap-desk .d-mid{left:50%;transform:translateX(-50%);width:36%;z-index:2}
 .ap-desk .d-right{right:0;width:34%;z-index:1}
+.ap-desk .d-phone{left:6%;width:23%}
+.ap-desk .d-laptop{right:1%;width:33%}
 .ap-desk .d-shelf{position:absolute;left:0;right:0;bottom:0;height:32px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.3));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6),0 24px 40px -22px rgba(33,19,54,.45)}
 @media (max-width:720px){.ap-desk{height:auto;aspect-ratio:1.9;margin-top:22px}.ap-desk img{bottom:12px}.ap-desk .d-shelf{height:18px}}
 .ap-proof{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:26px auto 0;padding:0;list-style:none}
@@ -1831,6 +1833,18 @@ img.mb{mix-blend-mode:multiply}
 .v5-head .pfx-p{max-width:50ch}
 .v5-h{font-size:clamp(34px,4.4vw,60px);color:var(--hxk,var(--ink))}
 /* ---- Leadership: owner cover (7 Dec 2026, v3 white liquid glass) ---- */
+@media (max-width:600px){#catalog .cg-help span{display:none}#catalog .cg-help{flex:none;padding-left:14px;padding-right:14px}#catalog .cg-q{flex:1;min-width:0}}
+.fdr{margin-top:clamp(26px,4vw,44px);margin-bottom:clamp(10px,2vw,20px)}
+.fdr-card{display:flex;align-items:center;gap:16px;max-width:900px;margin:0 auto;padding:12px 18px 12px 12px;border-radius:999px;background:rgba(255,255,255,.62);border:1px solid rgba(141,92,235,.18);box-shadow:0 10px 30px -18px rgba(40,15,90,.35);color:inherit;text-decoration:none}
+.fdr-card img{flex:none;width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:50% 24%}
+.fdr-t{flex:none;display:flex;flex-direction:column;gap:2px}
+.fdr-t small{font:500 10px var(--f-ui);letter-spacing:.24em;text-transform:uppercase;color:#6A36C7}
+.fdr-t b{font:600 15px var(--f-ui);color:var(--hxk,#211336)}
+.fdr-t span{font:400 12.5px var(--f-ui);color:rgba(33,19,54,.6)}
+.fdr-q{flex:1;min-width:0;padding-left:16px;border-left:1px solid rgba(141,92,235,.2);font:italic 400 15px/1.4 var(--f-serif);color:rgba(33,19,54,.68)}
+.fdr-go{flex:none;font:500 13px var(--f-ui);color:#6A36C7;white-space:nowrap}
+.fdr-card:hover .fdr-go{text-decoration:underline}
+@media (max-width:760px){.fdr-q{display:none}.fdr-card{border-radius:22px;gap:12px}.fdr-card img{width:52px;height:52px}.fdr-t b{font-size:14px}.fdr-go{margin-left:auto}.fdr-t{flex:1 1 auto;min-width:0}.fdr-t b,.fdr-t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fdr-go-t{display:none}.fdr-go{font-size:22px;line-height:1}}
 .owc{position:relative;isolation:isolate;margin-top:clamp(70px,9vw,120px);scroll-margin-top:80px;padding:clamp(10px,2vw,24px) 0}
 .owc-bg{position:absolute;inset:-6% 0;z-index:-1;pointer-events:none;overflow:hidden}
 .owc-bg i{position:absolute;border-radius:50%;filter:blur(70px)}
@@ -2039,7 +2053,7 @@ img.mb{mix-blend-mode:multiply}
 @media (prefers-reduced-motion:no-preference){.qd[open]{animation:qdIn .22s ease-out}}
 @keyframes qdIn{from{opacity:0;transform:translateY(12px)}}
 </style>
-<style id="lite-css">html .nb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite *,html.lite *::before,html.lite *::after{scroll-behavior:auto!important}</style><script>/* lite mode: drop glass blur and endless animations */(function(){var d=document.documentElement,on=false,t=0;var lite=function(){return d.classList.contains('lite')};var keep=function(e,cs){if(cs.position==='fixed'||cs.position==='sticky')return true;var p=e.parentElement;for(var i=0;i<3&&p;i++,p=p.parentElement){var c=getComputedStyle(p).position;if(c==='fixed'||c==='sticky')return true;}return false;};function run(){t=0;var els=document.querySelectorAll('body *');for(var i=0;i<els.length;i++){var e=els[i];if(e.classList.contains('nb'))continue;var cs=getComputedStyle(e),bf=cs.backdropFilter||cs.webkitBackdropFilter;if(bf&&bf!=='none'&&(lite()||!keep(e,cs))){e.classList.add('nb');var col=function(x){var m=(x||'').match(/rgba?\(([^)]+)\)/);if(!m)return null;var p=m[1].split(',').map(parseFloat);if(p.length<4)p[3]=1;return p;};var p=col(cs.backgroundColor);if(!p||p[3]<.05)p=col(cs.backgroundImage);if(p&&p[3]<.94)e.style.setProperty('background-color','rgba('+p[0]+','+p[1]+','+p[2]+',.94)','important');}}if(lite())try{document.getAnimations().forEach(function(a){var x=a.effect&&a.effect.getComputedTiming&&a.effect.getComputedTiming();if(x&&x.iterations===Infinity)a.cancel();});}catch(e){}}function later(){if(!t)t=setTimeout(run,250);}function start(){if(!document.body)return;if(lite())document.querySelectorAll('video').forEach(function(v){v.pause();v.removeAttribute('autoplay');});if(on){run();return;}on=true;run();new MutationObserver(later).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',later);}window.__lite=start;addEventListener('DOMContentLoaded',function(){if(d.classList.contains('lite')||d.classList.contains('phone'))start();});})();</script><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script></head><body>
+<style id="lite-css">html .nb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite *,html.lite *::before,html.lite *::after{scroll-behavior:auto!important}</style><script>/* lite mode: drop glass blur and endless animations */(function(){var d=document.documentElement,on=false,t=0;var lite=function(){return d.classList.contains('lite')};var keep=function(e,cs){if(cs.position==='fixed'||cs.position==='sticky')return true;var p=e.parentElement;for(var i=0;i<3&&p;i++,p=p.parentElement){var c=getComputedStyle(p).position;if(c==='fixed'||c==='sticky')return true;}return false;};function run(){t=0;var els=document.querySelectorAll('body *');for(var i=0;i<els.length;i++){var e=els[i];if(e.classList.contains('nb'))continue;var cs=getComputedStyle(e),bf=cs.backdropFilter||cs.webkitBackdropFilter;if(bf&&bf!=='none'&&(lite()||!keep(e,cs))){e.classList.add('nb');var col=function(x){var m=(x||'').match(/rgba?\(([^)]+)\)/);if(!m)return null;var p=m[1].split(',').map(parseFloat);if(p.length<4)p[3]=1;return p;};var p=col(cs.backgroundColor);if(!p||p[3]<.05)p=col(cs.backgroundImage);if(p&&p[3]<.94)e.style.setProperty('background-color','rgba('+p[0]+','+p[1]+','+p[2]+',.94)','important');}}if(lite())try{document.getAnimations().forEach(function(a){var x=a.effect&&a.effect.getComputedTiming&&a.effect.getComputedTiming();if(x&&x.iterations===Infinity)a.cancel();});}catch(e){}}function later(){if(!t)t=setTimeout(run,250);}function start(){if(!document.body)return;if(lite())document.querySelectorAll('video').forEach(function(v){v.pause();v.removeAttribute('autoplay');});if(on){run();return;}on=true;run();new MutationObserver(later).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',later);}window.__lite=start;addEventListener('DOMContentLoaded',function(){if(d.classList.contains('lite')||d.classList.contains('phone'))start();});})();</script><script>/* retry pictures that fail on a weak connection (twice, a few seconds apart) */document.addEventListener('error',function(e){var i=e.target;if(!i||i.tagName!=='IMG')return;var n=+(i.dataset.retry||0);if(n>=2||!i.src)return;i.dataset.retry=n+1;setTimeout(function(){var s=i.getAttribute('src');i.removeAttribute('src');i.setAttribute('src',s);},2500*(n+1));},true);</script><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script></head><body>
 <div id="splash"><div id="splashLogo"></div></div>
 <div class="announce" aria-label="Store news"><div id="annc"></div></div>
 <header class="hdr" id="hdr"><div class="wrap"><div class="bar glass">
@@ -3770,8 +3784,8 @@ function secProfile(){
       <p class="ap-sub in-blur" style="--d:650ms">Office equipment for ministries, councils, schools and businesses: computers, printers, original HP toner and network gear, supplied with warranty, installed and maintained by one Zambian-owned team.</p>
       <div class="ap-cta in-fade" style="--d:850ms"><a class="ap-btn" href="${esc(waLink('Hi iSell! We would like a quotation for office equipment. Organisation: \nItems needed: '))}" target="_blank" rel="noopener">Request a quotation</a><a class="ap-lnk lglass" href="#/catalog" data-shop-cat="office">Shop office equipment ›</a></div>
       <div class="ap-desk in-fade" style="--d:1000ms" aria-hidden="true">
-        <img class="d-left" src="img/p/canon-g3410.webp?v=3" alt="" draggable="false">
-        <img class="d-right" src="img/p/canon-g2410.webp?v=3" alt="" draggable="false">
+        <img class="d-left d-phone" src="img/i/6be5ce60500c.webp" alt="" draggable="false">
+        <img class="d-right d-laptop" src="img/i/6c82fbbdec01.webp" alt="" draggable="false">
         <img class="d-mid" src="img/p/canon-mf667cdw.webp?v=3" alt="" draggable="false">
         <span class="d-shelf"></span>
       </div>
@@ -3795,47 +3809,14 @@ function secProfile(){
       <div class="v5-g v5-vm"><div class="v5-kick">Our mission</div><p>To supply genuine technology, deliver dependable technical and digital services, and provide accessible financial solutions to individuals, businesses and public institutions across Zambia, with integrity, speed and lasting after-sales care.</p></div>
       <div class="pfx-card pfx-note"><span class="pfx-ic">${pfChk}</span><p class="pfx-p" style="color:var(--hxk)"><b>Bought here, looked after here.</b> Every product carries a warranty and a product-lifespan guarantee, backed by our in-house technical team.</p></div></div>
   </section>
-  <section class="owc" id="leadership" aria-label="Leadership">
-    <div class="owc-bg" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="wrap"><div class="owc-card">
-      <div class="owc-top"><span class="owc-lab">02 · Leadership</span></div>
-      <figure class="owc-photo"><img src="img/joshua-makasa-photo-1600.webp" srcset="img/joshua-makasa-photo-900.webp 900w, img/joshua-makasa-photo-1600.webp 1600w" sizes="(max-width:900px) 100vw, 60vw" width="1600" height="2133" alt="Joshua Sasiyana Makasa, founder of iSell Innovations" loading="lazy" decoding="async"></figure>
-      <div class="owc-txt">
-        <h2 class="owc-name">Joshua Sasiyana <em>Makasa</em></h2>
-        <p class="owc-role"><b>Founder</b> · iSell Innovations Limited</p>
-        <p class="owc-role owc-role2"><b>Co-founder</b> · Let’s Talk Ama Sampo</p>
-        <hr class="owc-rule">
-        <p class="owc-lab owc-loc">Lusaka, Zambia</p>
-      </div>
-    </div></div>
-  </section>
-  <section class="wrap owm">
-    <div class="rv"><div class="owm-kick">A word from the founder</div>
-      <p class="owm-q">“We built iSell on a simple promise: genuine technology, honest advice and care that continues long after the sale.”</p>
-      <div class="owm-roles">
-        <div class="owm-role"><small>Founder</small><b>iSell Innovations Limited</b><span>Technology supply, IT services, systems, security and financial services from three Lusaka outlets.</span></div>
-        <div class="owm-role"><small>Co-founder</small><b>Let’s Talk Ama Sampo</b><span>A Zambian community where people buy, sell and talk business: <i>ama sampo</i>.</span></div>
-      </div></div>
-    <div class="owm-r rv d1">
-      <p class="owm-p">Joshua Sasiyana Makasa, Founder of iSell Innovations Limited and co-founder of Let’s Talk Ama Sampo, has grown iSell from a gadget supply business into a diversified, fully Zambian-owned technology company.</p>
-      <p class="owm-p">Today iSell supplies, repairs, develops and secures the technology that homes, businesses and public institutions depend on, from three outlets in Lusaka. Through Let’s Talk Ama Sampo, he also brings people together to buy, sell and talk business.</p>
-      <ul class="owm-hl">
-        <li><span><b>3 outlets in Lusaka:</b> Rotana Mall, Liberty Mall and Arcades Shopping Mall</span></li>
-        <li><span><b>6 business divisions</b> under one accountable team, from supply to cybersecurity</span></li>
-        <li><span><b>Trusted across sectors:</b> mining, government, logistics, payments, agriculture and policy research</span></li>
-        <li><span><b>Genuine products, honest prices</b> and after-sales care from in-house technicians</span></li>
-      </ul>
-      <div class="owm-sig"><b>Joshua S. Makasa</b><small>Founder · iSell Innovations Limited · Co-founder · Let’s Talk Ama Sampo</small></div>
-      <a class="owm-more" href="joshua-sasiyana-makasa/">Read Joshua Sasiyana Makasa’s full profile <span aria-hidden="true">›</span></a></div>
-  </section>
   <section class="pfx-band pfx-vision" id="vision"><div class="pfx-ph">${pfImg('vision')}</div><div class="wrap">
-    <div class="pfx-glass pfx-quote rv"><div class="pfx-kick">03 · Our vision</div><p>“${words.join(' ')}”</p></div>
+    <div class="pfx-glass pfx-quote rv"><div class="pfx-kick">02 · Our vision</div><p>“${words.join(' ')}”</p></div>
     <div class="pfx-glass pfx-eth rv" id="ethics"><h2 class="pfx-h">Core values & <em>ethics.</em></h2><p class="pfx-p">A deliberate company policy anchored on high ethical conduct, principles and values: the highest business standards, upheld as our company culture.</p></div>
     <div class="pfx-vals">${values.map(([t, d], i) => `<div class="pfx-glass pfx-val rv d${i % 3}"><i>0${i + 1}</i><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
   </div></section>
 
   <section class="wrap hx-sec" id="what">
-    ${v5head('04 · What we do', 'Our business <em>divisions.</em>', 'Supply, technical support, systems, security, media and finance: everything an organisation needs from one technology partner.')}
+    ${v5head('03 · What we do', 'Our business <em>divisions.</em>', 'Supply, technical support, systems, security, media and finance: everything an organisation needs from one technology partner.')}
     <div class="v5-divs">${V5DIV.map((d, i) => `<a class="v5-div rv d${i % 3}" href="${d.go}" id="do-${d.id.slice(3)}"><span class="v5-div-ph">${v5img(d.k, d.pos)}</span><span class="v5-div-b"><small>Division ${d.n}</small><b>${d.t}</b><span>${d.d}</span><em>${d.cta} ${pfArr}</em></span></a>`).join('')}</div>
   </section>
 
@@ -3849,7 +3830,7 @@ function secProfile(){
   </section>
 
   <section class="pfx-band v5-gov" id="government"><div class="pfx-ph">${pfImg('board', '50% 45%')}</div><div class="wrap">
-    <div class="pfx-glass dk v5-gov-in rv"><div class="pfx-kick">05 · Serving government & institutions</div><h2 class="pfx-h">Built for public-sector <em>procurement.</em></h2>
+    <div class="pfx-glass dk v5-gov-in rv"><div class="pfx-kick">04 · Serving government & institutions</div><h2 class="pfx-h">Built for public-sector <em>procurement.</em></h2>
       <p class="pfx-p">We understand the documentation, accountability and after-sales care that institutions require, from the first quotation to long-term support.</p>
       <div class="pfx-svlinks"><button type="button" class="pfx-btn" data-quote="">Request a quotation</button><a class="ghost" href="#/compliance">Our registrations ›</a></div></div>
   </div></section>
@@ -3897,6 +3878,14 @@ function secProfile(){
     <div class="v5-g v5-zppa rv"><div class="v5-kick">ZPPA registered supply categories</div><ul>${V5ZPPA.map(([c, d]) => `<li><b class="num">${c}</b><span>${d}</span></li>`).join('')}</ul></div>
     <div class="cp-cta rv d1"><a class="hx-pill dk" href="${esc(waLink('Hi iSell! Please send me copies of your registration documents.'))}" data-wa="Hi iSell! Please send me copies of your registration documents." target="_blank" rel="noopener">${pfWa}Request our documents on WhatsApp</a></div>`)}
 
+  <section class="wrap fdr rv" id="leadership" aria-label="Leadership">
+    <a class="fdr-card" href="joshua-sasiyana-makasa/">
+      <img src="img/joshua-makasa-photo-900.webp" width="60" height="60" alt="Joshua Sasiyana Makasa" loading="lazy" decoding="async">
+      <span class="fdr-t"><small>Leadership</small><b>Joshua Sasiyana Makasa</b><span>Founder · iSell Innovations Limited</span></span>
+      <span class="fdr-q">“Genuine technology, honest advice and care that continues long after the sale.”</span>
+      <span class="fdr-go"><span class="fdr-go-t">Full profile </span><span aria-hidden="true">›</span></span>
+    </a>
+  </section>
   </div>`;
 }
 
@@ -4170,8 +4159,8 @@ function cgRingList(){
 function cgGridHTML(){
   if (cgTiles()) return cgCatsHTML();
   const L = cgList(), show = L.slice(0, CG.limit);
-  return `<div class="cg-count"><b class="num">${L.length}</b> ${L.length === 1 ? 'product' : 'products'}${CG.q ? ` for “${esc(CG.q)}”` : ''}${CG.cat !== 'all' || CG.brand !== 'all' || CG.range !== 'all' || CG.stock || CG.q ? ` <button class="lnk" data-cg="reset">Clear filters</button>` : ''}</div>
-    <div class="grid cg-grid">${show.map(cgCard).join('') || `<p class="empty">Nothing matches. Try another word or <button class="lnk" data-cg="reset">clear the filters</button>.</p>`}</div>
+  return `<div class="cg-count"><b class="num">${L.length}</b> ${L.length === 1 ? 'product' : 'products'}${CG.q ? ` for “${esc(CG.q)}”` : ''}${CG.cat !== 'all' || CG.brand !== 'all' || CG.range !== 'all' || CG.stock || CG.q ? ` <button class="lnk" data-cg="reset">‹ All categories</button>` : ''}</div>
+    <div class="grid cg-grid">${show.map(cgCard).join('') || `<p class="empty">Nothing matches. Try another word or <button class="lnk" data-cg="reset">see all categories</button>.</p>`}</div>
     ${L.length > CG.limit ? `<div class="more"><button class="btn gh" data-cg="more">Show more <span class="num" style="color:var(--ink3)">(${L.length - CG.limit} left)</span></button></div>` : ''}`;
 }
 function cgChips(){
@@ -4202,15 +4191,6 @@ function secCatalog(){
         <label class="cg-q">${I.search}<input id="cgQ" type="search" placeholder="Search products, or type your printer model" value="${esc(CG.q)}" maxlength="40" autocomplete="off" aria-label="Search the catalog"></label>
         <button class="btn pri sm cg-help" data-cg="help">${cgIco.wand}<span>Help me choose</span></button>
       </div>
-      <div class="cg-tools">
-        <div class="chips cg-chips" id="cgChips">${cgChips()}</div>
-        <div class="cg-sels">
-          <label class="sel"><select id="cgBrand" aria-label="Brand"><option value="all">All brands</option>${brands.map(b => `<option ${CG.brand === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>
-          <label class="sel"><select id="cgRange" aria-label="Price">${CG_RANGES.map(([v, t]) => `<option value="${v}" ${CG.range === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-          <label class="sel"><select id="cgSort" aria-label="Sort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="az">Name A to Z</option></select></label>
-          <label class="cg-tg"><input type="checkbox" id="cgStock" ${CG.stock ? 'checked' : ''}><i></i>In stock</label>
-        </div>
-      </div>
       <div id="cgBody">${cgGridHTML()}</div>
     </div>
 
@@ -4222,7 +4202,7 @@ function secCatalog(){
 }
 function cgRefresh(keepScroll){
   const b = $('#cgBody'); if (!b) return;
-  b.innerHTML = cgGridHTML(); $('#cgChips').innerHTML = cgChips(); mountReveal(); cgTray();
+  b.innerHTML = cgGridHTML(); const ch = $('#cgChips'); if (ch) ch.innerHTML = cgChips(); mountReveal(); cgTray();
   if (!keepScroll){ const bar = $('#cgBar'); if (bar && bar.getBoundingClientRect().top < 0) scrollTo({ top:bar.getBoundingClientRect().top + scrollY - 110, behavior:'instant' }); }
 }
 function cgTray(){
@@ -4387,7 +4367,7 @@ function cgView(v){
 function cgPill(){ const on = $('.cg-views .on'), p = $('#cgVp'); if (on && p){ p.style.width = on.offsetWidth + 'px'; p.style.transform = `translateX(${on.offsetLeft}px)`; } }
 function mountCatalog(){
   if (!$('#catalog')) return;
-  $('#cgSort').value = CG.sort;
+  if ($('#cgSort')) $('#cgSort').value = CG.sort;
   mountCgRing(); cgTray(); requestAnimationFrame(cgPill); addEventListener('resize', cgPill);
   let qt; $('#cgQ').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { CG.q = e.target.value.slice(0, 40); CG.limit = 500; cgRefresh(true); }, 160); });
   document.addEventListener('change', e => {
@@ -4421,7 +4401,7 @@ document.addEventListener('click', e => {
     case 'cat': cgSetCat(a.dataset.k); return;
     case 'cattile': { cgSetCat(a.dataset.k); const bar = $('#cgBar'); if (bar) scrollTo({ top:bar.getBoundingClientRect().top + scrollY - 110, behavior:reduce ? 'instant' : 'smooth' }); return; }
     case 'more': CG.limit += 24; cgRefresh(true); return;
-    case 'reset': Object.assign(CG, { q:'', cat:'all', brand:'all', range:'all', stock:false, limit:500 }); $('#cgQ').value = ''; $('#cgBrand').value = 'all'; $('#cgRange').value = 'all'; $('#cgStock').checked = false; cgRefresh(true); return;
+    case 'reset': Object.assign(CG, { q:'', cat:'all', brand:'all', range:'all', stock:false, limit:500 }); $('#cgQ').value = ''; cgRefresh(true); return;
     case 'cmp': { const i = CG.cmp.indexOf(id); if (i >= 0) CG.cmp.splice(i, 1); else { if (CG.cmp.length >= 3){ toast('You can compare up to 3. Remove one first.'); return; } CG.cmp.push(id); }
       $$(`.cg-cmp[data-id="${id}"]`).forEach(b => { const on = CG.cmp.includes(id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = `${on ? I.check : cgIco.cmp}<span>${on ? 'Comparing' : 'Compare'}</span>`; }); cgTray(); } return;
     case 'cmpclear': CG.cmp = []; $$('.cg-cmp.on').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', false); b.innerHTML = `${cgIco.cmp}<span>Compare</span>`; }); cgTray(); return;
