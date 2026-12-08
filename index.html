@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8"><script>/* lite mode: weak phones, slow or metered connections; also switches on if the connection gets slow during a visit */(function(){try{var d=document.documentElement,q=location.search,n=navigator,c=n.connection||{},m=n.deviceMemory;if(/[?&]full=1/.test(q))return;var slow=function(){return c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||'')};if(/[?&]lite=1/.test(q)||slow()||(m&&m<=4))d.classList.add('lite');if(c.addEventListener)c.addEventListener('change',function(){if(slow()&&!d.classList.contains('lite')){d.classList.add('lite');if(window.__lite)window.__lite();}});}catch(e){}})();</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.pexels.com https://asctcxkbhfigfdggksgi.supabase.co; media-src 'self' blob:; connect-src 'self' https://asctcxkbhfigfdggksgi.supabase.co wss://asctcxkbhfigfdggksgi.supabase.co https://fwifvwthvgmcclrwdtqm.supabase.co https://us.i.posthog.com https://us-assets.i.posthog.com; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2037,7 +2037,7 @@ img.mb{mix-blend-mode:multiply}
 @media (prefers-reduced-motion:no-preference){.qd[open]{animation:qdIn .22s ease-out}}
 @keyframes qdIn{from{opacity:0;transform:translateY(12px)}}
 </style>
-</head><body>
+<style id="lite-css">html.lite .nb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite *,html.lite *::before,html.lite *::after{scroll-behavior:auto!important}</style><script>/* lite mode: drop glass blur and endless animations */(function(){var d=document.documentElement,on=false,t=0;function run(){t=0;var els=document.querySelectorAll('body *');for(var i=0;i<els.length;i++){var e=els[i];if(e.classList.contains('nb'))continue;var cs=getComputedStyle(e),bf=cs.backdropFilter||cs.webkitBackdropFilter;if(bf&&bf!=='none'){e.classList.add('nb');var col=function(x){var m=(x||'').match(/rgba?\(([^)]+)\)/);if(!m)return null;var p=m[1].split(',').map(parseFloat);if(p.length<4)p[3]=1;return p;};var p=col(cs.backgroundColor);if(!p||p[3]<.05)p=col(cs.backgroundImage);if(p&&p[3]<.94)e.style.setProperty('background-color','rgba('+p[0]+','+p[1]+','+p[2]+',.94)','important');}}try{document.getAnimations().forEach(function(a){var x=a.effect&&a.effect.getComputedTiming&&a.effect.getComputedTiming();if(x&&x.iterations===Infinity)a.cancel();});}catch(e){}}function later(){if(!t)t=setTimeout(run,250);}function start(){if(on||!document.body)return;on=true;document.querySelectorAll('video').forEach(function(v){v.pause();v.removeAttribute('autoplay');});run();new MutationObserver(later).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',later);}window.__lite=start;addEventListener('DOMContentLoaded',function(){if(d.classList.contains('lite'))start();});})();</script><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script></head><body>
 <div id="splash"><div id="splashLogo"></div></div>
 <div class="announce" aria-label="Store news"><div id="annc"></div></div>
 <header class="hdr" id="hdr"><div class="wrap"><div class="bar glass">
@@ -2066,7 +2066,7 @@ img.mb{mix-blend-mode:multiply}
 const IMG = {"a57": "img/i/0a0e7ac1711c.webp", "duo2": "img/i/977761bdd240.webp", "ipad11": "img/i/a988786183b9.webp", "uduo-nightsky": "img/i/429915e68cd6.webp", "ps5": "img/i/b7b3a7056561.webp", "u18-burgundy": "img/i/b47eaa5e9a18.webp", "uduo-starwhite": "img/i/daa7dd5259e4.webp", "airpodsmax": "img/i/37e3d7393880.webp", "switch2": "img/i/89cb09dbfc31.webp", "osmo3": "img/i/ad129ae9b316.webp", "u18-black": "img/i/679eef3143ca.webp", "ip18pm": "img/i/5056e751b06d.webp", "hero-cherry": "img/i/d02982295f89.webp", "hero-lineup": "img/i/9ac293b7abdb.webp", "u18-silver": "img/i/719942894def.webp", "s26u": "img/i/71fbe3b420bf.webp", "fold7": "img/i/60db0a351787.webp", "ip17pm": "img/i/b3b10d3f98cd.webp", "jbl520": "img/i/0fbaa444250f.webp", "hero-float": "img/i/ded291ba9a6a.webp", "ip17air": "img/i/64aaf3b14dec.webp", "ucase-moft": "img/i/e748f6f5aa97.webp", "victus": "img/i/2a0a701c0124.webp", "partybox": "img/i/80e6a7c378e7.webp", "u18-glacier": "img/i/3a0d79d899da.webp", "hp14": "img/i/d331a938e734.webp", "mba-skyblue": "img/i/6c82fbbdec01.webp", "aura5": "img/i/1205390ffc79.webp", "onyx9": "img/i/b5f13cfeb20f.webp", "dudao": "img/i/19ee59f46079.webp", "minimic2": "img/i/f9ca8a307904.webp", "woburn3": "img/i/4bcaf643ecb0.webp", "app3": "img/i/ab26e2f02f69.webp", "jbl530": "img/i/4326226c6457.webp", "dualsense": "img/i/956feb7b9d76.webp", "p-ip17-orange": "img/i/1c723d6e0e8f.webp", "p-ip18": "img/i/6be5ce60500c.webp", "p-mouse": "img/i/74480bdb6479.webp", "p-app3": "img/i/dc386c47c347.webp", "p-duo": "img/i/ad6507878807.webp", "p-s26u": "img/i/ba3f7bc84815.webp", "p-taba11": "img/i/724d080e103f.webp", "p-carcharger": "img/i/6731887e6015.webp", "p-ip17-silver": "img/i/5c0550e12e0f.webp", "p-magpower": "img/i/5c994f6bb331.webp", "p-a26": "img/i/291891025f75.webp", "p-pxl": "img/i/7c04ad5443cb.webp", "p-fold": "img/i/b4509e23c882.webp", "p-aero": "img/i/dc25d022a2e2.webp", "p-oppo": "img/i/dabc48c136dd.webp", "p-a17": "img/i/4d3df40e1a75.webp", "p-watch": "img/i/b1282eccd13e.webp"};
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite');
 const fmt = n => 'K' + Math.round(n).toLocaleString('en-US');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 
@@ -2262,7 +2262,7 @@ const count = () => S.cart.reduce((a, it) => a + it.qty, 0);
 const subtotal = () => S.cart.reduce((a, it) => a + unit(it) * it.qty, 0);
 const keyOf = (p, ci = 0) => (p.colors[ci] && p.colors[ci][2]) || p.img;
 const MB = new Set([]);
-const ik = k => `src="${IMG[k]}"${MB.has(k) ? ' class="mb"' : ''}`;
+const ik = k => `src="${IMG[k]}"${MB.has(k) ? ' class="mb"' : ''} loading="lazy" decoding="async"`;
 const im = (p, ci = 0) => p.imgUrl ? `src="${esc(p.imgUrl)}" loading="lazy"` : ik(keyOf(p, ci));
 // settings that staff change in the admin page (defaults used until the database answers)
 const LIVE = { fee:150, wa:'260978088880', announce:'', hours:'', online:false };
@@ -3685,7 +3685,7 @@ function pfShow(){
 }
 const slide = (id, lab, body) => `<section class="wrap hx-sec" id="${id}"><div class="sl">${body}</div></section>`;
 const tile = (n, l) => { const m = String(n).match(/^(\d+)(\+?)$/); return `<div class="tile" data-tilt><b class="num"${m ? ` data-count="${m[1]}" data-suf="${m[2]}"` : ''}>${n}</b><span>${l}</span></div>`; };
-const pfImg = (k, pos, eager) => `<img data-k="${k}" src="img/pf/${k}-1920.webp" srcset="img/pf/${k}-960.webp 960w, img/pf/${k}-1920.webp 1920w" sizes="100vw" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}>`;
+const pfImg = (k, pos, eager) => `<img data-k="${k}" src="img/pf/${k}-1920.webp" srcset="img/pf/${k}-960.webp 960w, img/pf/${k}-1920.webp 1920w" sizes="(max-width: 820px) 50vw, 100vw" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${pos ? ` style="object-position:${pos}"` : ''}>`;
 // "frozen" liquid glass: each glass panel shows a pre-blurred copy of the band photo, lined up with it.
 // Looks like backdrop-filter but costs nothing while scrolling (live blur made scrolling slow).
 const PFAR = { about:.6656, vision:.6667, services:.75, products:.6667, business:.6667, tech:.6668, board:.6668, team2:.6677 };
@@ -3761,7 +3761,7 @@ function secProfile(){
   const kpis = [['3','','Outlets in Lusaka'],['6','','Business divisions'],['45','+','Products & services'],['9','+','Global brands supplied'],['100','%','Zambian-owned'],['4','','Regulatory registrations']];
   const doing = ['Formal quotations & invoices','Delivery & installation','Warranty & after-sales support','100% Zambian-owned','PACRA registered'];
   return `<div class="ap">  <section class="ap-hero" id="pfHero">
-    <div class="ap-plate" aria-hidden="true"><video id="apVid" muted playsinline autoplay preload="auto" poster="img/hero-silk.webp" src="img/hero-silk.mp4"></video></div>
+    <div class="ap-plate" aria-hidden="true">${document.documentElement.classList.contains('lite') ? '<img src="img/hero-silk.webp" alt="" style="width:100%;height:100%;object-fit:cover">' : '<video id="apVid" muted playsinline autoplay preload="auto" poster="img/hero-silk.webp" src="img/hero-silk.mp4"></video>'}</div>
     <div class="wrap ap-top">
       <p class="ap-kick in-blur" style="--d:150ms">Office equipment &amp; IT supplier · Lusaka, Zambia</p>
       <h1 class="ap-h1 in-fade" style="--d:300ms;--dur:1.2s;--rise:28px" data-t="Your tech plug."><span class="ap-h1-sh" aria-hidden="true">Your tech plug.</span>Your tech plug.</h1>
