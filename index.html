@@ -1599,8 +1599,10 @@ body:has(.cg-tray.on) .dotx{bottom:96px}
 .ap-desk .d-left{left:0;width:34%;z-index:1}
 .ap-desk .d-mid{left:50%;transform:translateX(-50%);width:36%;z-index:2}
 .ap-desk .d-right{right:0;width:34%;z-index:1}
-.ap-desk .d-phone{left:6%;width:23%}
-.ap-desk .d-laptop{right:1%;width:33%}
+.ap-desk .d-phone{left:0;width:19%}
+.ap-desk .d-mid{left:20.5%;transform:none;width:31%}
+.ap-desk .d-laptop{left:52.5%;right:auto;width:27%}
+.ap-desk .d-net{right:0;width:21%;z-index:1}
 .ap-desk .d-shelf{position:absolute;left:0;right:0;bottom:0;height:32px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.3));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6),0 24px 40px -22px rgba(33,19,54,.45)}
 @media (max-width:720px){.ap-desk{height:auto;aspect-ratio:1.9;margin-top:22px}.ap-desk img{bottom:12px}.ap-desk .d-shelf{height:18px}}
 .ap-proof{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:26px auto 0;padding:0;list-style:none}
@@ -3790,6 +3792,7 @@ function secProfile(){
         <img class="d-left d-phone" src="img/i/6be5ce60500c.webp" alt="" draggable="false">
         <img class="d-right d-laptop" src="img/i/6c82fbbdec01.webp" alt="" draggable="false">
         <img class="d-mid" src="img/p/canon-mf667cdw.webp?v=3" alt="" draggable="false">
+        <img class="d-net" src="img/p/tl-sg1016d.webp" alt="" draggable="false">
         <span class="d-shelf"></span>
       </div>
       <ul class="ap-proof in-fade" style="--d:1150ms" aria-label="Why organisations buy from iSell">${doing.map(t => `<li class="lglass">${pfChk}${t}</li>`).join('')}</ul>
