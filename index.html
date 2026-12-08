@@ -1228,7 +1228,7 @@ img.logo3d{display:block;height:auto;aspect-ratio:756/307;object-fit:contain;fil
 .cg-tg i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .35s var(--spring)}
 .cg-tg input:checked+i{background:var(--p2)}.cg-tg input:checked+i::after{transform:translateX(14px)}
 .cg-tg input:focus-visible+i{outline:2px solid var(--p2);outline-offset:2px}
-.cg-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cg-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .cg-cat{display:flex;flex-direction:column;text-align:left;padding:10px;border:1px solid rgba(20,16,40,.07);border-radius:26px;cursor:pointer;color:var(--ink);background:#fff;box-shadow:0 1px 2px rgba(20,16,40,.04),0 18px 36px -30px rgba(20,16,40,.35);transition:transform .3s var(--spring,ease),box-shadow .3s,border-color .3s}
 .cg-cat:hover{transform:translateY(-3px);border-color:rgba(91,46,158,.22);box-shadow:0 1px 2px rgba(20,16,40,.05),0 26px 44px -30px rgba(20,16,40,.45)}
 .cg-cat:focus-visible{outline:3px solid #7D4BDB;outline-offset:3px}
@@ -2084,6 +2084,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite');
 const fmt = n => 'K' + Math.round(n).toLocaleString('en-US');
+const pfmt = p => p && p.poa ? 'Price soon' : fmt(p.price);
+const isNet = p => ['office','accessories','printers','computers'].includes(p.cat) && /\b(starlink|switch(es)?|router|wi-?fi|ethernet|range extender|access point|mesh|network(ing)?|modem|poe|mikrotik|ubiquiti|lan cable|cat ?6)\b/i.test(p.name);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 
 /* icons */
@@ -2513,13 +2515,13 @@ const W = { cat:'all', sort:'featured', limit:8, step:'cart', sel:null, ci:0, oi
 /* ---------- small renderers ---------- */
 function card(p){
   const fav = S.favs.has(p.id);
-  return `<article class="pc rv" data-pid="${p.id}" tabindex="0" aria-label="${esc(p.name)}, ${fmt(p.price)}">
+  return `<article class="pc rv" data-pid="${p.id}" tabindex="0" aria-label="${esc(p.name)}, ${pfmt(p)}">
     <div class="tl" data-tilt>${p.tag ? `<span class="tag ${p.old ? 'sale' : ''} ${p.tag === 'Flash sale' ? 'flash' : ''}">${p.old ? '−' + disc(p) + '%' : (p.tag === 'Flash sale' ? I.bolt : '') + p.tag}</span>` : ''}
       <button class="fav ${fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-pressed="${fav}" aria-label="Save ${esc(p.name)}">${I.heart}</button>
       <img ${im(p)} alt="" loading="lazy" draggable="false">
       <button class="qadd" data-act="quick" data-id="${p.id}" aria-label="Add ${esc(p.name)} to cart">${I.plus}<span>Add</span></button></div>
     <div class="meta"><div class="br">${esc(p.brand)}</div><div class="nm">${esc(p.name)}</div><div class="sp">${esc(p.spec)}</div>
-      <div class="pr num">${from(p)}${fmt(p.price)}${p.old ? `<s>${fmt(p.old)}</s>` : ''}<span class="pts">+${ptsFor(p.price).toLocaleString()} pts</span></div></div></article>`;
+      <div class="pr num">${from(p)}${pfmt(p)}${p.old ? `<s>${fmt(p.old)}</s>` : ''}${p.poa ? '' : `<span class="pts">+${ptsFor(p.price).toLocaleString()} pts</span>`}</div></div></article>`;
 }
 const head2 = (ey, title, sub = '', right = '') => `<div class="sec-head"><div class="rv"><span class="eyebrow">${ey}</span><h2>${title}</h2></div>${sub || right ? `<div class="rv d1" style="display:flex;flex-direction:column;gap:16px;align-items:flex-start">${sub ? `<p>${sub}</p>` : ''}${right}</div>` : ''}</div>`;
 
@@ -2536,7 +2538,7 @@ function secCats(){
 function secLaunches(){
   return `<section class="sec launch" id="launches"><div class="wrap">${head2('Just landed', 'The new <em>collection.</em>', 'Swipe or drag through this season’s launches. Tap a card to look closer.')}</div>
     <div class="flow rv" id="flow">${HERO.map((h, i) => { const p = byId(h.pid); const media = h.photo ? `<img class="ph" src="${IMG[h.photo]}" alt="" style="object-position:${h.pos}" draggable="false">` : `<div class="pimg"><img ${ik(h.light)} alt="" draggable="false"></div>`;
-      return `<div class="slide ${h.light ? 'light' : ''}" data-pid="${p.id}" data-ci="${h.ci}" role="group" aria-label="${esc(p.name)}">${media}<div class="s-copy"><span class="eyebrow">${h.chip}</span><h3>${h.title}</h3><p>${h.line}</p><div class="s-row"><span class="pr num"><small>From</small>${fmt(p.price)}</span><span class="btn w sm">View ${I.fwd}</span></div></div></div>`; }).join('')}</div>
+      return `<div class="slide ${h.light ? 'light' : ''}" data-pid="${p.id}" data-ci="${h.ci}" role="group" aria-label="${esc(p.name)}">${media}<div class="s-copy"><span class="eyebrow">${h.chip}</span><h3>${h.title}</h3><p>${h.line}</p><div class="s-row"><span class="pr num"><small>From</small>${pfmt(p)}</span><span class="btn w sm">View ${I.fwd}</span></div></div></div>`; }).join('')}</div>
     <div class="flow-ctl"><button class="ib" data-act="fprev" aria-label="Previous">${I.back}</button><div class="dots" id="fdots">${HERO.map((_, i) => `<button aria-label="Slide ${i + 1}"></button>`).join('')}</div><button class="ib" data-act="fnext" aria-label="Next">${I.fwd}</button></div></section>`;
 }
 function shopList(){
@@ -2560,7 +2562,7 @@ function secShop(){
 }
 function secRail(){
   return `<section class="sec" id="rail" style="padding-top:0"><div class="wrap">${head2('Little extras', 'Take it off <em>the rail.</em>', 'Earbuds, mics, controllers and cases. Scroll the rail and watch them swing.')}</div>
-    <div class="rail rv"><div class="rail-bar"><i></i><i></i></div><div class="rail-track" id="railTrack">${RAIL.map(id => { const p = byId(id); return `<button class="hang" data-pid="${p.id}" aria-label="${esc(p.name)}, ${fmt(p.price)}"><span class="hook"></span><span class="hg"><img ${im(p)} alt="" draggable="false"></span><span class="ptag"><b>${esc(p.name)}</b><span class="num">${fmt(p.price)}</span></span></button>`; }).join('')}</div></div></section>`;
+    <div class="rail rv"><div class="rail-bar"><i></i><i></i></div><div class="rail-track" id="railTrack">${RAIL.map(id => { const p = byId(id); return `<button class="hang" data-pid="${p.id}" aria-label="${esc(p.name)}, ${pfmt(p)}"><span class="hook"></span><span class="hg"><img ${im(p)} alt="" draggable="false"></span><span class="ptag"><b>${esc(p.name)}</b><span class="num">${pfmt(p)}</span></span></button>`; }).join('')}</div></div></section>`;
 }
 function secAudio(){
   const A = P.filter(p => p.cat === 'audio');
@@ -2577,7 +2579,7 @@ function secAudio(){
 function secDeals(){
   const D = [...P.filter(p => p.tag === 'Flash sale'), ...P.filter(p => p.old).sort((a, b) => (b.old - b.price) - (a.old - a.price))].slice(0, 3);
   return `<section class="sec" id="deals"><div class="wrap">${head2('Flash sales and deals', 'Less to pay, <em>more to love.</em>', '', `<div class="stockpill glass"><i>${I.bolt}</i>While stocks last</div>`)}
-    <div class="deals">${D.map((p, i) => `<button class="deal glass rv d${i}" data-pid="${p.id}" data-tilt><span>${p.old ? `<span class="pct num">${disc(p)}<sup>% off</sup></span>` : `<span class="pct fl">${I.bolt}Flash<sup>sale</sup></span>`}<span class="dn" style="display:block">${esc(p.name)}</span><span class="dp num" style="display:block">${fmt(p.price)}${p.old ? `<s>${fmt(p.old)}</s>` : ''}</span><span class="lnk" style="margin-top:14px;font-size:14px">${p.old ? 'Save ' + fmt(p.old - p.price) : 'See the deal'} ${I.fwd}</span></span><span class="dimg"><img ${im(p)} alt=""></span></button>`).join('')}</div></div></section>`;
+    <div class="deals">${D.map((p, i) => `<button class="deal glass rv d${i}" data-pid="${p.id}" data-tilt><span>${p.old ? `<span class="pct num">${disc(p)}<sup>% off</sup></span>` : `<span class="pct fl">${I.bolt}Flash<sup>sale</sup></span>`}<span class="dn" style="display:block">${esc(p.name)}</span><span class="dp num" style="display:block">${pfmt(p)}${p.old ? `<s>${fmt(p.old)}</s>` : ''}</span><span class="lnk" style="margin-top:14px;font-size:14px">${p.old ? 'Save ' + fmt(p.old - p.price) : 'See the deal'} ${I.fwd}</span></span><span class="dimg"><img ${im(p)} alt=""></span></button>`).join('')}</div></div></section>`;
 }
 function secRewards(){
   const m = S.member, max = Math.max(1000, S.points);
@@ -2878,7 +2880,7 @@ function mountAudio2(){
   const place = () => { RR = R(); items.forEach((el, i) => el.style.transform = `rotateY(${i * 360 / n}deg) translateZ(${RR}px)`); };
   place(); addEventListener('resize', place);
   const step = 360 / n; let rot = 0, vel = 0, drag = false, lx = 0, moved = 0, last = -9999, front = -1;
-  const info = i => { const p = A[i]; const el = $('#ringInfo'); if (!p){ el.hidden = true; return; } el.innerHTML = `<div class="rt"><small class="num">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</small><b>${esc(p.name)}</b><span class="num">${fmt(p.price)}${p.old ? ` <s style="opacity:.6">${fmt(p.old)}</s>` : ''}</span></div><button class="btn w sm" data-act="quick" data-id="${p.id}">${I.plus}Add</button>`;
+  const info = i => { const p = A[i]; const el = $('#ringInfo'); if (!p){ el.hidden = true; return; } el.innerHTML = `<div class="rt"><small class="num">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</small><b>${esc(p.name)}</b><span class="num">${pfmt(p)}${p.old ? ` <s style="opacity:.6">${fmt(p.old)}</s>` : ''}</span></div><button class="btn w sm" data-act="quick" data-id="${p.id}">${I.plus}Add</button>`;
     if (!reduce) el.animate([{ opacity:.3, transform:'translateY(8px)' }, { opacity:1, transform:'none' }], { duration:420, easing:'cubic-bezier(.22,1,.36,1)' }); };
   const cvs = $('#viz'), g = cvs.getContext('2d'), t0 = performance.now(), buf = new Uint8Array(128); let vis = true;
   new IntersectionObserver(es => vis = es[0].isIntersecting).observe($('#audio'));
@@ -2998,7 +3000,7 @@ function productHTML(p){
     </div>
     <div class="pv-bot">
       <div class="pv-q"><span class="pv-lbl">Question</span><a class="pv-sq" href="${WA}?text=${q}" target="_blank" rel="noopener" aria-label="Ask iSell on WhatsApp">?</a></div>
-      <div class="pv-price"><span class="pv-lbl">Price</span><b class="num" id="pPrice">${priceHTML(price)}</b>${p.old ? `<s class="num">${fmt(p.old)}</s>` : `<small><span id="pPts" class="num">+${ptsFor(price).toLocaleString()}</span> iSell points</small>`}</div>
+      <div class="pv-price"><span class="pv-lbl">Price</span><b class="num" id="pPrice">${p.poa ? 'Price soon' : priceHTML(price)}</b>${p.old ? `<s class="num">${fmt(p.old)}</s>` : `<small><span id="pPts" class="num">+${ptsFor(price).toLocaleString()}</span> iSell points</small>`}</div>
       <div class="pv-seen"><span class="pv-lbl">${seen.length ? 'Viewed' : 'Also like'}</span>${side.map(x => `<button class="pv-th" data-pid="${x.id}" aria-label="${esc(x.name)}"><img ${im(x)} alt=""></button>`).join('')}</div>
     </div>
     <div class="pv-swipe"><span class="pv-hint">Swipe right</span>
@@ -3126,13 +3128,14 @@ function openSearch(){
 }
 function sres(q){
   q = q.trim().toLowerCase(); const L = q ? P.filter(p => (p.name + ' ' + p.brand + ' ' + p.cat + ' ' + (p.sub || '') + ' ' + p.spec).toLowerCase().includes(q)) : P.filter(p => p.tag === 'New');
-  return (q ? '' : '<span class="eyebrow" style="margin:6px 0 2px">New in</span>') + (L.slice(0, 8).map(p => `<button class="sr-it" data-pid="${p.id}"><span class="t"><img ${im(p)} alt=""></span><span><b>${esc(p.name)}</b><small>${esc(p.brand)} · ${CATN[p.cat]}</small></span><span class="pr num">${fmt(p.price)}</span></button>`).join('') || `<p style="padding:20px;text-align:center;color:var(--ink2)">No match for “${esc(q)}”. Try “iPhone” or “JBL”.</p>`);
+  return (q ? '' : '<span class="eyebrow" style="margin:6px 0 2px">New in</span>') + (L.slice(0, 8).map(p => `<button class="sr-it" data-pid="${p.id}"><span class="t"><img ${im(p)} alt=""></span><span><b>${esc(p.name)}</b><small>${esc(p.brand)} · ${CATN[p.cat]}</small></span><span class="pr num">${pfmt(p)}</span></button>`).join('') || `<p style="padding:20px;text-align:center;color:var(--ink2)">No match for “${esc(q)}”. Try “iPhone” or “JBL”.</p>`);
 }
 
 /* cart actions */
 function updateBadges(){ $$('.badge').forEach(b => { b.textContent = count(); b.dataset.n = count(); }); }
 function addToCart(id, ci = 0, oi = 0, from){
-  { const q = byId(id); if (!q || q.soldOut){ toast(`${q ? q.name : 'That item'} is sold out. Ask us on WhatsApp.`); return; } }
+  { const q = byId(id); if (q && q.poa){ open(`${WA}?text=${encodeURIComponent(`Hi iSell! I’m interested in the ${q.name}. What’s the price?`)}`, '_blank', 'noopener'); return; }
+    if (!q || q.soldOut){ toast(`${q ? q.name : 'That item'} is sold out. Ask us on WhatsApp.`); return; } }
   const p = byId(id), ex = S.cart.find(x => x.id === id && x.ci === ci && x.oi === oi);
   ex ? ex.qty = Math.min(99, ex.qty + 1) : S.cart.push({ id, ci, oi, qty:1 }); persist();
   fly(from, p, ci); setTimeout(() => { updateBadges(); if (!reduce) $('#tCart').animate([{ transform:'scale(1)' }, { transform:'scale(1.15) rotate(-4deg)' }, { transform:'scale(1)' }], { duration:500, easing:'cubic-bezier(.34,1.56,.64,1)' }); }, reduce ? 0 : 650);
@@ -3242,7 +3245,7 @@ async function loadLive(){
     }
     const old = p.colors || [];
     p.name = String(r.name || p.name); p.brand = String(r.brand || p.brand); p.cat = CATN[r.category] ? r.category : p.cat;
-    p.price = Math.max(0, +r.price || 0); p.opts = opts;
+    p.price = Math.max(0, +r.price || 0); p.poa = !p.price; p.opts = opts;
     p.colors = Array.isArray(r.colours) && r.colours.length ? r.colours.filter(c => Array.isArray(c)).map((c, i) => [String(c[0] || ''), String(c[1] || '#ccc'), (old[i] && old[i][2]) || (old[0] && old[0][2]) || p.img, +c[2] || 0]) : (old.length ? old : [['', '#ccc', p.img, 0]]);
     if (r.condition) p.tag = String(r.condition);
     if (r.spec) p.spec = String(r.spec); if (r.description) p.desc = String(r.description);
@@ -3384,12 +3387,12 @@ function secFeel(){
 const FEED = ['ip18pm', 's26u', 'app3', 'duo', 'watch', 'pfold', 'aero', 'magpower', 'oppo', 'pxl', 'carcharger', 'a26'];
 function postHTML(p){
   const c = (p.colors[0] && p.colors[0][1]) || '#A27BFF', fav = S.favs.has(p.id);
-  const share = `${WA.replace(/\/\d+$/, '/')}?text=${encodeURIComponent(`Look at the ${p.name} at iSell: ${fmt(p.price)}. ${location.origin + location.pathname}`)}`;
-  return `<article class="post lq" data-pid="${p.id}" tabindex="0" aria-label="${esc(p.name)}, ${fmt(p.price)}">
+  const share = `${WA.replace(/\/\d+$/, '/')}?text=${encodeURIComponent(`Look at the ${p.name} at iSell: ${pfmt(p)}. ${location.origin + location.pathname}`)}`;
+  return `<article class="post lq" data-pid="${p.id}" tabindex="0" aria-label="${esc(p.name)}, ${pfmt(p)}">
     <header><span class="av">${lensMark(22)}</span><span class="who"><b>isell.zm</b><small>${esc(p.brand)} · Lusaka</small></span>${p.tag ? `<span class="ptg ${p.old ? 'sale' : ''}">${p.old ? '−' + disc(p) + '%' : esc(p.tag)}</span>` : ''}</header>
     <div class="pm" style="--c:${esc(c)}"><img ${im(p)} alt="" loading="lazy" draggable="false"></div>
     <div class="pa"><button class="fav2 ${fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-pressed="${fav}" aria-label="Save ${esc(p.name)}">${I.heart}</button>
-      <a class="ic" data-share href="${share}" target="_blank" rel="noopener" aria-label="Share ${esc(p.name)} on WhatsApp">${I.call}</a><span style="flex:1"></span><b class="num">${from(p)}${fmt(p.price)}</b>${p.old ? `<s class="num">${fmt(p.old)}</s>` : ''}</div>
+      <a class="ic" data-share href="${share}" target="_blank" rel="noopener" aria-label="Share ${esc(p.name)} on WhatsApp">${I.call}</a><span style="flex:1"></span><b class="num">${from(p)}${pfmt(p)}</b>${p.old ? `<s class="num">${fmt(p.old)}</s>` : ''}</div>
     <p class="cap"><b>isell.zm</b> ${esc(p.name)}. ${esc(p.spec)}</p>
     <button class="btn pri sm full" data-act="quick" data-id="${p.id}" ${p.soldOut ? 'disabled' : ''}>${p.soldOut ? 'Sold out' : `${I.plus}Add to cart`}</button></article>`;
 }
@@ -3406,7 +3409,7 @@ function secProof(){
   const float = ['app3', 'watch', 'magpower', 'pfold', 's26u', 'mouse', 'taba11'].map(byId).filter(Boolean);
   const pos = [[8, 22, 118], [22, 62, 92], [40, 36, 76], [63, 58, 104], [80, 18, 124], [90, 66, 84], [52, 80, 70]];
   return `<section class="sec proof" id="proof"><div class="wrap pf-head rv"><span class="scr">no surprises,</span><h2 class="huge">REAL <em>prices</em></h2><p>Every price on this website is in kwacha and is the price you pay in the shop. No hidden fees.</p></div>
-    <div class="pf-sky" id="pfSky">${float.map((p, i) => { const [x, y, s] = pos[i]; return `<button class="pfb" style="--x:${x}%;--y:${y}%;--s:${s}px;--d:${6 + i * .9}s" data-pid="${p.id}" aria-label="${esc(p.name)}, ${fmt(p.price)}"><span class="orb"><img ${im(p)} alt="" loading="lazy"></span><span class="pop lq"><b>${esc(p.name)}</b><span class="num">${fmt(p.price)}</span></span></button>`; }).join('')}</div>
+    <div class="pf-sky" id="pfSky">${float.map((p, i) => { const [x, y, s] = pos[i]; return `<button class="pfb" style="--x:${x}%;--y:${y}%;--s:${s}px;--d:${6 + i * .9}s" data-pid="${p.id}" aria-label="${esc(p.name)}, ${pfmt(p)}"><span class="orb"><img ${im(p)} alt="" loading="lazy"></span><span class="pop lq"><b>${esc(p.name)}</b><span class="num">${pfmt(p)}</span></span></button>`; }).join('')}</div>
     <div class="wrap"><div class="pf-stats">${[[inStock, '', 'products in stock now'], [2, '', 'branches in Lusaka'], [ways, '', 'ways to pay, from mobile money to card'], [LIVE.fee || 150, 'K', 'delivery anywhere in Lusaka']].map(([n, pre, l], i) => `<div class="st lq rv d${i}"><b class="num"><span>${pre}</span><span data-count="${n}">0</span></b><small>${l}</small></div>`).join('')}</div></div></section>`;
 }
 
@@ -3599,7 +3602,7 @@ function acctHTML(){
     <div class="box glass rv ac-wide"><span class="eyebrow">My orders</span>${AC.orders.length ? `<div class="ac-orders">${AC.orders.slice(0, 12).map(o => `<div class="ac-o"><div class="ac-oh"><b class="num">${esc(o.order_no)}</b><span>${new Date(o.created_at).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })}</span><span class="ac-st ${esc(o.status)}">${esc(ostLabel(o))}</span><b class="num ac-tot">${fmt(o.total)}</b></div>
         <div class="ac-its">${(o.items || []).map(i => { const p = byId(i.id); return p ? `<button class="ac-it" data-pid="${p.id}" data-ci="${i.colour}" aria-label="${esc(p.name)}"><img ${im(p, p.colors[i.colour] ? i.colour : 0)} alt=""><span>${esc(p.name)}${i.qty > 1 ? ` × ${i.qty}` : ''}</span></button>` : ''; }).join('')}</div></div>`).join('')}</div>`
       : `<p style="color:var(--ink2)">No orders yet. Orders you place while signed in show up here with their status.</p><button class="lnk" data-act="nav" data-r="shop" style="margin-top:4px">Start shopping ${I.fwd}</button>`}</div>
-    <div class="box glass rv ac-wide"><span class="eyebrow">Saved items</span>${favs.length ? `<div class="ac-favs">${favs.map(p => `<button class="ac-fv" data-pid="${p.id}" aria-label="${esc(p.name)}, ${fmt(p.price)}"><img ${im(p)} alt=""><b>${esc(p.name)}</b><span class="num">${from(p)}${fmt(p.price)}</span></button>`).join('')}</div>` : '<p style="color:var(--ink2)">Tap the heart on any product to save it here.</p>'}</div>
+    <div class="box glass rv ac-wide"><span class="eyebrow">Saved items</span>${favs.length ? `<div class="ac-favs">${favs.map(p => `<button class="ac-fv" data-pid="${p.id}" aria-label="${esc(p.name)}, ${pfmt(p)}"><img ${im(p)} alt=""><b>${esc(p.name)}</b><span class="num">${from(p)}${pfmt(p)}</span></button>`).join('')}</div>` : '<p style="color:var(--ink2)">Tap the heart on any product to save it here.</p>'}</div>
   </div></div></section>`;
 }
 
@@ -4103,10 +4106,11 @@ const cgIco = {
 const cgTab = p => /\b(ipad|tab)\b/i.test(p.name);
 const CG_GROUPS = [
   ['phones', 'Phones', 'Apple, Samsung, Google and OPPO', p => p.cat === 'phones'],
-  ['laptops', 'Laptops', 'For offices, schools and home', p => p.cat === 'computers' && !cgTab(p)],
+  ['laptops', 'Laptops', 'For offices, schools and home', p => p.cat === 'computers' && !cgTab(p) && !isNet(p)],
   ['tablets', 'Tablets', 'iPad and Galaxy Tab', p => p.cat === 'computers' && cgTab(p)],
-  ['office', 'Office & printing', 'Printers, ink, toner, networking and office machines', p => p.cat === 'printers' || p.cat === 'toner' || p.cat === 'office'],
-  ['accessories', 'Accessories', 'Cases, chargers, storage and more', p => p.cat === 'accessories'],
+  ['office', 'Office & printing', 'Printers, ink, toner and office machines', p => (p.cat === 'printers' || p.cat === 'toner' || p.cat === 'office') && !isNet(p)],
+  ['network', 'Network', 'Starlink, switches, Wi-Fi and adapters', isNet],
+  ['accessories', 'Accessories', 'Cases, chargers, storage and more', p => p.cat === 'accessories' && !isNet(p)],
   ['audio', 'Audio', 'Earbuds, headphones and speakers', p => p.cat === 'audio'],
   ['gaming', 'Gaming', 'Consoles, controllers and games', p => p.cat === 'gaming'],
   ['cameras', 'Cameras', 'Cameras and lenses', p => p.cat === 'cameras']
@@ -4116,16 +4120,16 @@ const cgTiles = () => CG.cat === 'all' && !CG.q.trim() && CG.brand === 'all' && 
 // one clean, representative photo per category
 const CG_PIC = { phones:'u18-black', laptops:'mba-skyblue', tablets:'p-taba11', accessories:'p-mouse', audio:'app3' };
 const cgPic = (k, L) => { const key = CG_PIC[k]; if (key && IMG[key]) return `src="${IMG[key]}"`;
-  const p = (k === 'office' && P.find(x => x.id === 'canon-mf667')) || L.find(x => !x.soldOut) || L[0]; return im(p); };
+  const p = (k === 'office' && P.find(x => x.id === 'canon-mf667')) || (k === 'network' && P.find(x => x.id === 'starlink-kit')) || L.find(x => !x.soldOut) || L[0]; return im(p); };
 function cgCatsHTML(){
   const G = CG_GROUPS.map(g => [g, P.filter(g[3])]).filter(([, L]) => L.length);
   return `<div class="cg-count"><b class="num">${G.length}</b> categories · <b class="num">${P.length}</b> products</div>
     <div class="cg-cats">${G.map(([[k, l, d], L], i) => {
-      const lo = Math.min(...L.map(p => p.price));
+      const pr = L.filter(p => !p.poa).map(p => p.price), lo = pr.length ? Math.min(...pr) : 0;
       return `<button class="cg-cat rv d${i % 3}" data-cg="cattile" data-k="${k}">
         <span class="cg-cat-ph" aria-hidden="true"><img ${cgPic(k, L)} alt="" draggable="false"></span>
         <span class="cg-cat-t"><b>${esc(l)}</b><small>${esc(d)}</small>
-          <span class="cg-cat-m"><em>${L.length} ${L.length === 1 ? 'product' : 'products'} · from ${fmt(lo)}</em><span class="cg-cat-go">Shop ${I.fwd}</span></span></span></button>`; }).join('')}</div>`;
+          <span class="cg-cat-m"><em>${L.length} ${L.length === 1 ? 'product' : 'products'}${lo ? ` · from ${fmt(lo)}` : ''}</em><span class="cg-cat-go">Shop ${I.fwd}</span></span></span></button>`; }).join('')}</div>`;
 }
 function cgList(){
   const q = CG.q.trim().toLowerCase(), [lo, hi] = CG.range === 'all' ? [0, Infinity] : CG.range.split('-').map(Number);
@@ -4218,14 +4222,14 @@ function cgOpen(html, cls = ''){
   setTimeout(() => { const f = b.querySelector('button,a,input'); f && f.focus({ preventScroll:true }); }, 60);
 }
 function cgClose(){ const m = $('#cgm'); if (!m || !m.classList.contains('on')) return; m.classList.remove('on'); m.setAttribute('aria-hidden', 'true'); document.body.classList.remove('lock'); W.cgFocus && W.cgFocus.focus && W.cgFocus.focus({ preventScroll:true }); }
-const waOrder = (p, extra = '') => `${WA}?text=${encodeURIComponent(`Hi iSell! I would like to order the ${p.name}${extra} (${fmt(p.price)}). Is it available?`)}`;
+const waOrder = (p, extra = '') => `${WA}?text=${encodeURIComponent(`Hi iSell! I would like to order the ${p.name}${extra} (${pfmt(p)}). Is it available?`)}`;
 function cgCompare(){
   const L = CG.cmp.map(byId).filter(Boolean); if (L.length < 2) return;
   const row = (t, f) => `<tr><th scope="row">${t}</th>${L.map(p => `<td>${f(p)}</td>`).join('')}</tr>`;
   const lo = Math.min(...L.map(p => p.price));
   cgOpen(`<div class="cgm-top"><div><span class="eyebrow">Compare</span><h3>Side by side</h3></div><button class="ib" data-cg="close" aria-label="Close">${I.x}</button></div>
     <div class="cmp-wrap"><table class="cmp"><thead><tr><th></th>${L.map(p => `<th scope="col"><button class="cmp-img" data-pid="${p.id}"><img ${im(p)} alt=""></button><b>${esc(p.name)}</b></th>`).join('')}</tr></thead><tbody>
-      ${row('Price', p => `<b class="num">${from(p)}${fmt(p.price)}</b>${p.price === lo ? '<span class="cmp-best">Lowest</span>' : ''}${p.old ? `<s class="num">${fmt(p.old)}</s>` : ''}`)}
+      ${row('Price', p => `<b class="num">${from(p)}${pfmt(p)}</b>${p.price === lo ? '<span class="cmp-best">Lowest</span>' : ''}${p.old ? `<s class="num">${fmt(p.old)}</s>` : ''}`)}
       ${row('Brand', p => esc(p.brand))}
       ${row('Type', p => esc(CATN[p.cat] || ''))}
       ${row('Key specs', p => esc(p.spec || '—'))}
@@ -4258,7 +4262,7 @@ function cgHelpResult(){
   const scored = pool.map(p => {
     const txt = p.name + ' ' + p.spec + ' ' + (p.desc || ''), why = [];
     let s = 0;
-    if (inR(p, HM.budget)){ s += 5; if (HM.budget !== 'all') why.push(`Within your budget at ${fmt(p.price)}`); } else s -= 4;
+    if (inR(p, HM.budget)){ s += 5; if (HM.budget !== 'all') why.push(`Within your budget at ${pfmt(p)}`); } else s -= 4;
     if (need[2]){ const hits = (txt.match(new RegExp(need[2].source, 'gi')) || []).length; if (hits){ s += Math.min(4, hits) + 1; why.push(`Strong on ${need[1].toLowerCase().replace(/^a |^the /, '')}: ${esc(p.spec || p.name)}`); } }
     else { s += hi > lo ? 4 * (hi - p.price) / (hi - lo) : 2; if (p.old) { s += 2; why.push(`On offer: save ${fmt(p.old - p.price)}`); } why.push(`One of the lower prices in ${CATN[p.cat]}`); }
     if (p.featured || p.tag === 'New'){ s += .8; why.push('New in at iSell'); }
@@ -4282,7 +4286,7 @@ function mountCgRing(){
   let active = 0, locked = false, timer = 0, vis = false, hover = false;
   const roleFor = off => off === 0 ? 'center' : off === 1 ? 'right' : off === N - 1 ? 'left' : off === 2 ? 'back-r' : off === N - 2 ? 'back-l' : 'hidden';
   const info = () => { const p = R0[active], el = $('#cgRingInfo'); if (!p || !el) return;
-    el.innerHTML = `<small class="num">${String(active + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</small><b>${esc(p.name)}</b><span class="num">${from(p)}${fmt(p.price)}</span><button class="btn w sm" data-pid="${p.id}">View in 3D${I.fwd}</button>`;
+    el.innerHTML = `<small class="num">${String(active + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</small><b>${esc(p.name)}</b><span class="num">${from(p)}${pfmt(p)}</span><button class="btn w sm" data-pid="${p.id}">View in 3D${I.fwd}</button>`;
     if (!reduce) el.animate([{ opacity:0, transform:'translate(-50%,8px)' }, { opacity:1, transform:'translate(-50%,0)' }], { duration:450, easing:'cubic-bezier(.22,1,.36,1)' }); };
   const render = () => {
     items.forEach((el, i) => { const role = roleFor((i - active + N) % N); el.dataset.role = role;
@@ -4320,7 +4324,7 @@ function fbPage(pg, n){
   const foot = `<div class="fp-ft"><span>iSell Innovations · Your Tech Plug</span><span class="num">${n}</span></div>`;
   if (pg.k === 'cover') return `<div class="fp fp-cover"><div class="fp-net" aria-hidden="true">${circuits(600, 840, 12, 5)}</div>${logo3D('', true)}<span class="fp-y num">Catalog 2026</span><h3>Your<br><b>Tech Plug.</b></h3><p>${P.length} products · live prices</p><span class="fp-open">Tap to open${I.fwd}</span></div>`;
   if (pg.k === 'toc') return `<div class="fp"><span class="eyebrow">Inside</span><h4 class="fp-h">Contents</h4><ol class="fp-toc">${FB.toc.map(([l, p, c]) => `<li><button data-cg="fbgo" data-p="${p - 1}"><span class="t"><b>${l}</b><small>${c} ${c === 1 ? 'product' : 'products'}</small></span><span class="n num">${p}</span></button></li>`).join('')}<li><button data-cg="fbgo" data-p="${FB.pages.findIndex(x => x.k === 'list')}"><span class="t"><b>My list</b><small>Send it to us on WhatsApp</small></span><span class="n num">${FB.pages.findIndex(x => x.k === 'list') + 1}</span></button></li></ol>${foot}</div>`;
-  if (pg.k === 'prod') return `<div class="fp"><span class="eyebrow">${esc(pg.cat)}${pg.parts > 1 ? ` · ${pg.part} of ${pg.parts}` : ''}</span><div class="fp-g">${pg.items.map(p => { const on = MYL.includes(p.id); return `<div class="fp-it"><button class="fp-img" data-pid="${p.id}" aria-label="View ${esc(p.name)}"><img ${im(p)} alt="" loading="lazy" draggable="false"></button><b>${esc(p.name)}</b><small>${esc(p.spec || p.brand)}</small><span class="fp-pr num">${p.soldOut ? 'Sold out' : from(p) + fmt(p.price)}</span><button class="fp-add ${on ? 'on' : ''}" data-cg="myl" data-id="${p.id}" aria-pressed="${on}">${on ? I.check + 'On my list' : I.plus + 'My list'}</button></div>`; }).join('')}</div>${foot}</div>`;
+  if (pg.k === 'prod') return `<div class="fp"><span class="eyebrow">${esc(pg.cat)}${pg.parts > 1 ? ` · ${pg.part} of ${pg.parts}` : ''}</span><div class="fp-g">${pg.items.map(p => { const on = MYL.includes(p.id); return `<div class="fp-it"><button class="fp-img" data-pid="${p.id}" aria-label="View ${esc(p.name)}"><img ${im(p)} alt="" loading="lazy" draggable="false"></button><b>${esc(p.name)}</b><small>${esc(p.spec || p.brand)}</small><span class="fp-pr num">${p.soldOut ? 'Sold out' : from(p) + pfmt(p)}</span><button class="fp-add ${on ? 'on' : ''}" data-cg="myl" data-id="${p.id}" aria-pressed="${on}">${on ? I.check + 'On my list' : I.plus + 'My list'}</button></div>`; }).join('')}</div>${foot}</div>`;
   if (pg.k === 'list') return `<div class="fp"><span class="eyebrow">Ready to order?</span><h4 class="fp-h">My list</h4><div id="fbList">${fbListHTML()}</div>${foot}</div>`;
   if (pg.k === 'back') return `<div class="fp fp-cover fp-back"><div class="fp-net" aria-hidden="true">${circuits(600, 840, 12, 9)}</div><h3>Let’s<br><b>Talk..</b></h3><ul>${CO.branches.map(b => `<li>${I.pin}<span><b>${b.name}</b>${b.line}</span></li>`).join('')}<li>${I.call}<span>${CO.phones.map(x => x[0]).join('<br>')}</span></li><li>${pfMail}<span>${CO.email}</span></li></ul>${logo3D('', true)}</div>`;
   return `<div class="fp fp-blank">${logo3D('', true)}</div>`;
@@ -4328,8 +4332,8 @@ function fbPage(pg, n){
 function fbListHTML(){
   const L = MYL.map(byId).filter(Boolean);
   if (!L.length) return `<p class="fp-empty">Tap <b>My list</b> on any product and it will appear here. Then send the whole list to iSell in one WhatsApp message.</p>`;
-  const tot = L.reduce((s, p) => s + p.price, 0), msg = `Hi iSell! I would like these from the catalog:\n${L.map((p, i) => `${i + 1}. ${p.name} (${fmt(p.price)})`).join('\n')}\nTotal from ${fmt(tot)}. Are they available?`;
-  return `<ul class="fp-ll">${L.map(p => `<li><img ${im(p)} alt=""><span><b>${esc(p.name)}</b><small class="num">${fmt(p.price)}</small></span><button class="ib" data-cg="myl" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">${I.x}</button></li>`).join('')}</ul>
+  const tot = L.reduce((s, p) => s + p.price, 0), msg = `Hi iSell! I would like these from the catalog:\n${L.map((p, i) => `${i + 1}. ${p.name} (${pfmt(p)})`).join('\n')}\nTotal from ${fmt(tot)}. Are they available?`;
+  return `<ul class="fp-ll">${L.map(p => `<li><img ${im(p)} alt=""><span><b>${esc(p.name)}</b><small class="num">${pfmt(p)}</small></span><button class="ib" data-cg="myl" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">${I.x}</button></li>`).join('')}</ul>
     <div class="fp-tot"><span>Total from</span><b class="num">${fmt(tot)}</b></div>
     <a class="btn pri sm full" href="${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${pfWa}Send my list on WhatsApp</a>
     <button class="lnk fp-cart" data-cg="myl2cart">${I.bag}Add all to cart</button>`;
@@ -4443,12 +4447,12 @@ function heroNew(){
       <div class="nw-ctl"><button type="button" data-nw="-1" aria-label="Previous" disabled>${nwPrev}</button><button type="button" data-nw="1" aria-label="Next">${nwNext}</button></div>
     </div>
     <div class="nw-rail" id="nwRail" tabindex="0" role="region" aria-roledescription="slideshow" aria-labelledby="nwH">
-      ${L.map((p, i) => { const wa = `Hi iSell! I am interested in the ${p.name}${p.price ? ' (' + fmt(p.price) + ')' : ''}. Is it in stock?`;
+      ${L.map((p, i) => { const wa = `Hi iSell! I am interested in the ${p.name}${p.price ? ' (' + pfmt(p) + ')' : ''}. Is it in stock?`;
         return `<figure class="nw-card pr">
-        <div class="nw-ph" data-tilt data-pid="${p.id}" role="button" tabindex="-1" aria-label="${esc(p.name)}, ${hasRange(p) ? 'from ' : ''}${fmt(p.price)}"><span class="nw-glass" aria-hidden="true"></span>
+        <div class="nw-ph" data-tilt data-pid="${p.id}" role="button" tabindex="-1" aria-label="${esc(p.name)}, ${hasRange(p) ? 'from ' : ''}${pfmt(p)}"><span class="nw-glass" aria-hidden="true"></span>
           <div class="nw-img"><img src="${esc(nwSrc(p))}" width="800" height="800" alt="${esc(p.name)}" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false"></div>
           <span class="nw-no num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-          <figcaption class="nw-cap"><span class="nw-t"><b>${esc(p.name)}</b><small><em class="nw-pr">${hasRange(p) ? 'From ' : ''}${fmt(p.price)}</em> · ${esc(p.spec)}</small></span><a class="nw-ask" href="${esc(waLink(wa))}" data-wa="${esc(wa)}" target="_blank" rel="noopener" aria-label="Ask about the ${esc(p.name)} on WhatsApp">${pfWa}</a></figcaption>
+          <figcaption class="nw-cap"><span class="nw-t"><b>${esc(p.name)}</b><small><em class="nw-pr">${hasRange(p) ? 'From ' : ''}${pfmt(p)}</em> · ${esc(p.spec)}</small></span><a class="nw-ask" href="${esc(waLink(wa))}" data-wa="${esc(wa)}" target="_blank" rel="noopener" aria-label="Ask about the ${esc(p.name)} on WhatsApp">${pfWa}</a></figcaption>
         </div>
       </figure>`; }).join('')}
     </div>
