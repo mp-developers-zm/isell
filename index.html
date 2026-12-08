@@ -1444,7 +1444,7 @@ body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none
 .nw-bar{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
 .nw-dot{width:clamp(40px,4vw,52px);flex:none}
 .nw-kick{font:600 13px var(--f-ui);letter-spacing:.18em;text-transform:uppercase;color:var(--hxp);margin:0 0 8px}
-.nw-hint{display:none;margin:0 0 8px auto;font-size:13px;color:var(--ink3)}
+.nw-hint{display:none;margin:0 0 8px auto;padding:10px 4px 10px 12px;min-height:44px;font-size:13px;color:var(--ink3);background:none;border:0;cursor:pointer}
 .nw-ctl{margin-left:auto}
 .nw-ctl{display:flex;gap:8px}
 .nw-ctl button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--hxk);box-shadow:0 1px 0 #fff inset,0 12px 24px -14px rgba(33,19,54,.5);transition:transform .35s var(--spring),opacity .3s}
@@ -1467,7 +1467,8 @@ body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none
 .hx-talk-dot .dot3d img{filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
 
 /* ---------- floating Dot helper ---------- */
-.dotx{position:fixed;z-index:80;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;transition:opacity .3s,transform .5s var(--spring),bottom .5s var(--spring)}
+.dotx{position:fixed;z-index:80;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none;transition:opacity .3s,transform .5s var(--spring),bottom .5s var(--spring)}
+.dotx>*{pointer-events:auto}
 .dotx-btn{position:relative;width:66px;height:66px;border-radius:50%;padding:0;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(125,75,219,.45),0 16px 32px -10px rgba(60,25,130,.6);transition:transform .4s var(--spring)}
 .dotx-btn img{width:56px;height:56px;border-radius:50%}
 .dotx-btn:hover{transform:translateY(-3px) rotate(-6deg)}
@@ -4472,7 +4473,7 @@ function heroNew(){
   return `<div class="wrap nw" id="new">
     <div class="nw-bar rv d2">
       <div class="nw-dot" aria-hidden="true">${dotHTML('hello')}</div>
-      <h2 class="nw-kick" id="nwH">In store now</h2><span class="nw-hint" aria-hidden="true">Swipe for more →</span>
+      <h2 class="nw-kick" id="nwH">In store now</h2><button type="button" class="nw-hint" data-nw="1">Swipe for more →</button>
       <div class="nw-ctl"><button type="button" data-nw="-1" aria-label="Previous" disabled>${nwPrev}</button><button type="button" data-nw="1" aria-label="Next">${nwNext}</button></div>
     </div>
     <div class="nw-rail" id="nwRail" tabindex="0" role="region" aria-roledescription="slideshow" aria-labelledby="nwH">
@@ -4500,7 +4501,7 @@ function mountNew(){
   const go = d => { const max = rail.scrollWidth - rail.clientWidth - 2;
     if (d > 0 && rail.scrollLeft >= max) rail.scrollTo({ left:0, behavior:reduce ? 'instant' : 'smooth' });
     else rail.scrollBy({ left:step() * d, behavior:reduce ? 'instant' : 'smooth' }); };
-  $('.nw-ctl').addEventListener('click', e => { const b = e.target.closest('[data-nw]'); if (!b) return; hold(); go(+b.dataset.nw); });
+  $('.nw-bar').addEventListener('click', e => { const b = e.target.closest('[data-nw]'); if (!b) return; hold(); go(+b.dataset.nw); });
   // slideshow: moves on by itself every few seconds; stops while someone is touching, hovering or using the keyboard on it, and when it is off screen
   if (reduce || !cards.length) return;
   ['pointerdown', 'touchstart', 'wheel', 'focusin', 'keydown'].forEach(ev => rail.addEventListener(ev, hold, { passive:true }));
