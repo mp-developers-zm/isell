@@ -4435,26 +4435,30 @@ const DOTS = { hello:[292, 600], main:[350, 720] };
 const dotHTML = (m = 'hello') => { const [w, h] = DOTS[m] || DOTS.hello; return `<span class="dot3d m-${m}"><span class="sh" aria-hidden="true"></span><img src="img/dot-${m}.webp" width="${w}" height="${h}" alt="" draggable="false" loading="lazy" decoding="async"></span>`; };
 const waLink = msg => `${WA}?text=${encodeURIComponent(msg)}`;
 const nwPrev = ic('<path d="m14.5 6-6 6 6 6"/>'), nwNext = ic('<path d="m9.5 6 6 6-6 6"/>');
-// office slideshow: every product in Office & printing (printers, ink, toner, networking, office machines), from the live catalogue
-const nwList = () => P.filter(p => !p.hidden && (p.cat === 'printers' || p.cat === 'toner' || p.cat === 'office'));
+// 'In store now' row: 8 cards from the whole live catalogue in random order; one random card swaps product every few seconds
+let NW_Q = null;
+const nwShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const nwAll = () => P.filter(p => !p.hidden && !p.soldOut);
+const nwList = () => { if (!NW_Q || NW_Q.length !== nwAll().length) NW_Q = nwShuffle(nwAll()); return NW_Q.slice(0, 8); };
 const nwSrc = p => p.imgUrl || IMG[(p.colors[0] && p.colors[0][2]) || p.img] || IMG[p.img] || '';
-function heroNew(){
-  const L = nwList();
-  return `<div class="wrap nw" id="new">
-    <div class="nw-bar rv d2">
-      <div class="nw-dot" aria-hidden="true">${dotHTML('hello')}</div>
-      <h2 class="nw-kick" id="nwH">Office &amp; printing</h2><span class="nw-hint" aria-hidden="true">Swipe for more →</span>
-      <div class="nw-ctl"><button type="button" data-nw="-1" aria-label="Previous" disabled>${nwPrev}</button><button type="button" data-nw="1" aria-label="Next">${nwNext}</button></div>
-    </div>
-    <div class="nw-rail" id="nwRail" tabindex="0" role="region" aria-roledescription="slideshow" aria-labelledby="nwH">
-      ${L.map((p, i) => { const wa = `Hi iSell! I am interested in the ${p.name}${p.price ? ' (' + pfmt(p) + ')' : ''}. Is it in stock?`;
-        return `<figure class="nw-card pr">
+const nwCard = (p, i) => { const wa = `Hi iSell! I am interested in the ${p.name}${p.price ? ' (' + pfmt(p) + ')' : ''}. Is it in stock?`;
+  return `<figure class="nw-card pr">
         <div class="nw-ph" data-tilt data-pid="${p.id}" role="button" tabindex="-1" aria-label="${esc(p.name)}, ${hasRange(p) ? 'from ' : ''}${pfmt(p)}"><span class="nw-glass" aria-hidden="true"></span>
           <div class="nw-img"><img src="${esc(nwSrc(p))}" width="800" height="800" alt="${esc(p.name)}" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false"></div>
           <span class="nw-no num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
           <figcaption class="nw-cap"><span class="nw-t"><b>${esc(p.name)}</b><small><em class="nw-pr">${hasRange(p) ? 'From ' : ''}${pfmt(p)}</em> · ${esc(p.spec)}</small></span><a class="nw-ask" href="${esc(waLink(wa))}" data-wa="${esc(wa)}" target="_blank" rel="noopener" aria-label="Ask about the ${esc(p.name)} on WhatsApp">${pfWa}</a></figcaption>
         </div>
-      </figure>`; }).join('')}
+      </figure>`;  };
+function heroNew(){
+  const L = nwList();
+  return `<div class="wrap nw" id="new">
+    <div class="nw-bar rv d2">
+      <div class="nw-dot" aria-hidden="true">${dotHTML('hello')}</div>
+      <h2 class="nw-kick" id="nwH">In store now</h2><span class="nw-hint" aria-hidden="true">Swipe for more →</span>
+      <div class="nw-ctl"><button type="button" data-nw="-1" aria-label="Previous" disabled>${nwPrev}</button><button type="button" data-nw="1" aria-label="Next">${nwNext}</button></div>
+    </div>
+    <div class="nw-rail" id="nwRail" tabindex="0" role="region" aria-roledescription="slideshow" aria-labelledby="nwH">
+      ${L.map((p, i) => nwCard(p, i)).join('')}
     </div>
   </div>`;
 }
@@ -4485,7 +4489,22 @@ function mountNew(){
   rail.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') held = Infinity; });
   rail.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') held = Date.now() + 1500; });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(rail);
-  const tick = setInterval(() => { if (!rail.isConnected){ clearInterval(tick); return; } if (seen && !document.hidden && Date.now() > held) go(1); }, 3800);
+  // every few seconds one card (a random one on screen) changes to the next product from the shuffled catalogue
+  let qi = cards.length; const Q = NW_Q || nwAll();
+  const swap = () => {
+    const r = rail.getBoundingClientRect();
+    const vis = $$('.nw-card', rail).filter(c => { const b = c.getBoundingClientRect(); return b.right > r.left + 20 && b.left < r.right - 20; });
+    if (!vis.length || Q.length <= cards.length) return;
+    const c = vis[Math.floor(Math.random() * vis.length)], idx = $$('.nw-card', rail).indexOf(c);
+    const shown = new Set($$('.nw-ph', rail).map(x => x.dataset.pid));
+    let p, tries = 0; do { p = Q[qi++ % Q.length]; } while (shown.has(p.id) && ++tries < Q.length);
+    const im = new Image(); im.src = nwSrc(p);
+    const put = () => { const t = document.createElement('div'); t.innerHTML = nwCard(p, idx); const n = t.firstElementChild;
+      c.animate([{ opacity:1, transform:'scale(1)' }, { opacity:0, transform:'scale(.94)' }], { duration:260, easing:'ease-in' }).onfinish = () => {
+        c.innerHTML = n.innerHTML; c.animate([{ opacity:0, transform:'scale(.94)' }, { opacity:1, transform:'scale(1)' }], { duration:380, easing:'ease-out' }); }; };
+    im.decode ? im.decode().then(put, put) : put();
+  };
+  const tick = setInterval(() => { if (!rail.isConnected){ clearInterval(tick); return; } if (seen && !document.hidden && Date.now() > held) swap(); }, 3000);
 }
 // WhatsApp links use the number from the live settings, even if it changed after the page drew
 document.addEventListener('click', e => { const a = e.target.closest('a[data-wa]'); if (!a) return;
