@@ -4119,7 +4119,7 @@ const cgPic = (k, L) => { const key = CG_PIC[k]; if (key && IMG[key]) return `sr
   const p = (k === 'office' && P.find(x => x.id === 'canon-mf667')) || L.find(x => !x.soldOut) || L[0]; return im(p); };
 function cgCatsHTML(){
   const G = CG_GROUPS.map(g => [g, P.filter(g[3])]).filter(([, L]) => L.length);
-  return `<div class="cg-count"><b class="num">${G.length}</b> categories · <b class="num">${P.length}</b> products <button class="lnk" data-cg="cat" data-k="every">See every product</button></div>
+  return `<div class="cg-count"><b class="num">${G.length}</b> categories · <b class="num">${P.length}</b> products</div>
     <div class="cg-cats">${G.map(([[k, l, d], L], i) => {
       const lo = Math.min(...L.map(p => p.price));
       return `<button class="cg-cat rv d${i % 3}" data-cg="cattile" data-k="${k}">
