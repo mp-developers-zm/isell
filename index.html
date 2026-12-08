@@ -1043,6 +1043,8 @@ a.hx-row:hover{transform:translateY(-3px);background:rgba(255,255,255,.14)}
 /* number tiles */
 .sl-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .sl-tiles.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sl-tiles.cl-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:980px){.sl-tiles.cl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sl-tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tile{position:relative;min-height:112px;padding:16px 18px;border-radius:18px;background:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:0 0 0 1px rgba(33,19,54,.08),0 14px 28px -22px rgba(33,19,54,.45)}
 .tile b{font:600 clamp(26px,2.6vw,36px)/1.05 var(--f-d);letter-spacing:-.035em;color:var(--hxk)}
@@ -3752,8 +3754,8 @@ function secProfile(){
   const words = 'Be an industry leader in the electronics supply value chain, quality service delivery, uniting technology innovation with people and businesses globally.'.split(' ');
   const values = [['Customer first','Every sale, repair and project starts with what the client actually needs.'],['Innovation','New technology, new ideas and better ways to serve our clients.'],['Effective & efficient delivery','The right product or service, on time, every time.'],['Transparency','Clear pricing, honest advice and open dealings at every stage.'],['Teamwork','One team across all three outlets and every division.'],['Business integrity','High ethical standards upheld as our company culture.']];
   const brands = ['Samsung','Apple','Lenovo','HP','Microsoft','Dell','Canon','Infinix','Huawei'];
-  const clients = [['First Quantum Mining','first-quantum.svg','Mining'],['Fast Mobile Centre','fast-mobile-centre.webp','Retail'],['Reload Logistics','reload-logistics.svg','Logistics'],['Cgrate Zambia (543)','cgrate-543.svg','Payments'],['Ministry of Health','ministry-of-health.webp','Government'],['Archdiocese of Lusaka','archdiocese-lusaka.webp','Faith-based']];
-  const sectors = ['Mining','Government & public sector','Logistics & transport','Payments & financial services','Retail','Faith-based organisations','SMEs & individuals'];
+  const clients = [['First Quantum Mining','first-quantum.svg','Mining'],['Alliance Stream Ltd','alliance-stream.webp','Transport'],['Reload Logistics','reload-logistics.svg','Logistics'],['Armitage Consulting','armitage.webp','Environment'],['ZAMSEED','zamseed.webp','Agriculture'],['Cgrate Zambia (543)','cgrate-543.svg','Payments'],['Ministry of Health','ministry-of-health.webp','Government'],['ZIPAR','zipar.webp','Policy research']];
+  const sectors = ['Mining','Government & public sector','Logistics & transport','Agriculture','Environment & consulting','Payments & financial services','Research & policy','Retail','SMEs & individuals'];
   const comp = [['PACRA','Company registration','120170002339','Patents and Companies Registration Agency','<path d="M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10l9-6 9 6z"/>'],
     ['ZRA','Taxpayer identification (TPIN)','1004130848','Zambia Revenue Authority','<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
     ['ZPPA','Supplier registration','34635','Zambia Public Procurement Authority','<path d="M4 7h16v13H4z"/><path d="M9 7V4h6v3M4 12h16"/><path d="M11 12v2h2v-2"/>'],
@@ -3820,7 +3822,7 @@ function secProfile(){
       <ul class="owm-hl">
         <li><span><b>3 outlets in Lusaka:</b> Rotana Mall, Liberty Mall and Arcades Shopping Mall</span></li>
         <li><span><b>6 business divisions</b> under one accountable team, from supply to cybersecurity</span></li>
-        <li><span><b>Trusted across sectors:</b> mining, government, logistics, payments and faith-based organisations</span></li>
+        <li><span><b>Trusted across sectors:</b> mining, government, logistics, payments, agriculture and policy research</span></li>
         <li><span><b>Genuine products, honest prices</b> and after-sales care from in-house technicians</span></li>
       </ul>
       <div class="owm-sig"><b>Joshua S. Makasa</b><small>Founder · iSell Innovations Limited · Co-founder · Let’s Talk Ama Sampo</small></div>
@@ -4078,7 +4080,7 @@ function secServicesPage(){
 
     <section class="pfx-band pfx-biz pfx-dark"><div class="pfx-ph">${pfImg('board', '50% 45%')}</div>
       <div class="pfx-glass dk rv"><div class="pfx-kick">For government & business</div><h2 class="pfx-h">Quotations, supply and <em>support.</em></h2>
-        <p class="pfx-p">We supply and support organisations across mining, health, logistics, finance and faith, including First Quantum Mining, the Ministry of Health and the Archdiocese of Lusaka. Registered with ZPPA for public procurement.</p>
+        <p class="pfx-p">We supply and support organisations across mining, health, logistics, finance, agriculture and research, including First Quantum Mining, the Ministry of Health, ZAMSEED and ZIPAR. Registered with ZPPA for public procurement.</p>
         <div class="pfx-svlinks"><button type="button" class="pfx-btn" data-quote="">Request a quotation</button><a class="ghost" href="#/clients">Our clients ›</a></div></div>
     </section>
 
