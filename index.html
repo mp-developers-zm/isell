@@ -4439,15 +4439,25 @@ const dotHTML = (m = 'hello') => { const [w, h] = DOTS[m] || DOTS.hello; return 
 const waLink = msg => `${WA}?text=${encodeURIComponent(msg)}`;
 const nwPrev = ic('<path d="m14.5 6-6 6 6 6"/>'), nwNext = ic('<path d="m9.5 6 6 6-6 6"/>');
 // 'In store now' row: 8 cards from the whole live catalogue in random order; one random card swaps product every few seconds
+// 'In store now': big, well cut-out products, in a fixed mix of types so the row never shows three of the same kind
+const NW_SKIP = new Set(['sandisk-blade']);
+const NW_SLOTS = [
+  p => p.cat === 'phones',
+  p => p.cat === 'printers',
+  p => /mouse/i.test(p.name) && (p.cat === 'office' || p.cat === 'accessories'),
+  p => p.cat === 'computers' && !cgTab(p),
+  p => p.cat === 'phones',
+  p => p.cat === 'printers' || (p.cat === 'office' && /shredder|laminator|binding|projector|scanner|photocop|copier/i.test(p.name)),
+  p => isNet(p) && /switch|starlink|router|extender|access point|mesh/i.test(p.name),
+  p => p.cat === 'computers'
+];
 let NW_Q = null;
 const nwShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// big, well cut-out products only: phones, laptops, tablets, printers, office machines and network gear (no ink, toner, cables or small accessories)
-const NW_SKIP = new Set(['sandisk-blade']);
-const nwPick = p => p.cat === 'phones' || p.cat === 'computers' || p.cat === 'printers'
-  || (p.cat === 'office' && /shredder|laminator|binding|keyboard|webcam|projector|scanner|photocop|copier/i.test(p.name))
-  || (isNet(p) && /switch|starlink|router|extender|access point|mesh/i.test(p.name));
-const nwAll = () => P.filter(p => !p.hidden && !p.soldOut && !NW_SKIP.has(p.id) && nwPick(p));
-const nwList = () => { if (!NW_Q || NW_Q.length !== nwAll().length) NW_Q = nwShuffle(nwAll()); return NW_Q.slice(0, 8); };
+const nwOk = p => !p.hidden && !p.soldOut && !NW_SKIP.has(p.id);
+const nwQueues = () => { if (!NW_Q || NW_Q.n !== P.length){ NW_Q = NW_SLOTS.map(f => nwShuffle(P.filter(p => nwOk(p) && f(p)))); NW_Q.n = P.length; NW_Q.at = NW_SLOTS.map(() => 0); } return NW_Q; };
+const nwList = () => { const Q = nwQueues(), used = new Set(), out = [];
+  Q.forEach((q, i) => { const p = q.find(x => !used.has(x.id)); if (p){ used.add(p.id); out.push(p); Q.at[i] = q.indexOf(p) + 1; } });
+  return out; };
 const nwSrc = p => p.imgUrl || IMG[(p.colors[0] && p.colors[0][2]) || p.img] || IMG[p.img] || '';
 const nwCard = (p, i) => { const wa = `Hi iSell! I am interested in the ${p.name}${p.price ? ' (' + pfmt(p) + ')' : ''}. Is it in stock?`;
   return `<figure class="nw-card pr">
@@ -4497,15 +4507,15 @@ function mountNew(){
   rail.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') held = Infinity; });
   rail.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') held = Date.now() + 1500; });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(rail);
-  // every few seconds one card (a random one on screen) changes to the next product from the shuffled catalogue
-  let qi = cards.length; const Q = NW_Q || nwAll();
+  // every few seconds one card (a random one on screen) changes to another product of the same type
   const swap = () => {
-    const r = rail.getBoundingClientRect();
-    const vis = $$('.nw-card', rail).filter(c => { const b = c.getBoundingClientRect(); return b.right > r.left + 20 && b.left < r.right - 20; });
-    if (!vis.length || Q.length <= cards.length) return;
-    const c = vis[Math.floor(Math.random() * vis.length)], idx = $$('.nw-card', rail).indexOf(c);
+    const Q = nwQueues(), all = $$('.nw-card', rail), r = rail.getBoundingClientRect();
+    const vis = all.filter(c => { const b = c.getBoundingClientRect(); return b.right > r.left + 20 && b.left < r.right - 20; });
+    if (!vis.length) return;
+    const c = vis[Math.floor(Math.random() * vis.length)], idx = all.indexOf(c), q = Q[idx % Q.length];
     const shown = new Set($$('.nw-ph', rail).map(x => x.dataset.pid));
-    let p, tries = 0; do { p = Q[qi++ % Q.length]; } while (shown.has(p.id) && ++tries < Q.length);
+    const left = q.filter(x => !shown.has(x.id)); if (!left.length) return;
+    let p = q[Q.at[idx % Q.length]++ % q.length]; if (shown.has(p.id)) p = left[Math.floor(Math.random() * left.length)];
     const im = new Image(); im.src = nwSrc(p);
     const put = () => { const t = document.createElement('div'); t.innerHTML = nwCard(p, idx); const n = t.firstElementChild;
       c.animate([{ opacity:1, transform:'scale(1)' }, { opacity:0, transform:'scale(.94)' }], { duration:260, easing:'ease-in' }).onfinish = () => {
