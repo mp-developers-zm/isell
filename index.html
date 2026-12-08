@@ -4441,7 +4441,12 @@ const nwPrev = ic('<path d="m14.5 6-6 6 6 6"/>'), nwNext = ic('<path d="m9.5 6 6
 // 'In store now' row: 8 cards from the whole live catalogue in random order; one random card swaps product every few seconds
 let NW_Q = null;
 const nwShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const nwAll = () => P.filter(p => !p.hidden && !p.soldOut);
+// big, well cut-out products only: phones, laptops, tablets, printers, office machines and network gear (no ink, toner, cables or small accessories)
+const NW_SKIP = new Set(['sandisk-blade']);
+const nwPick = p => p.cat === 'phones' || p.cat === 'computers' || p.cat === 'printers'
+  || (p.cat === 'office' && /shredder|laminator|binding|keyboard|webcam|projector|scanner|photocop|copier/i.test(p.name))
+  || (isNet(p) && /switch|starlink|router|extender|access point|mesh/i.test(p.name));
+const nwAll = () => P.filter(p => !p.hidden && !p.soldOut && !NW_SKIP.has(p.id) && nwPick(p));
 const nwList = () => { if (!NW_Q || NW_Q.length !== nwAll().length) NW_Q = nwShuffle(nwAll()); return NW_Q.slice(0, 8); };
 const nwSrc = p => p.imgUrl || IMG[(p.colors[0] && p.colors[0][2]) || p.img] || IMG[p.img] || '';
 const nwCard = (p, i) => { const wa = `Hi iSell! I am interested in the ${p.name}${p.price ? ' (' + pfmt(p) + ')' : ''}. Is it in stock?`;
