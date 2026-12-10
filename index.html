@@ -1193,14 +1193,10 @@ a.sp-v:hover{transform:translateY(-3px);box-shadow:0 20px 40px -24px rgba(0,0,0,
 /* the new 3D pill logo (image) */
 img.logo3d{display:block;height:auto;aspect-ratio:756/307;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(33,19,54,.22))}
 #splash img.logo3d{filter:drop-shadow(0 20px 30px rgba(33,19,54,.35))}
-.cg-h,.fp-cover h3,.fp-h{font-family:var(--f-d);font-weight:500;letter-spacing:-.045em;line-height:.98;color:var(--hxk)}
-.cg-h b,.fp-cover h3 b{font-weight:500;color:var(--hxp)}
-.fp-cover h3{color:#fff}.fp-cover h3 b{color:var(--hxl)}
-.fp-cover{background:radial-gradient(80% 90% at 85% 0%,#4A2A80,#211336 60%)}
-.cg-h,.fp-cover h3,.fp-h{font-family:var(--f-d);font-weight:500;letter-spacing:-.045em;line-height:.98;color:var(--hxk)}
-.cg-h b,.fp-cover h3 b{font-weight:500;color:var(--hxp)}
-.fp-cover h3{color:#fff}.fp-cover h3 b{color:var(--hxl)}
-.fp-cover{background:radial-gradient(80% 90% at 85% 0%,#4A2A80,#211336 60%)}
+.cg-h{font-family:var(--f-d);font-weight:500;letter-spacing:-.045em;line-height:.98;color:var(--hxk)}
+.cg-h b{font-weight:500;color:var(--hxp)}
+.cg-h{font-family:var(--f-d);font-weight:500;letter-spacing:-.045em;line-height:.98;color:var(--hxk)}
+.cg-h b{font-weight:500;color:var(--hxp)}
 /* ===== catalog ===== */
 .cg{padding-top:clamp(24px,4vw,48px)}
 .cg-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(18px,3vw,30px)}
@@ -1208,10 +1204,6 @@ img.logo3d{display:block;height:auto;aspect-ratio:756/307;object-fit:contain;fil
 .cg-h{font-size:clamp(54px,8vw,112px);margin-top:12px}
 .cg-live{width:8px;height:8px;border-radius:50%;background:#19B37A;box-shadow:0 0 0 0 rgba(25,179,122,.6);animation:cgLive 2s infinite}
 @keyframes cgLive{70%{box-shadow:0 0 0 9px rgba(25,179,122,0)}100%{box-shadow:0 0 0 0 rgba(25,179,122,0)}}
-.cg-views{position:relative;display:flex;padding:5px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
-.cg-views button{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font:500 14px var(--f-ui);color:var(--ink2);transition:color .3s}
-.cg-views button svg{width:17px;height:17px}.cg-views button.on{color:#fff}
-.cg-vp{position:absolute;top:5px;bottom:5px;left:0;border-radius:999px;background:var(--hxk);transition:transform .55s var(--spring),width .55s var(--spring)}
 
 .cg-stage{position:relative;height:clamp(380px,42vw,520px);margin:0 calc(var(--gut) * -1) 10px;background:radial-gradient(60% 55% at 50% 55%,#fff,rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,0),#EDE6F9);border-radius:36px;overflow:hidden}
 .cg-floor{position:absolute;left:50%;bottom:118px;width:min(520px,70%);height:40px;transform:translateX(-50%);background:radial-gradient(50% 50%,rgba(60,25,130,.22),transparent);filter:blur(6px)}
@@ -1313,62 +1305,6 @@ img.logo3d{display:block;height:auto;aspect-ratio:756/307;object-fit:contain;fil
 .cmp-sw{display:inline-flex;gap:4px;margin-right:6px;vertical-align:middle}.cmp-sw i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 @media (max-width:560px){.hm-g{grid-template-columns:1fr}.hm-pick{grid-template-columns:86px 1fr;gap:12px}}
 
-/* flip-book */
-.fb{--pw:min(440px,44vw);--ph:calc(var(--pw) * 1.36);position:relative;margin:10px auto 0;width:calc(var(--pw) * 2);height:var(--ph);perspective:2400px}
-.fb.one{--pw:min(440px,calc(100vw - 2 * var(--gut)));width:var(--pw);overflow:hidden;border-radius:6px 18px 18px 6px}
-.fb-book{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s var(--out)}
-.fb.two.closed .fb-book{transform:translateX(-25%)}
-.fb.two.end .fb-book{transform:translateX(25%)}
-.fb-lf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.6,.05,.25,1)}
-.fb.one .fb-lf{left:0;width:100%}
-.fb-lf.fl{transform:rotateY(-180deg)}
-.fb-lf.far{display:none}
-.fb-book{touch-action:pan-y}
-.fb-f,.fb-b{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;background:#fff}
-.fb-f{border-radius:0 14px 14px 0;box-shadow:inset 14px 0 18px -14px rgba(60,25,130,.25),0 30px 60px -30px rgba(40,15,90,.5)}
-.fb-b{transform:rotateY(180deg);border-radius:14px 0 0 14px;box-shadow:inset -14px 0 18px -14px rgba(60,25,130,.25),0 30px 60px -30px rgba(40,15,90,.5)}
-.fb.one .fb-f{border-radius:6px 18px 18px 6px}
-.fp{position:relative;height:100%;padding:clamp(16px,2.4vw,30px);display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
-.fp-ft{margin-top:auto;display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink3);letter-spacing:.06em;padding-top:10px}
-.fp-h{font-size:clamp(34px,3.6vw,50px);margin:6px 0 16px}
-.fp-cover{background:var(--pk);color:#fff;justify-content:center;gap:14px;overflow:hidden}
-.fp-net{position:absolute;inset:0;color:rgba(255,255,255,.07)}.fp-net svg{width:100%;height:100%}
-.fp-cover .logo3d{width:44%;max-width:180px;position:relative}
-.fp-cover h3{color:#fff;font-size:clamp(46px,5.4vw,78px);position:relative}.fp-cover h3 b{color:var(--pm)}
-.fp-y{font:600 12px var(--f-ui);letter-spacing:.3em;text-transform:uppercase;color:var(--pm);position:relative}
-.fp-cover p{color:rgba(255,255,255,.7);position:relative}
-.fp-open{position:relative;display:inline-flex;align-items:center;gap:8px;font:500 12px var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-top:20px;opacity:.8}.fp-open svg{width:14px;height:14px}
-.fp-back{gap:22px}.fp-back ul{position:relative;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:14px}
-.fp-back li{display:flex;gap:12px;font-size:13.5px;color:rgba(255,255,255,.8);line-height:1.45}.fp-back li b{display:block;color:#fff}.fp-back li svg{width:18px;height:18px;color:var(--pm);flex:none;margin-top:2px}
-.fp-back .logo3d{width:120px;margin-top:auto}
-.fp-blank{display:grid;place-items:center;background:#FBFAFD}.fp-blank .logo3d{width:120px;opacity:.25}
-.fp-toc{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
-.fp-toc button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line);text-align:left}
-.fp-toc .t{display:flex;flex-direction:column}.fp-toc b{font-weight:600;font-size:17px;color:var(--hxk)}.fp-toc small{color:var(--ink3);font-size:12.5px}.fp-toc .n{font:500 26px var(--f-d);color:var(--pv)}
-.fp-toc button:hover b{color:var(--pv)}
-.fp-g{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;margin-top:12px;min-height:0}
-.fp-it{display:flex;flex-direction:column;min-height:0;gap:2px}
-.fp-img{position:relative;flex:1;min-height:0;border-radius:14px;background:linear-gradient(180deg,#FAF8FE,#EDE5FA);margin-bottom:6px;overflow:hidden;transition:transform .4s var(--spring)}
-.fp-img:hover{transform:scale(1.03)}
-.fp-img img{position:absolute;inset:9% 11%;width:78%;height:82%;object-fit:contain;pointer-events:none}
-.fp-it b{font-size:13px;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.fp-it small{font-size:11px;color:var(--ink3);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.fp-pr{font-weight:600;color:var(--p);font-size:13px}.fp-pr .fr{font-size:10px;color:var(--ink3);margin-right:3px}
-.fp-add{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;margin-top:4px;height:28px;padding:0 11px;border-radius:999px;font:500 11.5px var(--f-ui);box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink2);transition:all .3s}
-.fp-add svg{width:13px;height:13px}.fp-add.on{background:var(--p);color:#fff;box-shadow:none}
-.fp-empty{color:var(--ink2);font-size:14.5px;line-height:1.6;padding:20px;border-radius:18px;background:#F8F5FD}
-.fp-ll{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-direction:column;gap:6px;max-height:calc(var(--ph) * .5);overflow:auto}
-.fp-ll li{display:flex;align-items:center;gap:10px;padding:6px;border-radius:14px;background:#F8F5FD}
-.fp-ll img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
-.fp-ll span{flex:1;min-width:0;display:flex;flex-direction:column}.fp-ll b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fp-ll small{color:var(--p);font-size:12px}
-.fp-ll .ib{width:30px;height:30px}
-.fp-tot{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 12px;font-size:14px;color:var(--ink2)}.fp-tot b{font-size:20px;color:var(--ink)}
-.fp-cart{margin-top:10px;align-self:center}.fp-cart svg{width:16px;height:16px}
-.fb-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:22px}
-.fb-nav span{min-width:150px;text-align:center;font-size:14px;color:var(--ink2)}
-.fb-tip{text-align:center;font-size:12.5px;color:var(--ink3);margin-top:8px}
-@media (max-width:860px){.fp-it b{font-size:12.5px}}
-@media (prefers-reduced-motion:reduce){.fb-lf,.fb-book{transition:none}}
 
 @media (max-width:560px){.cg-ri-info{gap:10px;padding-left:16px}.cg-ri-info small{display:none}.cg-ri-info b{max-width:42vw}.cg-ri-info .btn{padding:0 14px}}
 
@@ -1390,7 +1326,7 @@ body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none
   filter:blur(30px);animation:gDrift 26s ease-in-out infinite alternate}
 @keyframes gDrift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3%,2%,0) scale(1.06)}100%{transform:translate3d(3%,-2%,0) scale(1.02)}}
 
-.hdr .bar,.sl,.sp-v,.sp-nav-in,.tile:not(.pk),.pawn,.cg-stage,.cg-bar,.pc .tl,.cgm-box,.drawer,.mmenu,.srch .sbox,.cg-views,.cg-tg,.chip:not(.on),.fb-nav .ib,.cg-tray,.ib,.cartbtn i{
+.hdr .bar,.sl,.sp-v,.sp-nav-in,.tile:not(.pk),.pawn,.cg-stage,.cg-bar,.pc .tl,.cgm-box,.drawer,.mmenu,.srch .sbox,.cg-tg,.chip:not(.on),.cg-tray,.ib,.cartbtn i{
   background:var(--g-bg)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-edge)!important;border:0!important}
 .tile.gy{background:linear-gradient(135deg,rgba(238,232,252,.7),rgba(226,216,248,.42))!important}
 .sl::before{display:none}
@@ -3687,7 +3623,7 @@ function mountAccount(){ acctRefresh(); if (AUTH && !AC.recovery) acctLoad(true)
 /* ===================================================================
    v4 (24 Nov 2026): home page = iSell Innovations company profile 2026,
    plus a live catalog (#/catalog) with the 3D ring, search and filters,
-   tilt cards, compare, help me choose and a flip-book with "My list".
+   tilt cards, compare, help me choose.
    =================================================================== */
 const PFI = {"walk": "img/i/96e0e8aea6fa.webp", "about": "img/i/5475cc5138a1.webp", "sky": "img/i/6217e3e8efe7.webp", "ethics": "img/i/de308fafc0aa.webp", "network": "img/i/ed7b78aeac1c.webp", "support": "img/i/41e59962a861.webp", "deal": "img/i/6b963ae7a5ea.webp", "tower": "img/i/e1e09ca3c522.webp"};
 // high-quality photos from Pexels (free licence). If a browser can't load them
@@ -4118,11 +4054,9 @@ function mountServicesPage(){
 /* ---------------- catalog ---------------- */
 const CG = { q:'', cat:'all', brand:'all', range:'all', sort:'featured', stock:false, cmp:[], view:'browse', limit:500 };
 const CG_RANGES = [['all','Any price'],['0-1000','Under K1,000'],['1000-5000','K1,000 to K5,000'],['5000-20000','K5,000 to K20,000'],['20000-1e9','Over K20,000']];
-let MYL = load('isellweb2.mylist', []);
-const saveMyl = () => { MYL = MYL.filter(id => byId(id)).slice(0, 60); try { localStorage.setItem('isellweb2.mylist', JSON.stringify(MYL)); } catch (e) {} };
+try { localStorage.removeItem('isellweb2.mylist'); } catch (e) {}
 const cgIco = {
   cmp: ic('<path d="M8 4v16M16 4v16"/><path d="M4 8h4M16 16h4"/>'),
-  book: ic('<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5V19"/>'),
   wand: ic('<path d="m4 20 11-11"/><path d="m14 4 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="m19 11 .7 1.3L21 13l-1.3.7L19 15l-.7-1.3L17 13l1.3-.7z"/>'),
   list: ic('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>')
 };
@@ -4201,12 +4135,9 @@ function secCatalog(){
     <div class="cg-head">
       <div class="rv"><span class="eyebrow">Phones, computers, printers and more</span><h2 class="cg-h">The iSell <b>Catalog.</b></h2>
         <p>Everything we have, with today’s prices and stock. Tap any product to turn it in 3D, pick a colour and add it to your cart.</p></div>
-      <div class="cg-views rv d1" role="tablist" aria-label="Catalog view"><span class="cg-vp" id="cgVp"></span>
-        <button role="tab" data-cg="view" data-v="browse" aria-selected="${CG.view === 'browse'}" class="${CG.view === 'browse' ? 'on' : ''}">${I.grid}Browse</button>
-        <button role="tab" data-cg="view" data-v="book" aria-selected="${CG.view === 'book'}" class="${CG.view === 'book' ? 'on' : ''}">${cgIco.book}Flip-book</button></div>
     </div>
 
-    <div id="cgBrowse" ${CG.view === 'book' ? 'hidden' : ''}>
+    <div id="cgBrowse">
       ${R.length > 2 ? `<div class="cg-stage dcx rv" id="cgRing" tabindex="0" aria-roledescription="carousel" aria-label="Featured products">
         <div class="dcx-ghost" id="dcxGhost" aria-hidden="true"></div>
         <div class="dcx-stage">${R.map((p, i) => `<button class="dcx-it" data-i="${i}" data-pid="${p.id}" aria-label="${esc(p.name)}"><img ${im(p)} alt="" draggable="false"></button>`).join('')}</div>
@@ -4222,7 +4153,6 @@ function secCatalog(){
       <div id="cgBody">${cgGridHTML()}</div>
     </div>
 
-    <div id="cgBook" ${CG.view === 'book' ? '' : 'hidden'}></div>
   </div>
   <div class="cg-tray glass" id="cgTray" aria-live="polite"></div>
   <div class="cgm" id="cgm" aria-hidden="true"><div class="cgm-box" role="dialog" aria-modal="true" id="cgmBox"></div></div>
@@ -4334,88 +4264,23 @@ function mountCgRing(){
   render(); auto();
 }
 
-/* flip-book: pages turn in 3D about the spine; two pages on wide screens, one on phones */
-const FB = { i:0, two:true, pages:[] };
-function fbPages(){
-  const per = 4, cats = CATS.filter(c => c[0] !== 'all' && P.some(p => p.cat === c[0])), out = [], toc = [];
-  out.push({ k:'cover' }); out.push({ k:'toc' });
-  cats.forEach(([k, l]) => { const L = P.filter(p => p.cat === k); toc.push([l, out.length + 1, L.length]);
-    for (let j = 0; j < L.length; j += per) out.push({ k:'prod', cat:l, items:L.slice(j, j + per), part:j / per + 1, parts:Math.ceil(L.length / per) }); });
-  out.push({ k:'list' }); out.push({ k:'back' });
-  FB.toc = toc; return out;
-}
-function fbPage(pg, n){
-  const foot = `<div class="fp-ft"><span>iSell Innovations · Your Tech Plug</span><span class="num">${n}</span></div>`;
-  if (pg.k === 'cover') return `<div class="fp fp-cover"><div class="fp-net" aria-hidden="true">${circuits(600, 840, 12, 5)}</div>${logo3D('', true)}<span class="fp-y num">Catalog 2026</span><h3>Your<br><b>Tech Plug.</b></h3><p>${P.length} products · live prices</p><span class="fp-open">Tap to open${I.fwd}</span></div>`;
-  if (pg.k === 'toc') return `<div class="fp"><span class="eyebrow">Inside</span><h4 class="fp-h">Contents</h4><ol class="fp-toc">${FB.toc.map(([l, p, c]) => `<li><button data-cg="fbgo" data-p="${p - 1}"><span class="t"><b>${l}</b><small>${c} ${c === 1 ? 'product' : 'products'}</small></span><span class="n num">${p}</span></button></li>`).join('')}<li><button data-cg="fbgo" data-p="${FB.pages.findIndex(x => x.k === 'list')}"><span class="t"><b>My list</b><small>Send it to us on WhatsApp</small></span><span class="n num">${FB.pages.findIndex(x => x.k === 'list') + 1}</span></button></li></ol>${foot}</div>`;
-  if (pg.k === 'prod') return `<div class="fp"><span class="eyebrow">${esc(pg.cat)}${pg.parts > 1 ? ` · ${pg.part} of ${pg.parts}` : ''}</span><div class="fp-g">${pg.items.map(p => { const on = MYL.includes(p.id); return `<div class="fp-it"><button class="fp-img" data-pid="${p.id}" aria-label="View ${esc(p.name)}"><img ${im(p)} alt="" loading="lazy" draggable="false"></button><b>${esc(p.name)}</b><small>${esc(p.spec || p.brand)}</small><span class="fp-pr num">${p.soldOut ? 'Sold out' : from(p) + pfmt(p)}</span><button class="fp-add ${on ? 'on' : ''}" data-cg="myl" data-id="${p.id}" aria-pressed="${on}">${on ? I.check + 'On my list' : I.plus + 'My list'}</button></div>`; }).join('')}</div>${foot}</div>`;
-  if (pg.k === 'list') return `<div class="fp"><span class="eyebrow">Ready to order?</span><h4 class="fp-h">My list</h4><div id="fbList">${fbListHTML()}</div>${foot}</div>`;
-  if (pg.k === 'back') return `<div class="fp fp-cover fp-back"><div class="fp-net" aria-hidden="true">${circuits(600, 840, 12, 9)}</div><h3>Let’s<br><b>Talk..</b></h3><ul>${CO.branches.map(b => `<li>${I.pin}<span><b>${b.name}</b>${b.line}</span></li>`).join('')}<li>${I.call}<span>${CO.phones.map(x => x[0]).join('<br>')}</span></li><li>${pfMail}<span>${CO.email}</span></li></ul>${logo3D('', true)}</div>`;
-  return `<div class="fp fp-blank">${logo3D('', true)}</div>`;
-}
-function fbListHTML(){
-  const L = MYL.map(byId).filter(Boolean);
-  if (!L.length) return `<p class="fp-empty">Tap <b>My list</b> on any product and it will appear here. Then send the whole list to iSell in one WhatsApp message.</p>`;
-  const tot = L.reduce((s, p) => s + p.price, 0), msg = `Hi iSell! I would like these from the catalog:\n${L.map((p, i) => `${i + 1}. ${p.name} (${pfmt(p)})`).join('\n')}\nTotal from ${fmt(tot)}. Are they available?`;
-  return `<ul class="fp-ll">${L.map(p => `<li><img ${im(p)} alt=""><span><b>${esc(p.name)}</b><small class="num">${pfmt(p)}</small></span><button class="ib" data-cg="myl" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">${I.x}</button></li>`).join('')}</ul>
-    <div class="fp-tot"><span>Total from</span><b class="num">${fmt(tot)}</b></div>
-    <a class="btn pri sm full" href="${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${pfWa}Send my list on WhatsApp</a>
-    <button class="lnk fp-cart" data-cg="myl2cart">${I.bag}Add all to cart</button>`;
-}
-function mountBook(){
-  const host = $('#cgBook'); if (!host) return;
-  FB.pages = fbPages(); FB.two = innerWidth > 860;
-  if (FB.two && FB.pages.length % 2) FB.pages.splice(FB.pages.length - 1, 0, { k:'blank' });
-  const pg = FB.pages.map((p, i) => fbPage(p, i + 1));
-  const leaves = FB.two ? Math.ceil(pg.length / 2) : pg.length;
-  const blank = `<div class="fp fp-blank">${logo3D('', true)}</div>`;
-  host.innerHTML = `<div class="fb ${FB.two ? 'two' : 'one'}" id="fb"><div class="fb-book" id="fbBook">${[...Array(leaves)].map((_, k) => `<div class="fb-lf" data-k="${k}"><div class="fb-f">${FB.two ? pg[2 * k] : pg[k]}</div><div class="fb-b">${FB.two ? (pg[2 * k + 1] || blank) : blank}</div></div>`).join('')}</div></div>
-    <div class="fb-nav"><button class="ib" data-cg="fbprev" aria-label="Previous page">${I.back}</button><span class="num" id="fbPos"></span><button class="ib" data-cg="fbnext" aria-label="Next page">${I.fwd}</button></div>
-    <p class="fb-tip">Tap the edge of a page, swipe or use the arrow keys.</p>`;
-  FB.n = leaves; FB.i = Math.min(FB.i, leaves); fbSet(FB.i, true);
-  const bk = $('#fbBook'); let x0 = null;
-  bk.addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; x0 = e.clientX; });
-  bk.addEventListener('pointerup', e => { if (x0 == null) return; const d = e.clientX - x0; x0 = null; FB.turnT = performance.now(); if (Math.abs(d) > 40) fbSet(FB.i + (d < 0 ? 1 : -1));
-    else { const r = bk.getBoundingClientRect(), mid = FB.two ? r.left + r.width / 2 : r.left + r.width * .35; fbSet(FB.i + (e.clientX > mid ? 1 : -1)); } });
-  bk.addEventListener('pointercancel', () => { x0 = null; });
-  /* on phones the tap that turns a page also fires a click on whatever is now under the finger (often a Contents row): swallow it */
-  bk.addEventListener('click', e => { if (performance.now() - (FB.turnT || 0) < 600){ e.preventDefault(); e.stopPropagation(); } }, true);
-}
-function fbSet(i, inst){
-  i = Math.max(0, Math.min(FB.two ? FB.n : FB.n - 1, i)); FB.i = i;
-  $$('#fbBook .fb-lf').forEach((lf, k) => { const flipped = k < i; lf.classList.toggle('fl', flipped); lf.classList.toggle('far', k < i - 2 || k > i + 1); lf.style.zIndex = flipped ? k + 1 : FB.n - k + 1; if (inst) lf.style.transition = 'none'; });
-  if (inst) requestAnimationFrame(() => $$('#fbBook .fb-lf').forEach(lf => lf.style.transition = ''));
-  const fb = $('#fb'); fb.classList.toggle('closed', i === 0); fb.classList.toggle('end', FB.two && i === FB.n);
-  const tot = FB.pages.length, pos = $('#fbPos');
-  if (pos) pos.textContent = FB.two ? (i === 0 ? 'Cover' : i === FB.n ? 'Back cover' : `Pages ${2 * i}–${Math.min(tot, 2 * i + 1)} of ${tot}`) : (i >= FB.n ? 'The end' : `Page ${i + 1} of ${tot}`);
-}
-function fbRefreshList(){ const l = $('#fbList'); if (l) l.innerHTML = fbListHTML(); $$('.fp-add').forEach(b => { const on = MYL.includes(b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = on ? I.check + 'On my list' : I.plus + 'My list'; }); }
-function cgView(v){
-  CG.view = v; $('#cgBrowse').hidden = v !== 'browse'; $('#cgBook').hidden = v !== 'book';
-  $$('.cg-views [data-cg="view"]').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  cgPill(); if (v === 'book' && !$('#fb')) mountBook(); cgTray();
-}
-function cgPill(){ const on = $('.cg-views .on'), p = $('#cgVp'); if (on && p){ p.style.width = on.offsetWidth + 'px'; p.style.transform = `translateX(${on.offsetLeft}px)`; } }
 function mountCatalog(){
   if (!$('#catalog')) return;
   if ($('#cgSort')) $('#cgSort').value = CG.sort;
-  mountCgRing(); cgTray(); requestAnimationFrame(cgPill); addEventListener('resize', cgPill);
+  mountCgRing(); cgTray();
   let qt; $('#cgQ').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { CG.q = e.target.value.slice(0, 40); CG.limit = 500; cgRefresh(true); }, 160); });
   document.addEventListener('change', e => {
     const id = e.target.id; if (!['cgBrand','cgRange','cgSort','cgStock'].includes(id)) return;
     if (id === 'cgBrand') CG.brand = e.target.value; if (id === 'cgRange') CG.range = e.target.value; if (id === 'cgSort') CG.sort = e.target.value; if (id === 'cgStock') CG.stock = e.target.checked;
     CG.limit = 500; cgRefresh();
   });
-  let lastTwo = innerWidth > 860; addEventListener('resize', () => { const t = innerWidth > 860; if (t !== lastTwo && $('#fb')){ lastTwo = t; const pi = FB.two ? FB.i * 2 : FB.i; FB.i = t ? Math.ceil(pi / 2) : Math.max(0, pi - 1); mountBook(); } });
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && $('#cgm').classList.contains('on')){ cgClose(); return; }
-    if (W.page !== 'catalog' || CG.view !== 'book' || document.body.classList.contains('lock') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
-    if (e.key === 'ArrowRight') fbSet(FB.i + 1); if (e.key === 'ArrowLeft') fbSet(FB.i - 1);
   });
   $('#cgm').addEventListener('click', e => { if (e.target.id === 'cgm') cgClose(); });
 }
 document.addEventListener('click', e => { const a = e.target.closest('[data-shop-cat]'); if (!a) return; CG.cat = a.dataset.shopCat; CG.q = ''; setTimeout(() => { cgRefresh(true); }, 0); });
-function cgSetCat(k){ CG.cat = k; CG.limit = 500; if (CG.view !== 'browse') cgView('browse'); cgRefresh(true); }
+function cgSetCat(k){ CG.cat = k; CG.limit = 500; cgRefresh(true); }
 
 // catalog clicks (run before the site's own click handler)
 document.addEventListener('click', e => {
@@ -4426,7 +4291,6 @@ document.addEventListener('click', e => {
     if (legacy){ e.preventDefault(); e.stopPropagation(); closeAll(true); cgSetCat(legacy.dataset.act === 'audiocat' ? 'audio' : legacy.dataset.k); nav('catalog'); }
     return; }
   if (W.dragged) return;
-  if (a.closest('#fbBook') && performance.now() - (FB.turnT || 0) < 600){ e.preventDefault(); e.stopPropagation(); return; }
   e.preventDefault(); e.stopPropagation();
   const v = a.dataset.v, id = a.dataset.id;
   switch (a.dataset.cg){
@@ -4443,15 +4307,9 @@ document.addEventListener('click', e => {
     case 'hmback': HM.step = Math.max(0, HM.step - 1); cgHelp(); return;
     case 'hmagain': cgHelp(true); return;
     case 'close': cgClose(); return;
-    case 'view': cgView(v); return;
-    case 'fbprev': fbSet(FB.i - 1); return;
-    case 'fbnext': fbSet(FB.i + 1); return;
-    case 'fbgo': { const p = +a.dataset.p; fbSet(FB.two ? Math.ceil(p / 2) : p); } return;
-    case 'myl': { const i = MYL.indexOf(id); i >= 0 ? MYL.splice(i, 1) : MYL.push(id); saveMyl(); fbRefreshList(); toast(i >= 0 ? 'Removed from my list' : 'Added to my list'); } return;
-    case 'myl2cart': { const L = MYL.map(byId).filter(p => p && !p.soldOut); L.forEach(p => { const ex = S.cart.find(x => x.id === p.id && !x.ci && !x.oi); ex ? ex.qty = Math.min(99, ex.qty + 1) : S.cart.push({ id:p.id, ci:0, oi:0, qty:1 }); }); persist(); updateBadges(); toast(`${L.length} added to your cart`); } return;
   }
 }, true);
-addEventListener('hashchange', () => { cgClose(); setTimeout(() => { cgTray(); if (W.page === 'catalog') cgPill(); }, 30); });
+addEventListener('hashchange', () => { cgClose(); setTimeout(() => { cgTray(); }, 30); });
 
 // the new iSell logo (3D pill, Nov 2026) replaces the drawn one everywhere
 const LOGO_IMG = 'img/i/836e26c5ff43.webp';
