@@ -3,6 +3,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.pexels.com https://asctcxkbhfigfdggksgi.supabase.co; media-src 'self' blob:; connect-src 'self' https://asctcxkbhfigfdggksgi.supabase.co wss://asctcxkbhfigfdggksgi.supabase.co https://fwifvwthvgmcclrwdtqm.supabase.co https://us.i.posthog.com https://us-assets.i.posthog.com; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>iSell Innovations · Your Tech Plug</title>
 <meta name="description" content="iSell Innovations Ltd, Lusaka: technology supply, computer repairs and maintenance, system and software development, networking, cybersecurity and pawning. Rotana Mall, Liberty Mall and Arcades. Browse the live catalog.">
 <link rel="canonical" href="https://isellzm.com/">
@@ -11,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Fredoka:wght@500;600;700&family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{
-  color-scheme:light;
+  color-scheme:only light;
   --bg:#F7F4FC;--ink:#1B0E36;--ink2:rgba(27,14,54,.68);--ink3:rgba(27,14,54,.46);
   --line:rgba(91,46,158,.13);--line2:rgba(91,46,158,.24);
   --p:#5B2E9E;--p2:#7D4BDB;--pd:#3B1680;--pdd:#25094F;--lil:#A27BFF;--lil2:#D4C2FF;--glow:rgba(125,75,219,.32);
@@ -765,6 +766,11 @@ body.home-top .tools{margin-left:auto}
   body.lock .tabbar{transform:translateY(120%);transition:transform .4s var(--out)}
   .tabbar{transition:transform .4s var(--out)}
 }
+/* phones: while a text field is focused, the on-screen keyboard (Android resizes the page) would push the tab bar and Dot up over the form */
+body.typing .tabbar{transform:translateY(160%)!important;pointer-events:none}
+body.typing .dotx{opacity:0!important;pointer-events:none!important;transform:translateY(20px)}
+/* touch screens: the sign-in card is ~90% white already; a live blur behind it flickers on many Android GPUs while the keyboard animates or the page scrolls */
+@media (hover:none){#account .box.glass:not(.ac-perks){-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}}
 /* analytics consent (PostHog) */
 .consent{position:fixed;z-index:1001;left:20px;bottom:20px;width:min(400px,calc(100% - 32px));padding:18px 18px 16px;border-radius:22px;background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(91,46,158,.12),0 24px 50px -18px rgba(40,15,90,.45);transform:translateY(24px);opacity:0;transition:opacity .35s,transform .5s var(--spring)}
 .consent.on{transform:none;opacity:1}
@@ -3610,6 +3616,9 @@ function acctHTML(){
 }
 
 /* ---------- forms ---------- */
+{ const typable = el => el && el.matches && el.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):not([type=file]),textarea,select');
+  let tOff; document.addEventListener('focusin', e => { if (typable(e.target) && matchMedia('(hover:none)').matches){ clearTimeout(tOff); document.body.classList.add('typing'); } });
+  document.addEventListener('focusout', () => { clearTimeout(tOff); tOff = setTimeout(() => { if (!typable(document.activeElement)) document.body.classList.remove('typing'); }, 120); }); }
 const val = id => ($('#' + id) || {}).value || '';
 function setErr(map, scope){ let first = null; Object.entries(map).forEach(([id, msg]) => { const e = $('#e' + id); if (e){ e.textContent = msg || ''; if (msg && !first) first = $('#' + id); } }); markInvalid(scope); if (first) first.focus(); return !first; }
 async function busy(form, label, fn){
@@ -3655,7 +3664,7 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return; const act = a.dataset.act;
-  if (act === 'actab'){ AC.tab = a.dataset.t; AC.msg = ''; refreshAccount(); const f = $('#account input'); f && f.focus({ preventScroll:true }); }
+  if (act === 'actab'){ AC.tab = a.dataset.t; AC.msg = ''; refreshAccount(); const f = $('#account input'); if (f && matchMedia('(hover:hover)').matches) f.focus({ preventScroll:true }); }
   if (act === 'acsignout') acctSignOut();
   if (act === 'acedit'){ AC.edit = !AC.edit; AC.msg = ''; refreshAccount(); }
   if (act === 'fav' && AUTH) saveFavs();
