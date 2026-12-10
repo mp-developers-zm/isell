@@ -2499,7 +2499,16 @@ const OFFICE = [
   ofc('epson-664','Epson 664 Black Ink Bottle','Epson','toner',600,'Genuine Epson','664','Black · EcoTank','epson-664','Genuine Epson 664 black ink bottle for EcoTank L120, L210, L220, L360, L380 and more.'),
   ofc('pantum-tl5120','Pantum TL-5120 Toner','Pantum','toner',2700,'Original Pantum','TL-5120','Black · ~3,000 pages','pantum-tl5120','Pantum TL-5120 black toner for the BP5100DN, BP5100DW, BM5100ADN, BM5100ADW, BM5100FDN and BM5100FDW. About 3,000 pages.'),
 ];
-P.push(...SHELF, ...OFFICE); [...SHELF, ...OFFICE].forEach(p => p.real = false);
+/* audio shelf (10 Dec 2026): JBL speakers and microphones, prices = the shelf sticker prices */
+Object.assign(IMG, Object.fromEntries(['jbl-go4-black','jbl-go4-blue','jbl-go4-purple','jbl-clip5-black','jbl-pbm100','jbl-wireless-mic'].map(k => { MB.add('o-' + k); return ['o-' + k, 'img/p/' + k + '.webp?v=1']; })));
+const AUDIO = [
+  Object.assign(ofc('jbl-go4','JBL Go 4','JBL','audio',1200,'Brand new','GO 4','Bluetooth 5.3 · 7H playtime · IP67','jbl-go4-black','Pocket-sized Bluetooth speaker with big JBL Pro Sound and punchy bass. Waterproof and dustproof (IP67), up to 7 hours of playtime, a built-in carry loop, and Auracast to pair two for stereo.'),
+    { sub:'speakers', colors:[['Black','#1E1E22','o-jbl-go4-black',0],['Blue','#4A6A8A','o-jbl-go4-blue',0],['Purple','#7B4FD0','o-jbl-go4-purple',0]] }),
+  Object.assign(ofc('jbl-clip5','JBL Clip 5','JBL','audio',1600,'Brand new','CLIP 5','Bluetooth 5.3 · 12H playtime · IP67','jbl-clip5-black','Clip-on Bluetooth speaker with a wide built-in carabiner for bags and belts. JBL Pro Sound, up to 12 hours of playtime (plus 3 with Playtime Boost), waterproof and dustproof (IP67).'), { sub:'speakers' }),
+  Object.assign(ofc('jbl-pbm100','JBL PBM100 Wired Microphone','JBL','audio',1550,'Brand new','MIC','Dynamic vocal mic · Cardioid · Cable included','jbl-pbm100','Wired dynamic vocal microphone made for JBL PartyBox speakers. Plug and play with the included cable and 6.3 mm to 3.5 mm adapter; the cardioid pickup keeps your voice clear and cuts background noise.'), { sub:'microphones' }),
+  Object.assign(ofc('jbl-wireless-mic','JBL Wireless Microphone Set','JBL','audio',3850,'Brand new','MIC','2 wireless mics · UHF receiver','jbl-wireless-mic','Two wireless microphones and one dual-channel receiver that plugs into the mic input of a JBL PartyBox or other speaker. Simple setup, clear sound, and mics that run on AA batteries.'), { sub:'microphones' }),
+];
+P.push(...SHELF, ...OFFICE, ...AUDIO); [...SHELF, ...OFFICE, ...AUDIO].forEach(p => p.real = false);
 for (let i = CATS.length - 1; i > 0; i--) if (!P.some(p => p.cat === CATS[i][0])) CATS.splice(i, 1);
 const hasRange = p => p.opts.some(o => o[1] > 0) || p.colors.some(c => c[3] > 0);
 const priceOf = (p, ci = 0, oi = 0) => p.price + (p.opts[oi] ? p.opts[oi][1] : 0) + ((p.colors[ci] && p.colors[ci][3]) || 0);
