@@ -1322,6 +1322,8 @@ img.logo3d{display:block;height:auto;aspect-ratio:756/307;object-fit:contain;fil
 .fb-lf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.6,.05,.25,1)}
 .fb.one .fb-lf{left:0;width:100%}
 .fb-lf.fl{transform:rotateY(-180deg)}
+.fb-lf.far{display:none}
+.fb-book{touch-action:pan-y}
 .fb-f,.fb-b{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;background:#fff}
 .fb-f{border-radius:0 14px 14px 0;box-shadow:inset 14px 0 18px -14px rgba(60,25,130,.25),0 30px 60px -30px rgba(40,15,90,.5)}
 .fb-b{transform:rotateY(180deg);border-radius:14px 0 0 14px;box-shadow:inset -14px 0 18px -14px rgba(60,25,130,.25),0 30px 60px -30px rgba(40,15,90,.5)}
@@ -4364,12 +4366,15 @@ function mountBook(){
   FB.n = leaves; FB.i = Math.min(FB.i, leaves); fbSet(FB.i, true);
   const bk = $('#fbBook'); let x0 = null;
   bk.addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; x0 = e.clientX; });
-  bk.addEventListener('pointerup', e => { if (x0 == null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 40) fbSet(FB.i + (d < 0 ? 1 : -1));
+  bk.addEventListener('pointerup', e => { if (x0 == null) return; const d = e.clientX - x0; x0 = null; FB.turnT = performance.now(); if (Math.abs(d) > 40) fbSet(FB.i + (d < 0 ? 1 : -1));
     else { const r = bk.getBoundingClientRect(), mid = FB.two ? r.left + r.width / 2 : r.left + r.width * .35; fbSet(FB.i + (e.clientX > mid ? 1 : -1)); } });
+  bk.addEventListener('pointercancel', () => { x0 = null; });
+  /* on phones the tap that turns a page also fires a click on whatever is now under the finger (often a Contents row): swallow it */
+  bk.addEventListener('click', e => { if (performance.now() - (FB.turnT || 0) < 600){ e.preventDefault(); e.stopPropagation(); } }, true);
 }
 function fbSet(i, inst){
   i = Math.max(0, Math.min(FB.two ? FB.n : FB.n - 1, i)); FB.i = i;
-  $$('#fbBook .fb-lf').forEach((lf, k) => { const flipped = k < i; lf.classList.toggle('fl', flipped); lf.style.zIndex = flipped ? k + 1 : FB.n - k + 1; if (inst) lf.style.transition = 'none'; });
+  $$('#fbBook .fb-lf').forEach((lf, k) => { const flipped = k < i; lf.classList.toggle('fl', flipped); lf.classList.toggle('far', k < i - 2 || k > i + 1); lf.style.zIndex = flipped ? k + 1 : FB.n - k + 1; if (inst) lf.style.transition = 'none'; });
   if (inst) requestAnimationFrame(() => $$('#fbBook .fb-lf').forEach(lf => lf.style.transition = ''));
   const fb = $('#fb'); fb.classList.toggle('closed', i === 0); fb.classList.toggle('end', FB.two && i === FB.n);
   const tot = FB.pages.length, pos = $('#fbPos');
@@ -4412,6 +4417,7 @@ document.addEventListener('click', e => {
     if (legacy){ e.preventDefault(); e.stopPropagation(); closeAll(true); cgSetCat(legacy.dataset.act === 'audiocat' ? 'audio' : legacy.dataset.k); nav('catalog'); }
     return; }
   if (W.dragged) return;
+  if (a.closest('#fbBook') && performance.now() - (FB.turnT || 0) < 600){ e.preventDefault(); e.stopPropagation(); return; }
   e.preventDefault(); e.stopPropagation();
   const v = a.dataset.v, id = a.dataset.id;
   switch (a.dataset.cg){
