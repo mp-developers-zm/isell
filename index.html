@@ -509,6 +509,8 @@ svg{flex:none}
 .fly img{max-width:78%;max-height:78%;object-fit:contain}
 .toast{position:fixed;z-index:1000;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;display:flex;align-items:center;gap:10px;padding:12px 18px 12px 12px;border-radius:999px;background:#1B0E36;color:#fff;font-size:14px;font-weight:500;box-shadow:0 20px 40px -14px rgba(40,15,90,.6);transition:opacity .35s,transform .5s var(--spring);pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.live-note{pointer-events:auto;white-space:nowrap}.live-note button{margin-left:4px;padding:7px 14px;border-radius:999px;background:#fff;color:#1B0E36;font:inherit;font-weight:600;border:0;cursor:pointer}
+.sec-fail{margin:24px auto;max-width:560px;padding:18px 20px;border-radius:18px;background:#fff;color:#3B1680;text-align:center;font-size:14px}
 .toast i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--p2);font-style:normal}
 .toast i svg{width:15px;height:15px}
 .rv{opacity:0;transform:translateY(40px) rotateX(8deg);transform-origin:50% 100%;transition:opacity 1s var(--out),transform 1.1s var(--out)}
@@ -2623,7 +2625,8 @@ function secPrivacy(){
   ${lsec('What we collect', `<p>When you order or create an account we ask for your name and phone number, and your address if you choose delivery. An account also needs your email address and a password (iSell never sees your password). We keep what you ordered and the items you save. If you ask for a quote for an IT service, we keep the details you type in the quote form (your name, organisation, phone, email and what you need) so our team can price the work and follow up. If you message us on WhatsApp, WhatsApp handles that conversation under its own privacy policy.</p>`)}
   ${lsec('Why we use it', `<p>To confirm and prepare your order, arrange pickup or delivery, run your Rewards points, prepare quotations you ask for, and answer your questions. We do not sell your details or share them for advertising.</p>`)}
   ${lsec('Where it is kept', `<p>When you order, the website writes your order (your name, the items you chose and, for delivery, your address) into a WhatsApp message that you send to iSell yourself. WhatsApp carries that message; the website does not send or store your order anywhere else.</p><p>If you create an account, your name, phone number, email, address, saved items and whether you want offers are kept with your account in the same system, so you can sign in on any device. Your Rewards points are kept against your phone number. To close your account or have your details removed, contact us.</p><p>Your cart and your sign-in on this device are stored in your own browser. You can delete them at any time with the button below.</p>`)}
-  ${lsec('Cookies and analytics', `<p>Your browser’s storage remembers your cart, saved items and that you are signed in. These are needed for the shop to work.</p>
+  ${lsec('Cookies and analytics', `<p>Your browser’s storage remembers your cart, saved items, the latest prices and that you are signed in. These are needed for the shop to work.</p>
+    <p><b>Error reports.</b> If part of the website fails or loads very slowly on your device, a short technical report is sent to iSell’s database so we can fix it: the error message, the page and your browser and device type. It contains no name, number, cart or account details, and reports are deleted after 60 days.</p>
     <p><b>Analytics, only if you agree.</b> When you first visit, we ask whether we may measure how the website is used. If you choose Accept, we use PostHog (posthog.com, servers in the United States) to count page visits and see which products are viewed, added to the cart and ordered, so we can improve the shop. PostHog sets a cookie and stores an anonymous ID in your browser. We never send your name, phone number or address to PostHog, we do not record your screen, and we use no advertising cookies. If you choose No thanks, nothing is sent. You can change your choice at any time with the Analytics settings button below or in the footer.</p>
     <p>Fonts are loaded from Google Fonts, which means Google receives your device’s IP address. Map and WhatsApp links open Google Maps or WhatsApp only when you tap them.</p>`)}
   ${lsec('Your choices', `<p>You can ask iSell for a copy of the details we hold about you, ask us to correct them, or ask us to delete them. Contact us on +260 978 088 880 or +260 965 088 880.</p>
@@ -2691,14 +2694,12 @@ function renderAll(){
   $('#brand').innerHTML = logo3D('', true);
   $('#tSearch').innerHTML = I.search; $('#tAcct').innerHTML = I.user; $('#tMenu').innerHTML = `${I.menu}<span class="mlbl">Menu</span><i class="mdot"></i>`;
   $('#tCart').innerHTML = `<span class="lbl2">Cart</span><i>${I.bag}<span class="badge num" data-n="${count()}">${count()}</span></i>`;
-  const pg = (k, html) => `<div class="spage" data-page="${k}" hidden>${html}</div>`;
-  $('#main').innerHTML = pg('home', secProfile()) + pg('services', secServicesPage()) + pg('contact', `<div class="pg-top"></div>` + secContact()) + pg('catalog', `<div class="pg-top"></div>` + secCatalog())
-    + pg('categories', `<div class="pg-top"></div>` + secCats() + secAudio())
-    + pg('shop', `<div class="pg-top"></div>` + secShop())
-    + pg('deals', `<div class="pg-top"></div>` + secDeals() + secDealsAll())
-    + pg('account', `<div class="pg-top"></div>` + secAccount() + secRewards())
-    + pg('terms', `<div class="pg-top"></div>` + secTerms())
-    + pg('privacy', `<div class="pg-top"></div>` + secPrivacy());
+  const top = '<div class="pg-top"></div>';
+  const sec = f => { try { return f(); } catch (e) { reportProblem('section', e.message, f.name); return `<div class="sec-fail">This part of the page didn’t load. Please refresh, or <a href="${WA}" target="_blank" rel="noopener">message us on WhatsApp</a>.</div>`; } };
+  const pg = (k, ...fs) => `<div class="spage" data-page="${k}" hidden>${k === 'home' ? '' : top}${fs.map(sec).join('')}</div>`;
+  $('#main').innerHTML = pg('home', secProfile) + pg('services', secServicesPage) + pg('contact', secContact) + pg('catalog', secCatalog)
+    + pg('categories', secCats, secAudio) + pg('shop', secShop) + pg('deals', secDeals, secDealsAll)
+    + pg('account', secAccount, secRewards) + pg('terms', secTerms) + pg('privacy', secPrivacy);
   $('#foot').innerHTML = footer();
   $('#mmenu').innerHTML = [['home','Home'],['services','Services'],['catalog','Catalog'],['deals','Deals'],['rewards','Rewards'],['contact','Contact']].map(([r, t]) => `<a href="#/${r}">${t}${I.fwd}</a>`).join('') + `<button class="btn pri full" data-act="account" style="margin-top:8px">${I.user}${S.member ? 'My account' : 'Sign in or create an account'}</button>`;
   $('#ssort').value = W.sort;
@@ -2781,7 +2782,8 @@ function flipTo(img, k, dir = 1){
 
 /* ---------- coverflow ---------- */
 function mountFlow(){
-  const flow = $('#flow'), slides = $$('.slide', flow), dots = $$('#fdots button'), n = slides.length; let i = 0, timer, x0 = null, dx = 0;
+  const flow = $('#flow'); if (!flow) return;   // the old home slideshow is no longer on the page
+  const slides = $$('.slide', flow), dots = $$('#fdots button'), n = slides.length; let i = 0, timer, x0 = null, dx = 0;
   if (!n) return;
   const layout = (drag = 0, anim = true) => {
     const w = slides[0].offsetWidth || 1, wide = innerWidth > 900;
@@ -3179,13 +3181,57 @@ document.addEventListener('input', e => { if (e.target.id === 'jPhone' || e.targ
 document.addEventListener('change', e => { if (e.target.id === 'ssort'){ W.sort = e.target.value; W.limit = 8; $('#sbody').innerHTML = shopGrid(); mountReveal(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && AU){ stopSound(); setListen(); } });
 
+/* ---------- problem reports: errors on visitors' phones and slow loads go to the site_errors table
+   (supabase/setup-site-errors.sql) so staff see them in admin → Settings without waiting for a complaint.
+   Only the error text, the page (#/shop etc.) and the phone model/browser are sent: no names, numbers or cart.
+   At most 5 per visit; if the table isn't set up yet, reporting switches itself off. ---------- */
+const PROB = { n:0, seen:new Set(), off:!/(^|\.)isellzm\.com$|github\.io$/.test(location.hostname) };
+function reportProblem(kind, msg, where){
+  msg = String(msg || '').slice(0, 300);
+  if (PROB.off || !msg || msg === 'Script error.' || PROB.seen.has(kind + msg) || PROB.n >= 5) return;
+  PROB.seen.add(kind + msg); PROB.n++;
+  fetch(SB_URL + '/rest/v1/rpc/log_site_error', { method:'POST', keepalive:true, headers:{ apikey:SB_KEY, 'Content-Type':'application/json' },
+    body:JSON.stringify({ p_site:'shop', p_kind:kind, p_message:msg, p_where:String(where || '').slice(0, 200), p_page:location.hash.slice(0, 60), p_ua:navigator.userAgent.slice(0, 250) }) })
+    .then(r => { if (r.status === 404) PROB.off = true; }).catch(() => {});
+}
+addEventListener('error', e => { if (e.filename && !e.filename.startsWith(location.origin)) return; reportProblem('error', e.message, (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno); });
+addEventListener('unhandledrejection', e => { const r = e.reason; reportProblem('promise', (r && r.message) || r, r && r.stack && String(r.stack).split('\n')[1]); });
+
 /* ---------- live data from iSell's database: prices, stock, new products, codes, settings ---------- */
 const rest = (path, opt = {}) => fetch(SB_URL + '/rest/v1/' + path, { ...opt, headers:{ apikey:SB_KEY, Accept:'application/json', 'Content-Type':'application/json', ...(opt.headers || {}) } })
   .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)));
 const NEW_TAGS = new Set(['Brand new','Good as new','Neat','Flash sale','Sale','New','Wireless','Fast charging']);
+// The shop waits at most 2.5 s for the database. On slow data it shows the last prices this phone saw
+// (saved after every good load) instead of the prices written into the code, and when the live answer
+// lands late it is saved and, if anything changed, the visitor gets a "Prices updated" refresh notice.
+const LIVE_KEY = 'isellweb2.live', LIVE_MAX_AGE = 30 * 864e5;
+const liveSaved = () => { try { const v = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); return v && Array.isArray(v.d) && Date.now() - v.at < LIVE_MAX_AGE ? v : null; } catch (e) { return null; } };
+const liveSave = d => { try { localStorage.setItem(LIVE_KEY, JSON.stringify({ at:Date.now(), d })); } catch (e) {} };
+let liveShown = null;   // JSON of the data on screen (null = only the prices in the code)
 async function loadLive(){
-  const tm = new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 2500));
-  const [rows, set] = await Promise.race([Promise.all([rest('products?select=*&order=sort.asc,name.asc'), rest('settings?select=*&id=eq.1')]), tm]);
+  const t0 = Date.now(), net = Promise.all([rest('products?select=*&order=sort.asc,name.asc'), rest('settings?select=*&id=eq.1')]);
+  try {
+    const d = await Promise.race([net, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 2500))]);
+    applyLive(d); liveShown = JSON.stringify(d); liveSave(d);
+  } catch (e){
+    const saved = liveSaved();
+    if (saved){ try { applyLive(saved.d); liveShown = JSON.stringify(saved.d); } catch (x) {} }
+    net.then(d => {
+      const j = JSON.stringify(d); liveSave(d);
+      reportProblem('slow', `live prices took ${((Date.now() - t0) / 1000).toFixed(1)} s (${saved ? 'saved copy shown' : 'code prices shown'})`);
+      if (j !== liveShown) liveNote();
+    }).catch(err => reportProblem('live', 'live prices did not load: ' + err.message));
+    throw e;
+  }
+}
+function liveNote(){
+  if ($('#liveNote')) return;
+  const n = document.createElement('div'); n.id = 'liveNote'; n.className = 'toast on live-note'; n.setAttribute('role', 'status');
+  n.innerHTML = `<i>${I.check}</i><span>Prices and stock just updated</span><button type="button">Refresh</button>`;
+  n.querySelector('button').onclick = () => location.reload();
+  document.body.appendChild(n);
+}
+function applyLive([rows, set]){
   const st = set && set[0];
   if (st){ LIVE.fee = +st.delivery_fee || 0; LIVE.wa = String(st.whatsapp || LIVE.wa); LIVE.announce = st.announce_on && st.announce ? String(st.announce).slice(0, 160) : ''; LIVE.hours = st.hours ? String(st.hours).slice(0, 120) : ''; WA = 'https://wa.me/' + LIVE.wa.replace(/\D/g, ''); }
   if (!Array.isArray(rows)) return;
@@ -3274,10 +3320,12 @@ function bootConsent(){ const c = getConsent(); if (c === 'yes') phStart(); else
 
 /* ---------- boot ---------- */
 function boot(){
-sanitiseState();
-$('#splashLogo').innerHTML = logo3D('', true);
-renderAll();
-showRoute(routeOf()); bootConsent(); mountHeader(); W.hdrScroll(); mountAccount(); [mountCloud, mountFeel, mountFeed, mountProof, mountFlow, mountRail2, mountAudio2, mountRewards2, mountProfile, mountNew, mountDot, mountServicesPage, mountCatalog].forEach(f => { try { f(); } catch (e) { console.warn(f.name, e); } }); mountReveal(); mountTilt();
+// every step runs on its own, so one failure can't keep the splash screen up or blank the whole site
+const step = f => { try { f(); } catch (e) { console.warn(f.name, e); reportProblem('boot', e.message, f.name || 'step'); } };
+step(sanitiseState);
+step(() => { $('#splashLogo').innerHTML = logo3D('', true); });
+step(renderAll);
+[() => showRoute(routeOf()), bootConsent, mountHeader, () => W.hdrScroll(), mountAccount, mountCloud, mountFeel, mountFeed, mountProof, mountFlow, mountRail2, mountAudio2, mountRewards2, mountProfile, mountNew, mountDot, mountServicesPage, mountCatalog, mountReveal, mountTilt].forEach(step);
 setTimeout(() => $('#splash').classList.add('out'), reduce ? 100 : 450);
 }
 loadLive().catch(() => {}).finally(boot);

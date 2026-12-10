@@ -611,7 +611,7 @@ function logo3D(cls = '', live = false){
 
 /* ---------- state ---------- */
 const A = { session:null, me:null, demo:false, tab:'overview', anim:true,
-  orders:[], products:[], codes:[], settings:{}, staff:{}, log:[], admins:[], txns:[], stockLog:[], loyalty:[], messages:[], subs:[], campaigns:[], costs:{}, members:[],
+  orders:[], products:[], codes:[], settings:{}, staff:{}, log:[], admins:[], txns:[], stockLog:[], loyalty:[], messages:[], subs:[], campaigns:[], costs:{}, members:[], errs:[],
   period:30, of:{ status:'all', q:'', pay:'all', deliv:'all', range:'all', sort:'created_at', dir:-1 }, cf:{ q:'', sort:'spent', view:'customers' }, pf:{ q:'', cat:'all' },
   payf:{ s:'pending', q:'' }, txf:{ k:'all', r:'30', q:'' }, skf:{ q:'', cat:'all', low:false, counts:{}, lows:{} }, lyf:{ q:'' }, mf:{ s:'new', sel:null }, rp:{ p:'month' },
   pos:{ items:[], method:'cash', name:'', phone:'', ref:'' }, camp:{ audience:'both', title:'', body:'', picks:[], sent:{} },
@@ -634,27 +634,65 @@ async function token(){
 function signOut(msg){ const s = A.session; A.session = null; A.me = null; store.del(SKEY); clearInterval(A.timer); clearInterval(A.tick); if (s && !A.demo) fetch(SB_URL + '/auth/v1/logout', { method:'POST', headers:{ apikey:SB_KEY, Authorization:'Bearer ' + s.access_token } }).catch(() => {}); A.demo = false; renderGate(msg); }
 
 /* ---------- data API ---------- */
-async function api(path, { method = 'GET', body, prefer } = {}){
-  const r = await fetch(SB_URL + '/rest/v1/' + path, { method, headers:{ apikey:SB_KEY, Authorization:'Bearer ' + await token(), 'Content-Type':'application/json', Accept:'application/json', ...(prefer ? { Prefer:prefer } : {}) }, body:body ? JSON.stringify(body) : undefined });
+async function api(path, { method = 'GET', body, prefer, range } = {}){
+  const r = await fetch(SB_URL + '/rest/v1/' + path, { method, headers:{ apikey:SB_KEY, Authorization:'Bearer ' + await token(), 'Content-Type':'application/json', Accept:'application/json', ...(prefer ? { Prefer:prefer } : {}), ...(range ? { Range:range, 'Range-Unit':'items' } : {}) }, body:body ? JSON.stringify(body) : undefined });
   if (r.status === 401){ signOut('Your session ended. Please sign in again.'); throw new Error('signed out'); }
   const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
   if (!r.ok) throw new Error((j && (j.message || j.hint)) || 'HTTP ' + r.status);
   return j;
 }
 const rpc = (fn, args) => api('rpc/' + fn, { method:'POST', body:args });
+// problems are written to the site_errors table (see supabase/setup-site-errors.sql); until that is set up, nothing happens
+const PROB = { n:0, off:!/(^|\.)isellzm\.com$|github\.io$/.test(location.hostname) };
+function logProblem(kind, msg, where){
+  if (PROB.off || A.demo || PROB.n++ >= 5 || !msg || msg === 'Script error.') return;
+  fetch(SB_URL + '/rest/v1/rpc/log_site_error', { method:'POST', keepalive:true, headers:{ apikey:SB_KEY, 'Content-Type':'application/json' },
+    body:JSON.stringify({ p_site:'admin', p_kind:kind, p_message:String(msg).slice(0, 300), p_where:String(where || '').slice(0, 200), p_page:location.hash.slice(0, 60), p_ua:navigator.userAgent.slice(0, 250) }) })
+    .then(r => { if (r.status === 404) PROB.off = true; }).catch(() => {});
+}
+addEventListener('error', e => logProblem('error', e.message, (e.filename || '').split('/').pop() + ':' + e.lineno));
+addEventListener('unhandledrejection', e => { const r = e.reason; if (r && r.message !== 'signed out') logProblem('promise', (r && r.message) || r, r && r.stack && String(r.stack).split('\n')[1]); });
+// Supabase hands back at most 1,000 rows per request and says nothing about the rest, so lists are read
+// 1,000 at a time until a short page comes back. Every list has a fixed order (with a tie-breaker) so no
+// row is skipped or repeated between pages. A "limit=" in the path is kept as the most rows wanted.
+async function apiAll(path){
+  const m = path.match(/[?&]limit=(\d+)/), cap = m ? +m[1] : Infinity, base = path.replace(/&limit=\d+/, '');
+  let all = [];
+  for (let from = 0; from < cap; from += 1000){
+    const to = Math.min(from + 1000, cap) - 1, rows = await api(base, { range:`${from}-${to}` });
+    if (!Array.isArray(rows)) return rows;
+    all = all.concat(rows); if (rows.length < to - from + 1) break;
+  }
+  return all;
+}
 const Q = {
-  orders:'orders?select=*,order_items(*)&order=created_at.desc&limit=3000', products:'products?select=*&order=sort.asc,name.asc', codes:'promo_codes?select=*&order=created_at.desc',
+  orders:'orders?select=*,order_items(*)&order=created_at.desc,id.desc', products:'products?select=*&order=sort.asc,name.asc', codes:'promo_codes?select=*&order=created_at.desc',
   settings:'settings?select=*&id=eq.1', staff:'staff_settings?select=*&id=eq.1', log:'admin_log?select=*&order=id.desc&limit=300', admins:'admins?select=name,role,created_at',
-  txns:'transactions?select=*&order=at.desc&limit=3000', stockLog:'stock_log?select=*&order=id.desc&limit=300', loyalty:'loyalty?select=*&order=points.desc',
-  messages:'messages?select=*&order=at.desc&limit=500', subs:'subscribers?select=*&order=at.desc', campaigns:'campaigns?select=*&order=at.desc&limit=60', costs:'product_costs?select=*', members:'members?select=name,phone,created_at,marketing_ok&order=created_at.desc'
+  txns:'transactions?select=*&order=at.desc,id.desc', stockLog:'stock_log?select=*&order=id.desc&limit=300', loyalty:'loyalty?select=*&order=points.desc,phone.asc',
+  messages:'messages?select=*&order=at.desc&limit=500', subs:'subscribers?select=*&order=at.desc,phone.asc', campaigns:'campaigns?select=*&order=at.desc&limit=60', costs:'product_costs?select=*&order=product_id.asc', members:'members?select=name,phone,created_at,marketing_ok&order=created_at.desc,user_id.asc',
+  errs:'site_errors?select=*&order=last_at.desc&limit=50'
 };
 async function load(...keys){
   if (A.demo) return;
-  const res = await Promise.all(keys.map(k => api(Q[k]).catch(e => { console.warn(k, e.message); return null; })));
+  const t0 = now(), res = await Promise.all(keys.map(k => apiAll(Q[k]).catch(e => { if (k !== 'errs') console.warn(k, e.message); return null; })));
+  if (keys.length > 3 && now() - t0 > 8000) logProblem('slow', `admin took ${Math.round((now() - t0) / 1000)} s to load (${A.orders.length} orders, ${A.txns.length} payments)`);
   keys.forEach((k, i) => { const v = res[i]; if (v == null) return;
     if (k === 'settings') A.settings = v[0] || {}; else if (k === 'staff') A.staff = v[0] || {}; else if (k === 'costs') A.costs = Object.fromEntries(v.map(c => [c.product_id, c.cost])); else A[k] = v; });
 }
 const loadAll = () => load(...Object.keys(Q));
+// full backup: every table read in pages of 1,000, saved as one JSON file. A table that can't be read is noted in the file.
+const BACKUP = { orders:'orders?select=*,order_items(*)&order=created_at.asc,id.asc', transactions:'transactions?select=*&order=at.asc,id.asc', products:'products?select=*&order=id.asc',
+  product_costs:'product_costs?select=*&order=product_id.asc', stock_log:'stock_log?select=*&order=id.asc', loyalty:'loyalty?select=*&order=phone.asc', members:'members?select=*&order=user_id.asc',
+  subscribers:'subscribers?select=*&order=phone.asc', messages:'messages?select=*&order=at.asc', campaigns:'campaigns?select=*&order=at.asc', promo_codes:'promo_codes?select=*&order=created_at.asc',
+  settings:'settings?select=*', staff_settings:'staff_settings?select=*', admins:'admins?select=name,role,created_at', admin_log:'admin_log?select=*&order=id.asc', acc_docs:'acc_docs?select=*&order=col.asc,id.asc' };
+async function backup(){
+  const out = { made_at:new Date().toISOString(), made_by:A.me && A.me.name, database:SB_URL, tables:{}, errors:{} };
+  for (const [k, q] of Object.entries(BACKUP)){ try { out.tables[k] = await apiAll(q); } catch (e) { out.errors[k] = e.message; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type:'application/json' })); a.download = `isell-backup-${dayKey(now())}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  const n = Object.values(out.tables).reduce((t, r) => t + (Array.isArray(r) ? r.length : 0), 0), bad = Object.keys(out.errors);
+  toast(bad.length ? `Backup saved (${n} rows). Couldn’t read: ${bad.join(', ')}` : `Backup saved: ${n} rows`, !!bad.length);
+}
 async function poll(){
   if (A.demo || !A.session || document.hidden) return;
   try {
@@ -1261,6 +1299,9 @@ VIEWS.settings = () => { const s = A.settings;
       <div class="card"><div class="ch"><h3>Who can use admin</h3></div>
       ${A.admins.map(a => `<div class="hbar" style="grid-template-columns:1fr auto"><span class="n"><span class="ball" style="width:30px;height:30px;font-size:12px">${esc(a.name.slice(0, 1))}</span><b>${esc(a.name)}</b></span><span class="tag ${a.role === 'owner' ? '' : 'grey'}">${a.role === 'owner' ? 'Owner' : 'Staff'}</span></div>`).join('') || '<p class="mut">Only you.</p>'}
       <p class="mut mt">Staff accounts are created in Supabase (Authentication → Users), then added to the admins list. Customers can never change products, prices or codes: the database blocks it.</p></div>
+      ${A.me && A.me.role === 'owner' && !A.demo ? `<div class="card"><div class="ch"><h3>Backup</h3><small>Owner only</small></div><p class="mut">Downloads everything in the shop database (orders, payments, stock, customers, rewards, products, accessories) as one file. Keep a copy somewhere safe, at least once a week.</p><button class="btn gh mt" type="button" data-act="backup">${I.dl}Download full backup</button></div>` : ''}
+      <div class="card"><div class="ch"><h3>Website problems</h3><small>${A.errs.length ? 'Latest ' + A.errs.length : ''}</small></div>
+      ${A.errs.length ? `<div class="msgs">${A.errs.slice(0, 12).map(e => `<div class="hbar" style="grid-template-columns:1fr auto;align-items:start"><span><b>${esc(e.site)} · ${esc(e.kind)}</b> ${esc(e.message)}<br><small class="mut">${esc(e.page || '')} ${esc((e.ua || '').replace(/^Mozilla\/5\.0 \(([^)]*)\).*/, '$1').slice(0, 60))}</small></span><small class="mut">${dTime(e.last_at)}${e.hits > 1 ? ' · ' + e.hits + '×' : ''}</small></div>`).join('')}</div>` : '<p class="mut">No problems reported. Errors on customers’ phones and slow loads show up here.</p>'}</div>
       <div class="card"><div class="ch"><h3>Useful links</h3></div><div class="msgs"><a href="${SITE}" target="_blank" rel="noopener">${I.ext}The iSell website</a><a href="${POSTHOG}" target="_blank" rel="noopener">${I.ext}Website visits (PostHog)</a><a href="${SUPA}" target="_blank" rel="noopener">${I.ext}Database (Supabase)</a></div></div></div></div>`; };
 
 const ACT = { order_status:d => `changed status from ${SN[d && d.from] || '?'} to ${SN[d && d.to] || '?'}`, order_note:() => 'updated the staff note', payment_declined:d => `declined a payment${d && d.reason ? ': ' + esc(d.reason) : ''}`,
@@ -1447,6 +1488,7 @@ document.addEventListener('click', async e => {
   const act = (el = g('[data-act]')) && el.dataset.act; if (!act) return;
   switch (act){
     case 'signout': signOut(); return;
+    case 'backup': { const b = e.target.closest('button'); if (b.disabled) return; b.disabled = true; toast('Making the backup…'); try { await backup(); } catch (err) { toast('Backup failed: ' + err.message, true); } b.disabled = false; return; }
     case 'refresh': try { await loadAll(); render(false); toast('Up to date'); } catch (err) { toast('Couldn’t refresh: ' + err.message, true); } return;
     case 'sound': A.sound = !A.sound; store.set('isell.admin.sound', A.sound, true); if (A.sound) chime(); render(false); toast(A.sound ? 'A sound plays when a new order or message comes in' : 'Sound off'); return;
     case 'shelfimport': { const miss = SHELF_ROWS.filter(r => !prod(r.id)); if (!miss.length) return; const add = miss.map(r => ({ ...r, in_stock:true, active:true, image_url:null, old_price:null, featured:false }));

@@ -2,7 +2,7 @@
    - Pages: try the network first (3.5 s), fall back to the saved copy when the connection is bad.
    - Pictures, fonts: use the saved copy, refresh it quietly in the background.
    - Database (Supabase), analytics and staff pages are never saved here. */
-const VER = 'isell-v1';
+const VER = 'isell-v2';
 const SHELL = ['./', 'index.html', 'img/hero-silk.webp'];
 const NEVER = /\/(admin|accessories)\.html/;
 

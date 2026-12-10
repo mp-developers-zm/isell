@@ -3,3 +3,11 @@ iSell website (Lusaka) - phones, computers, gaming ad audio. Built by M&amp;P De
 
 
 Live at https://isellzm.com
+
+## Reliability notes (system design check, 10 Dec 2026)
+- **Admin reads lists 1,000 rows at a time** (`apiAll` in admin.html). Supabase returns at most 1,000 rows per request, so orders, payments, customers and rewards past 1,000 used to be cut off silently.
+- **Slow connections:** the shop waits 2.5 s for live prices, then shows the last prices the phone saw (`isellweb2.live`, max 30 days old) and offers "Refresh" when newer prices arrive.
+- **Failures stay contained:** each page section and each start-up step runs on its own; a failing one shows a short notice and is reported.
+- **Problem reports:** errors and slow loads go to the `site_errors` table via `log_site_error` (run `supabase/setup-site-errors.sql` once). Staff see them in admin → Settings → Website problems. Nothing is sent until the SQL is run.
+- **Backups:** admin → Settings → Download full backup (owner only) saves every table as one JSON file. Uploaded product photos in Supabase Storage are not in that file.
+- **Watch:** past about 10,000 orders or payments, admin will start to load slowly (a "slow" problem report appears over 8 s); then move report totals into a database function.
