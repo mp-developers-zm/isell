@@ -2149,10 +2149,10 @@ function circuits(w, h, n, seed){
 }
 
 /* catalogue: product photos from plugzm.com and the images supplied in chat; prices are placeholders */
-const CAT_LIST = [['phones','Phones'],['computers','Laptops & tablets'],['printers','Printers'],['toner','Toner & ink'],['office','Office & networking'],['gaming','Gaming'],['audio','Audio'],['cameras','Cameras'],['accessories','Accessories']];
+const CAT_LIST = [['phones','Phones'],['computers','Laptops & tablets'],['printers','Printers'],['toner','Toner & ink'],['office','Office & networking'],['gaming','Gaming'],['pcupgrades','PC Upgrades'],['audio','Audio'],['cameras','Cameras'],['accessories','Accessories']];
 const CATS = [['all','All'], ...CAT_LIST];
 /* main categories that always show, even before stock is listed */
-const KEEP_CATS = new Set(['gaming']);
+const KEEP_CATS = new Set(['gaming','pcupgrades']);
 const P = [
   { id:'ip18pm', name:'iPhone 18 Pro Max', brand:'Apple', cat:'phones', price:38500, tag:'New', word:'PRO', spec:'6.9" · A20 Pro · Triple 48MP', img:'u18-burgundy',
     colors:[['Burgundy','#6B2233','u18-burgundy'],['Deep Black','#2B2B2E','u18-black'],['Glacier Blue','#A9C1DD','u18-glacier'],['Silver','#DADADC','u18-silver']], gallery:['ip18pm'],
@@ -2465,7 +2465,7 @@ const CASES = [
     [['Clear','#E9EEF2',0]],
     [['iPhone 11 Pro',0],['iPhone 12 / 12 Pro',0],['iPhone 13 Pro Max',0],['iPhone 14 Pro',0],['iPhone 15 Pro',0],['iPhone 15 Pro Max',0],['iPhone 17 Pro',0],['iPhone Air (17 Air)',0]]),
 ];
-Object.assign(IMG, Object.fromEntries(['ps5-assetto-corsa-competizione','ps5-god-of-war-ragnarok','ps5-007-first-light'].map(k => { MB.add('o-' + k); return ['o-' + k, 'img/p/' + k + '.webp?v=1']; })));
+Object.assign(IMG, Object.fromEntries(['ps5-assetto-corsa-competizione','ps5-god-of-war-ragnarok','ps5-007-first-light','ps5-naruto-storm-connections','ps5-horizon-forbidden-west','ps5-prince-of-persia-lost-crown','ps5-elden-ring','ps5-assassins-creed-shadows','ps5-gta-v','ps5-street-fighter-6','ps5-final-fantasy-xvi','ps5-assassins-creed-valhalla','ps5-madden-nfl-23','ps5-cyberpunk-2077-ultimate','ps5-ghost-of-tsushima-dc','ps5-black-myth-wukong','ps5-ghost-of-yotei','ps5-pragmata','ps4-elden-ring','ps4-nfs-payback','ps4-nfs-2015','ps4-tekken-7','ps4-dragon-ball-fighterz','ps4-minecraft-legends-deluxe','ps4-walking-dead-season-one','ps4-dbz-kakarot','ps4-ratchet-clank','ps4-bloodborne','ctl-ds4-magma-red','ctl-ds4-god-of-war','ctl-dualsense-midnight-black','ctl-xbox-velocity-green','pb-porodo-magnex-20000','pb-oraimo-traveler-link-20','pb-anker-solix-c200-dc'].map(k => { MB.add('o-' + k); return ['o-' + k, 'img/p/' + k + '.webp?v=1']; })));
 const GAMES = [
   ofc('ps5-acc','Assetto Corsa Competizione (PS5)','505 Games','gaming',1950,'Brand new','RACE','PS5 game · Racing · PEGI 3','ps5-assetto-corsa-competizione','The official GT World Challenge racing game, developed by Kunos Simulazioni. PS5 disc.',
     [['PS5 disc','#1E1E22',0]]),
@@ -2473,8 +2473,71 @@ const GAMES = [
     [['PS5 disc','#1E1E22',0]]),
   ofc('ps5-007-first-light','007 First Light (PS5)','IO Interactive','gaming',1950,'Brand new','PLAY','PS5 game · Action · PEGI 16','ps5-007-first-light','A young James Bond earns his Double O status in this action game from IO Interactive. PS5 disc.',
     [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-naruto-storm','Naruto x Boruto Ultimate Ninja Storm Connections (PS5)','Bandai Namco','gaming',1750,'Brand new','NINJA','PS5 game · Fighting · PEGI 12','ps5-naruto-storm-connections','Anime arena fighter with the largest Storm roster yet, covering Naruto and Boruto. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-horizon-fw','Horizon Forbidden West (PS5)','PlayStation Studios','gaming',1750,'Brand new','PLAY','PS5 game · Action RPG · PEGI 16','ps5-horizon-forbidden-west','Aloy heads west into an open world full of machines in this action RPG from Guerrilla. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-pop-lost-crown','Prince of Persia: The Lost Crown (PS5)','Ubisoft','gaming',1750,'Brand new','PLAY','PS5 game · Action platformer · PEGI 16','ps5-prince-of-persia-lost-crown','Fast 2D action platformer set in a cursed mountain city, from Ubisoft Montpellier. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-elden-ring','Elden Ring (PS5)','Bandai Namco','gaming',1750,'Brand new','RING','PS5 game · Action RPG · PEGI 16','ps5-elden-ring','Open-world action RPG from FromSoftware, set in the Lands Between. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-ac-shadows','Assassin’s Creed Shadows (PS5)','Ubisoft','gaming',1750,'Brand new','PLAY','PS5 game · Action adventure · PEGI 18','ps5-assassins-creed-shadows','Play as a shinobi and a samurai in feudal Japan in this open-world adventure. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-gta-v','Grand Theft Auto V (PS5)','Rockstar Games','gaming',1750,'Brand new','GTA','PS5 game · Action adventure · PEGI 18','ps5-gta-v','The PS5 edition of Grand Theft Auto V, with Grand Theft Auto Online included. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-sf6','Street Fighter 6 (PS5)','Capcom','gaming',1750,'Brand new','FIGHT','PS5 game · Fighting · PEGI 12','ps5-street-fighter-6','Capcom’s fighting game with a story mode, online battles and modern and classic controls. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-ff16','Final Fantasy XVI (PS5)','Square Enix','gaming',1750,'Brand new','PLAY','PS5 game · Action RPG · PEGI 18','ps5-final-fantasy-xvi','Action RPG following Clive Rosfield in a world torn apart by giant summons called Eikons. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-ac-valhalla','Assassin’s Creed Valhalla (PS5)','Ubisoft','gaming',1750,'Brand new','PLAY','PS5 game · Action RPG · PEGI 18','ps5-assassins-creed-valhalla','Lead a Viking clan from Norway to England in this open-world action RPG. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-madden-23','Madden NFL 23 (PS5)','EA Sports','gaming',1750,'Brand new','NFL','PS5 game · Sports · PEGI 3','ps5-madden-nfl-23','American football with all 32 NFL teams, Franchise mode and Ultimate Team. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-cyberpunk-ultimate','Cyberpunk 2077 Ultimate Edition (PS5)','CD Projekt Red','gaming',1450,'Brand new','PLAY','PS5 game · Action RPG · PEGI 18','ps5-cyberpunk-2077-ultimate','Cyberpunk 2077 plus the Phantom Liberty expansion on one disc. Open-world RPG set in Night City. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-ghost-tsushima-dc','Ghost of Tsushima Director’s Cut (PS5)','PlayStation Studios','gaming',1950,'Brand new','PLAY','PS5 game · Action adventure · PEGI 18','ps5-ghost-of-tsushima-dc','Samurai adventure on Tsushima island, with the Iki Island expansion included. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-wukong','Black Myth: Wukong (PS5)','Game Science','gaming',1850,'Brand new','WUKONG','PS5 game · Action RPG · PEGI 16','ps5-black-myth-wukong','Action RPG based on Journey to the West, playing as the Destined One. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-ghost-yotei','Ghost of Yōtei (PS5)','PlayStation Studios','gaming',1950,'Brand new','PLAY','PS5 game · Action adventure · PEGI 18','ps5-ghost-of-yotei','Open-world adventure around Mount Yōtei in 1600s Japan, from Sucker Punch. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps5-pragmata','Pragmata (PS5)','Capcom','gaming',1950,'Brand new','PLAY','PS5 game · Action adventure · PEGI 16','ps5-pragmata','Sci-fi action adventure on the Moon, with an astronaut and an android girl. PS5 disc.',
+    [['PS5 disc','#1E1E22',0]]),
+  ofc('ps4-elden-ring','Elden Ring (PS4)','Bandai Namco','gaming',950,'Brand new','RING','PS4 game · Action RPG · PEGI 16','ps4-elden-ring','Open-world action RPG from FromSoftware. PS4 disc with a free PS5 upgrade available.',
+    [['PS4 disc','#1E1E22',0]]),
+  ofc('ps4-nfs-payback','Need for Speed Payback (PS4)','EA','gaming',1000,'Brand new','RACE','PS4 game · Racing · PEGI 12','ps4-nfs-payback','Street racing and car chases across Fortune Valley, with deep car customisation. PS4 disc.',
+    [['PS4 disc','#1E1E22',0]]),
+  ofc('ps4-nfs-2015','Need for Speed (PS4)','EA','gaming',1000,'Brand new','RACE','PS4 game · Racing · PEGI 12','ps4-nfs-2015','Night-time street racing in Ventura Bay (2015). Needs an internet connection to play. PS4 disc.',
+    [['PS4 disc','#1E1E22',0]]),
+  ofc('ps4-tekken-7','Tekken 7 (PS4)','Bandai Namco','gaming',1000,'Brand new','FIGHT','PS4 game · Fighting · PEGI 16','ps4-tekken-7','The Mishima family saga in 3D fighting, with PS VR support. PS4 disc.',
+    [['PS4 disc','#1E1E22',0]]),
+  ofc('ps4-dbfz','Dragon Ball FighterZ (PS4)','Bandai Namco','gaming',950,'Brand new','FIGHT','PS4 game · Fighting · PEGI 12','ps4-dragon-ball-fighterz','3 vs 3 anime fighting game from Arc System Works with Dragon Ball characters. PS4 disc.',
+    [['PS4 disc','#1E1E22',0]]),
+  ofc('ps4-mc-legends-deluxe','Minecraft Legends Deluxe Edition (PS4)','Mojang','gaming',1000,'Brand new','PLAY','PS4 game · Action strategy · PEGI 7','ps4-minecraft-legends-deluxe','Action strategy game in the Minecraft world, with extra skins in the Deluxe Edition. PS4 disc.',
+    [['PS4 disc','#1E1E22',0]]),
+  ofc('ps4-twd-s1','The Walking Dead: The Complete First Season (PS4)','Telltale Games','gaming',1000,'Brand new','PLAY','PS4 game · Story adventure · Mature','ps4-walking-dead-season-one','All five episodes of Season One plus the 400 Days episode. Story-driven adventure. PS4 disc.',
+    [['PS4 disc','#1E1E22',0]]),
+  ofc('ps4-dbz-kakarot','Dragon Ball Z: Kakarot (PS4)','Bandai Namco','gaming',1050,'Brand new','PLAY','PS4 game · Action RPG · PEGI 12','ps4-dbz-kakarot','Relive the Dragon Ball Z story as Goku in this action RPG. PS4 disc.',
+    [['PS4 disc','#1E1E22',0]]),
+  ofc('ps4-ratchet-clank','Ratchet & Clank (PS4)','PlayStation Studios','gaming',950,'Brand new','PLAY','PS4 game · Action platformer · PEGI 7','ps4-ratchet-clank','Ratchet and Clank’s first adventure, rebuilt for PS4 by Insomniac Games. PlayStation Hits. PS4 disc.',
+    [['PS4 disc','#1E1E22',0]]),
+  ofc('ps4-bloodborne','Bloodborne (PS4)','FromSoftware','gaming',1000,'Brand new','PLAY','PS4 game · Action RPG · PEGI 16','ps4-bloodborne','Gothic action RPG from FromSoftware, set in the city of Yharnam. PS4 disc.',
+    [['PS4 disc','#1E1E22',0]]),
+  ofc('ds4-magma-red','DualShock 4 Wireless Controller (PS4), Magma Red','Sony','gaming',1000,'Brand new','PLAY','PS4 controller · Wireless · Touch pad','ctl-ds4-magma-red','Official Sony wireless controller for PS4 in Magma Red, with touch pad, light bar and built-in speaker.',
+    [['Magma Red','#C8262A',0]]),
+  ofc('ds4-god-of-war','DualShock 4 Wireless Controller (PS4), God of War design','Sony','gaming',1000,'Brand new','PLAY','PS4 controller · Wireless · God of War design','ctl-ds4-god-of-war','Wireless controller for PS4 with a God of War Kratos design, touch pad and light bar.',
+    [['God of War','#BDBDBD',0]]),
+  ofc('dualsense-midnight-black','DualSense Wireless Controller (PS5), Midnight Black','Sony','gaming',2150,'Brand new','PLAY','PS5 controller · Haptic feedback · Adaptive triggers','ctl-dualsense-midnight-black','Official Sony PS5 controller in Midnight Black, with haptic feedback, adaptive triggers and a built-in mic.',
+    [['Midnight Black','#1E1E22',0]]),
+  ofc('xbox-ctl-velocity-green','Xbox Wireless Controller, Velocity Green','Microsoft','gaming',1650,'Brand new','XBOX','Xbox controller · Xbox, PC and phone','ctl-xbox-velocity-green','Official Xbox Wireless Controller in Velocity Green. Works with Xbox Series X|S, Xbox One, Windows PC and phones.',
+    [['Velocity Green','#5DC44D',0]]),
 ];
-P.push(...SHELF, ...OFFICE, ...AUDIO, ...CASES, ...GAMES); [...SHELF, ...OFFICE, ...AUDIO, ...CASES, ...GAMES].forEach(p => p.real = false);
+const POWER = [
+  ofc('porodo-magnex-20000','Porodo Magnex 20000mAh MagSafe Power Bank','Porodo','accessories',850,'Brand new','POWER','20,000mAh · 20W PD · 15W MagSafe wireless','pb-porodo-magnex-20000','MagSafe power bank with a digital battery display. 20W fast charging, 15W magnetic wireless charging, and USB-C and Lightning ports.',[['White','#E4E2DA',0]]),
+  ofc('oraimo-traveler-link-20','Oraimo Traveler Link 20 Power Bank 20000mAh','Oraimo','accessories',800,'Brand new','POWER','20,000mAh · 4 built-in cables · 12W','pb-oraimo-traveler-link-20','20,000mAh power bank with four built-in charging cables, 3 inputs and 4 outputs, and an LED torch. Model OPB-P5201.',[['Black','#1E1E22',0]]),
+  ofc('anker-solix-c200-dc','Anker SOLIX C200 DC Portable Power Station','Anker','accessories',4900,'Brand new','SOLIX','192Wh · 200W · 5 outlets','pb-anker-solix-c200-dc','Portable power station with 192Wh capacity, 200W output and 5 outlets. Fast 140W charging and recharging, 100W solar input.',[['Grey','#5E6166',0]]),
+];
+P.push(...SHELF, ...OFFICE, ...AUDIO, ...CASES, ...GAMES, ...POWER); [...SHELF, ...OFFICE, ...AUDIO, ...CASES, ...GAMES, ...POWER].forEach(p => p.real = false);
 for (let i = CATS.length - 1; i > 0; i--) if (!KEEP_CATS.has(CATS[i][0]) && !P.some(p => p.cat === CATS[i][0])) CATS.splice(i, 1);
 const hasRange = p => p.opts.some(o => o[1] > 0) || p.colors.some(c => c[3] > 0);
 const priceOf = (p, ci = 0, oi = 0) => p.price + (p.opts[oi] ? p.opts[oi][1] : 0) + ((p.colors[ci] && p.colors[ci][3]) || 0);
@@ -2494,7 +2557,7 @@ RAIL.splice(0, RAIL.length, 'app3', 'magpower', 'watch', 'carcharger', 'mouse', 
 let WA = 'https://wa.me/260978088880';
 const TEL = '+260978088880';
 const TEL2 = '+260965088880';
-const CATN = { phones:'Phones', computers:'Computers', printers:'Printers', toner:'Toner & ink', office:'Office & networking', gaming:'Gaming', audio:'Audio', cameras:'Cameras', accessories:'Accessories' };
+const CATN = { phones:'Phones', computers:'Computers', printers:'Printers', toner:'Toner & ink', office:'Office & networking', gaming:'Gaming', pcupgrades:'PC Upgrades', audio:'Audio', cameras:'Cameras', accessories:'Accessories' };
 const disc = p => p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
 const W = { cat:'all', sort:'featured', limit:8, step:'cart', sel:null, ci:0, oi:0 };
 
@@ -2621,7 +2684,7 @@ const MP_LOGO = '<svg class="mp-logo" viewBox="-8 -8 114 140" aria-hidden="true"
 function footer(){
   return `<div class="wrap"><div class="foot-grid">
     <div><a href="#/home" aria-label="Back to top">${logo3D('', true)}</a><p>iSell Innovations Ltd · Your Tech Plug. Technology supply, repairs and maintenance, system development and cybersecurity. Rotana Mall, Shop 3 · Liberty Mall, Shop 6 · Arcades Shopping Mall, Shop H22, Lusaka.</p></div>
-    <div><h4>Shop</h4><ul>${['phones','computers','printers','toner','gaming','audio','accessories'].filter(k => KEEP_CATS.has(k) || P.some(p => p.cat === k)).map(k => `<li><button data-act="cat" data-k="${k}">${CATN[k]}</button></li>`).join('')}</ul></div>
+    <div><h4>Shop</h4><ul>${['phones','computers','printers','toner','gaming','pcupgrades','audio','accessories'].filter(k => KEEP_CATS.has(k) || P.some(p => p.cat === k)).map(k => `<li><button data-act="cat" data-k="${k}">${CATN[k]}</button></li>`).join('')}</ul></div>
     <div><h4 class="h4-logo">${logo3D()}</h4><ul><li><a href="#/rewards">iSell Rewards</a></li><li><a href="#/deals">Flash sales and deals</a></li><li><a href="#/visit">Visit the shop</a></li></ul></div>
     <div><h4>Contact</h4><ul><li><a href="tel:${TEL}">+260 978 088 880</a></li><li><a href="tel:${TEL2}">+260 965 088 880</a></li><li><a href="tel:+260976084760">+260 976 084 760</a></li><li><a href="mailto:support@isellzm.com">support@isellzm.com</a></li><li><a href="${WA}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://maps.google.com/?q=Liberty+Mall+Long+Acres+Lusaka" target="_blank" rel="noopener">Directions</a></li></ul></div>
   </div>
@@ -4147,9 +4210,10 @@ const CG_GROUPS = [
   ['accessories', 'Accessories', 'Music, chargers, power banks, covers and more', p => p.cat === 'accessories' && !isNet(p)],
   ['audio', 'Audio', 'Earbuds, headphones and speakers', p => p.cat === 'audio'],
   ['gaming', 'Gaming', 'Consoles, controllers and games', p => p.cat === 'gaming'],
+  ['pcupgrades', 'PC Upgrades', 'RAM, SSDs, graphics cards and more', p => p.cat === 'pcupgrades'],
   ['cameras', 'Cameras', 'Cameras and lenses', p => p.cat === 'cameras']
 ];
-const CG_ICO = { gaming:'M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4ZM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01' };
+const CG_ICO = { pcupgrades:'M7 4v3M12 4v3M17 4v3M7 17v3M12 17v3M17 17v3M4 7h16v10H4zM8 10h8v4H8z', gaming:'M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4ZM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01' };
 const cgIn = (p, k) => { if (k === 'all' || k === 'every') return true; const g = CG_GROUPS.find(x => x[0] === k); return g ? g[3](p) : p.cat === k; };
 /* accessory types inside Accessories: worked out from the product name first, then its spec, so new stock sorts itself */
 const ACC_SUBS = [
@@ -4162,7 +4226,7 @@ const ACC_SUBS = [
 ];
 const accRule = s => /\b(smart ?watch(es)?|watch(es)?|fitness band|smart band)\b/.test(s) ? 'watches'
   : /\b(flash drive|dual drive|memory card|sd card|micro ?sd|ssd|mouse|keyboard)\b/.test(s) ? 'more'
-  : /\b(power ?banks?|battery pack|magsafe battery|portable charger)\b/.test(s) ? 'power'
+  : /\b(power ?banks?|power stations?|battery pack|magsafe battery|portable charger)\b/.test(s) ? 'power'
   : /\b(cases?|covers?|screen protectors?|protectors?|tempered glass|screen guard|privacy glass|folio)\b/.test(s) ? 'covers'
   : /\b(earbuds?|earphones?|headphones?|headset|buds|speakers?|soundcore|audio|aux|3\.5 ?mm|microphone)\b/.test(s) ? 'music'
   : /\b(chargers?|charging|cables?|adapters?|usb-?c|lightning|plug)\b/.test(s) ? 'charging' : '';
