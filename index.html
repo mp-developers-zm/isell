@@ -4226,10 +4226,12 @@ const ACC_SUBS = [
   ['power','Power banks','Portable power for your phone and laptop','M3 8h15v8H3zM21 11v2M6 11v2M9 11v2'],
   ['covers','Covers & Screen protectors','Cases, covers and screen glass','M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18h2'],
   ['watches','Smartwatches','Apple Watch and fitness watches','M8 6V3h8v3M8 18v3h8v-3M6 6h12v12H6zM12 9v3l2 1'],
-  ['more','Storage & more','Flash drives, mice and other extras','M4 6h16M4 12h16M4 18h10']
+  ['computer','Computer accessories','Mice, keyboards and other computer extras','M12 3v6M6 9h12v7a6 6 0 0 1-12 0V9Z'],
+  ['more','Storage & more','Flash drives, memory cards and other extras','M4 6h16M4 12h16M4 18h10']
 ];
 const accRule = s => /\b(smart ?watch(es)?|watch(es)?|fitness band|smart band)\b/.test(s) ? 'watches'
-  : /\b(flash drive|dual drive|memory card|sd card|micro ?sd|ssd|mouse|keyboard)\b/.test(s) ? 'more'
+  : /\b(mouse|mice|keyboards?)\b/.test(s) ? 'computer'
+  : /\b(flash drive|dual drive|memory card|sd card|micro ?sd|ssd)\b/.test(s) ? 'more'
   : /\b(power ?banks?|power stations?|battery pack|magsafe battery|portable charger)\b/.test(s) ? 'power'
   : /\b(cases?|covers?|screen protectors?|protectors?|tempered glass|screen guard|privacy glass|folio|wallets?)\b/.test(s) ? 'covers'
   : /\b(earbuds?|earphones?|headphones?|headset|buds|speakers?|soundcore|audio|aux|3\.5 ?mm|microphone)\b/.test(s) ? 'music'
