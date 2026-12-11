@@ -2459,8 +2459,8 @@ const CASES = [
   ofc('rimbmax-17pm','Rimbmax Leather Case with Ring Stand for iPhone 17 Pro Max','Rimbmax','accessories',550,'Brand new','RIMBMAX','iPhone 17 Pro Max · Ring stand','rimbmax-ring-greybrown','Grey-brown leather-look protection case with a ring on the back that also works as a stand. For the iPhone 17 Pro Max.',[['Grey-brown','#6E6656',0]]),
   Object.assign(ofc('vavi-sil-17pm','VAVI Silicone Case for iPhone 17 Pro Max','VAVI','accessories',550,'Brand new','VAVI','iPhone 17 Pro Max · Soft-touch silicone','vavi-silicone-mint','Skin-feel silicone case, soft and smooth to hold, with a raised camera surround. Drop tested to 2.4 m, with anti-microbial treatment. For the iPhone 17 Pro Max.'),
     { colors:[['Mint','#9ED9C3','o-vavi-silicone-mint',0],['Beige','#D9CFB8','o-vavi-silicone-beige',0]] }),
-  ofc('gl-minster-17pm','Green Lion Minster Leather MagSafe Case for iPhone 17 Pro Max','Green Lion','accessories',450,'Brand new','GREEN LION','iPhone 17 Pro Max · MagSafe · Ring stand','greenlion-minster-orange','Orange leather MagSafe case with a ring on the back that folds out into a stand.',[['Orange','#E8692E',0]]),
-  ofc('gl-regal-17pm','Green Lion Regal MagSafe Leather Case with Card Holder for iPhone 17 Pro Max','Green Lion','accessories',450,'Brand new','GREEN LION','iPhone 17 Pro Max · MagSafe · Card holder','greenlion-regal-orange','Orange MagSafe leather case with a card holder on the back. Designed for the iPhone 17 Pro Max.',[['Orange','#E8692E',0]]),
+  ofc('gl-minster-17pm','Green Lion Minster Leather MagSafe Case for iPhone 17 Pro Max','Green Lion','accessories',550,'Brand new','GREEN LION','iPhone 17 Pro Max · MagSafe · Ring stand','greenlion-minster-orange','Orange leather MagSafe case with a ring on the back that folds out into a stand.',[['Orange','#E8692E',0]]),
+  ofc('gl-regal-17pm','Green Lion Regal MagSafe Leather Case with Card Holder for iPhone 17 Pro Max','Green Lion','accessories',550,'Brand new','GREEN LION','iPhone 17 Pro Max · MagSafe · Card holder','greenlion-regal-orange','Orange MagSafe leather case with a card holder on the back. Designed for the iPhone 17 Pro Max.',[['Orange','#E8692E',0]]),
   ofc('clear-mag','Clear Magnetic Case for iPhone','Clear Case','accessories',400,'Brand new','CLEAR','Clear case · Magnetic · 8 iPhone models','clear-magsafe-case','Clear case with a magnetic ring on the back, so your iPhone’s colour shows through. Pick your iPhone model.',
     [['Clear','#E9EEF2',0]],
     [['iPhone 11 Pro',0],['iPhone 12 / 12 Pro',0],['iPhone 13 Pro Max',0],['iPhone 14 Pro',0],['iPhone 15 Pro',0],['iPhone 15 Pro Max',0],['iPhone 17 Pro',0],['iPhone Air (17 Air)',0]]),
@@ -4167,11 +4167,19 @@ const accRule = s => /\b(smart ?watch(es)?|watch(es)?|fitness band|smart band)\b
   : /\b(earbuds?|earphones?|headphones?|headset|buds|speakers?|soundcore|audio|aux|3\.5 ?mm|microphone)\b/.test(s) ? 'music'
   : /\b(chargers?|charging|cables?|adapters?|usb-?c|lightning|plug)\b/.test(s) ? 'charging' : '';
 const accSub = p => accRule(String(p.name || '').toLowerCase()) || accRule(String(p.spec || '').toLowerCase()) || 'more';
-const accTiles = () => CG.cat === 'accessories' && CG.sub === 'all' && !CG.q.trim() && CG.brand === 'all' && CG.range === 'all' && !CG.stock;
+/* types inside Gaming: controllers by name, everything else is a game */
+const GAME_SUBS = [
+  ['games','Games','PS5 and PS4 games','M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4ZM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01'],
+  ['controllers','Controllers','DualSense, DualShock and Xbox controllers','M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4ZM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01']
+];
+const gameSub = p => /\bcontrollers?\b/i.test(p.name || '') ? 'controllers' : 'games';
+/* category -> [types, sorter, what the products are called, back-link label] */
+const SUBS = { accessories:[ACC_SUBS, accSub, 'accessories', 'All accessories'], gaming:[GAME_SUBS, gameSub, 'gaming products', 'All gaming'] };
+const accTiles = () => !!SUBS[CG.cat] && CG.sub === 'all' && !CG.q.trim() && CG.brand === 'all' && CG.range === 'all' && !CG.stock;
 function accTilesHTML(){
-  const A = P.filter(p => cgIn(p, 'accessories'));
-  return `<div class="cg-count"><b class="num">${ACC_SUBS.length}</b> types · <b class="num">${A.length}</b> accessories <button class="lnk" data-cg="reset">‹ All categories</button></div>
-    <div class="cg-cats">${ACC_SUBS.map(([k, l, d, ico], i) => { const L = A.filter(p => accSub(p) === k), pr = L.filter(p => !p.poa).map(p => p.price), lo = pr.length ? Math.min(...pr) : 0, ph = L.find(p => !p.soldOut) || L[0];
+  const [TS, subOf, noun] = SUBS[CG.cat], A = P.filter(p => cgIn(p, CG.cat));
+  return `<div class="cg-count"><b class="num">${TS.length}</b> types · <b class="num">${A.length}</b> ${noun} <button class="lnk" data-cg="reset">‹ All categories</button></div>
+    <div class="cg-cats">${TS.map(([k, l, d, ico], i) => { const L = A.filter(p => subOf(p) === k), pr = L.filter(p => !p.poa).map(p => p.price), lo = pr.length ? Math.min(...pr) : 0, ph = L.find(p => !p.soldOut) || L[0];
       return `<button class="cg-cat rv d${i % 3}" data-cg="subtile" data-k="${k}">
         <span class="cg-cat-ph${ph ? '' : ' acc-ico'}" aria-hidden="true">${ph ? `<img ${im(ph)} alt="" draggable="false">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${ico}"/></svg>`}</span>
         <span class="cg-cat-t"><b>${esc(l)}</b><small>${esc(d)}</small>
@@ -4194,7 +4202,7 @@ function cgCatsHTML(){
 }
 function cgList(){
   const q = CG.q.trim().toLowerCase(), [lo, hi] = CG.range === 'all' ? [0, Infinity] : CG.range.split('-').map(Number);
-  let L = P.filter(p => cgIn(p, CG.cat) && (CG.cat !== 'accessories' || CG.sub === 'all' || accSub(p) === CG.sub) && (CG.brand === 'all' || p.brand === CG.brand) && p.price >= lo && p.price < hi && (!CG.stock || !p.soldOut)
+  let L = P.filter(p => cgIn(p, CG.cat) && (!SUBS[CG.cat] || CG.sub === 'all' || SUBS[CG.cat][1](p) === CG.sub) && (CG.brand === 'all' || p.brand === CG.brand) && p.price >= lo && p.price < hi && (!CG.stock || !p.soldOut)
     && (!q || (p.name + ' ' + p.brand + ' ' + (CATN[p.cat] || '') + ' ' + p.spec + ' ' + (p.desc || '')).toLowerCase().includes(q)));
   const rank = p => (p.soldOut ? 10 : 0) - (p.featured ? 3 : 0) - (p.tag === 'New' ? 2 : 0) - (p.tag === 'Flash sale' || p.old ? 1 : 0);
   if (CG.sort === 'featured') L = L.map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
@@ -4225,14 +4233,14 @@ function cgGridHTML(){
   if (cgTiles()) return cgCatsHTML();
   if (accTiles()) return accTilesHTML();
   const L = cgList(), show = L.slice(0, CG.limit);
-  const subL = CG.cat === 'accessories' && CG.sub !== 'all' ? ((ACC_SUBS.find(x => x[0] === CG.sub) || [])[1] || '') : '';
+  const subL = SUBS[CG.cat] && CG.sub !== 'all' ? ((SUBS[CG.cat][0].find(x => x[0] === CG.sub) || [])[1] || '') : '';
   const keepL = KEEP_CATS.has(CG.cat) && !CG.q.trim() ? ((CG_GROUPS.find(x => x[0] === CG.cat) || [])[1] || '') : '';
   const none = keepL && !subL
     ? `<p class="empty">No ${esc(keepL.toLowerCase())} on the website yet. We stock more in our shops, so <a href="${WA}?text=${encodeURIComponent('Hi iSell, what ' + keepL.toLowerCase() + ' do you have in stock?')}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</p>`
     : subL && !CG.q.trim()
     ? `<p class="empty">No ${esc(subL.toLowerCase())} on the website yet. We stock more in our shops, so <a href="${WA}?text=${encodeURIComponent('Hi iSell, which ' + subL.toLowerCase() + ' do you have in stock?')}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</p>`
     : `<p class="empty">Nothing matches. Try another word or <button class="lnk" data-cg="reset">see all categories</button>.</p>`;
-  return `<div class="cg-count"><b class="num">${L.length}</b> ${L.length === 1 ? 'product' : 'products'}${subL ? ` in ${esc(subL)}` : ''}${CG.q ? ` for “${esc(CG.q)}”` : ''}${subL ? ` <button class="lnk" data-cg="subback">‹ All accessories</button>` : CG.cat !== 'all' || CG.brand !== 'all' || CG.range !== 'all' || CG.stock || CG.q ? ` <button class="lnk" data-cg="reset">‹ All categories</button>` : ''}</div>
+  return `<div class="cg-count"><b class="num">${L.length}</b> ${L.length === 1 ? 'product' : 'products'}${subL ? ` in ${esc(subL)}` : ''}${CG.q ? ` for “${esc(CG.q)}”` : ''}${subL ? ` <button class="lnk" data-cg="subback">‹ ${SUBS[CG.cat][3]}</button>` : CG.cat !== 'all' || CG.brand !== 'all' || CG.range !== 'all' || CG.stock || CG.q ? ` <button class="lnk" data-cg="reset">‹ All categories</button>` : ''}</div>
     <div class="grid cg-grid">${show.map(cgCard).join('') || none}</div>
     ${L.length > CG.limit ? `<div class="more"><button class="btn gh" data-cg="more">Show more <span class="num" style="color:var(--ink3)">(${L.length - CG.limit} left)</span></button></div>` : ''}`;
 }
