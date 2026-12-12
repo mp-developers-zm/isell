@@ -959,6 +959,7 @@ body.home-top .burger{background:rgba(255,255,255,.55);-webkit-backdrop-filter:b
 .ac-form .proto a{color:var(--p);text-decoration:underline}
 .ac-chk{display:flex;gap:10px;align-items:flex-start;margin:6px 0 4px;font-size:14px;color:var(--ink2);cursor:pointer}
 .ac-chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--p);flex:none}
+.unsub{border:0;border-radius:22px;padding:28px 24px 24px;max-width:420px;width:calc(100% - 32px);background:#fff;color:var(--ink);box-shadow:0 30px 80px -20px rgba(40,20,80,.45)}.unsub::backdrop{background:rgba(20,12,40,.45)}.unsub h2{margin:0 0 8px;font:700 22px/1.25 var(--f-ui)}.unsub p{margin:0 0 18px;color:var(--ink2);font-size:15px;line-height:1.5}.unsub .cta{display:flex;gap:10px;flex-wrap:wrap}.unsub .btn{height:46px;padding:0 20px}
 .ac-cap{margin:2px 0 10px}.ac-cap:empty{display:none}
 .ac-msg{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:#F4EEFF;color:var(--pd);font-size:14px;box-shadow:inset 0 0 0 1px var(--line2)}
 .ac-sm{margin:10px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.5}
@@ -2775,7 +2776,7 @@ function footer(){
 }
 
 /* ---------- legal pages (drafts for iSell to review) ---------- */
-const LEGAL_DATE = '17 November 2026';
+const LEGAL_DATE = '12 December 2026';
 const lsec = (t, body) => `<section class="lg-s"><h3>${t}</h3>${body}</section>`;
 function secTerms(){
   return `<section class="sec legal" id="terms"><div class="wrap lg-wrap">${head2('Terms of Sale', 'Buying from <em>iSell.</em>', `Last updated ${LEGAL_DATE}. Draft for iSell to review before launch.`)}
@@ -2797,7 +2798,8 @@ function secPrivacy(){
   <div class="lg-body rv">
   ${lsec('What we collect', `<p>When you order or create an account we ask for your name and phone number, and your address if you choose delivery. An account also needs your email address and a password (iSell never sees your password). We keep what you ordered and the items you save. If you ask for a quote for an IT service, we keep the details you type in the quote form (your name, organisation, phone, email and what you need) so our team can price the work and follow up. If you message us on WhatsApp, WhatsApp handles that conversation under its own privacy policy.</p>`)}
   ${lsec('Why we use it', `<p>To confirm and prepare your order, arrange pickup or delivery, run your Rewards points, prepare quotations you ask for, and answer your questions. We do not sell your details or share them for advertising.</p>`)}
-  ${lsec('Where it is kept', `<p>When you order, the website writes your order (your name, the items you chose and, for delivery, your address) into a WhatsApp message that you send to iSell yourself. WhatsApp carries that message; the website does not send or store your order anywhere else.</p><p>If you create an account, your name, phone number, email, address, saved items and whether you want offers are kept with your account in the same system, so you can sign in on any device. Your Rewards points are kept against your phone number. To close your account or have your details removed, contact us.</p><p>Your cart and your sign-in on this device are stored in your own browser. You can delete them at any time with the button below.</p>`)}
+  ${lsec('Where it is kept', `<p>When you order, the website writes your order (your name, the items you chose and, for delivery, your address) into a WhatsApp message that you send to iSell yourself. WhatsApp carries that message; the website does not send or store your order anywhere else.</p><p>If you create an account, your name, phone number, email, address, saved items and whether you want offers on WhatsApp or by email are kept with your account in the same system, so you can sign in on any device. Your Rewards points are kept against your phone number. To close your account or have your details removed, contact us.</p><p>Your cart and your sign-in on this device are stored in your own browser. You can delete them at any time with the button below.</p>`)}
+  ${lsec('Offer emails', `<p>We email you offers only if you tick “Send me iSell offers by email” when you create your account or in My account. They come from support@isellzm.com and are sent through Brevo (brevo.com, Sendinblue SAS, France), which receives your email address and first name for each email. Every offer email has an Unsubscribe link, and you can also untick the box in My account at any time. Ticking “offers on WhatsApp” does not sign you up for emails. Brevo may record whether an email was delivered and opened.</p>`)}
   ${lsec('Cookies and analytics', `<p>Your browser’s storage remembers your cart, saved items, the latest prices and that you are signed in. These are needed for the shop to work.</p>
     <p><b>Error reports.</b> If part of the website fails or loads very slowly on your device, a short technical report is sent to iSell’s database so we can fix it: the error message, the page and your browser and device type. It contains no name, number, cart or account details, and reports are deleted after 60 days.</p>
     <p><b>Analytics, only if you agree.</b> When you first visit, we ask whether we may measure how the website is used. If you choose Accept, we use PostHog (posthog.com, servers in the United States) to count page visits and see which products are viewed, added to the cart and ordered, so we can improve the shop. PostHog sets a cookie and stores an anonymous ID in your browser. We never send your name, phone number or address to PostHog, we do not record your screen, and we use no advertising cookies. If you choose No thanks, nothing is sent. You can change your choice at any time with the Analytics settings button below or in the footer.</p>
@@ -3677,7 +3679,10 @@ function mountProof(){
    order history, saved details for checkout and saved items. */
 const AKEY = 'isellweb2.auth';
 let AUTH = null; try { AUTH = JSON.parse(localStorage.getItem(AKEY)) || null; } catch (e) {}
-const AC = { tab:'signup', busy:false, edit:false, prof:null, orders:[], loaded:false, msg:'' };
+const AC = { tab:'signup', busy:false, edit:false, prof:null, orders:[], loaded:false, msg:'', emailOffers:false, emailOk:false };
+// offer emails (supabase/setup-email-offers.sql). Until that SQL is run the function is missing and the email box stays hidden.
+async function emailOffersLoad(){ try { AC.emailOffers = !!(await arpc('email_offers_get')); AC.emailOk = true; } catch (e) { AC.emailOk = false; } }
+async function emailOffersSave(on, source){ try { await arpc('email_offers_set', { p_on:!!on, p_source:source || 'account' }); AC.emailOffers = !!on; } catch (e) {} }
 // a password-reset link lands here as #access_token=…&type=recovery
 (() => { const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('access_token') && h.get('type') === 'recovery'){ AUTH = { access_token:h.get('access_token'), refresh_token:h.get('refresh_token'), expires_at:Math.floor(Date.now() / 1000) + (+h.get('expires_in') || 3600) }; AC.recovery = true; history.replaceState(null, '', location.pathname + '#/account'); }
@@ -3733,10 +3738,10 @@ const nice = m => /already registered|already been registered/i.test(m) ? 'That 
 async function acctLoad(quiet){
   if (!AUTH) return;
   try {
-    const [a, o] = await Promise.all([arpc('my_account'), arpc('my_orders')]);
+    const [a, o] = await Promise.all([arpc('my_account'), arpc('my_orders'), emailOffersLoad()]);
     if (!AUTH) return;
     if (a && !a.profile && !AC.autoSaved){ AC.autoSaved = true; let md = {}; try { md = JSON.parse(atob(AUTH.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_metadata || {}; } catch (e) {}
-      if (md.name && md.phone && phoneOk(localPh(md.phone))){ try { await arpc('save_profile', { p_name:md.name, p_phone:localPh(md.phone), p_address:null, p_marketing:!!md.offers }); return acctLoad(quiet); } catch (e) {} } }
+      if (md.name && md.phone && phoneOk(localPh(md.phone))){ try { await arpc('save_profile', { p_name:md.name, p_phone:localPh(md.phone), p_address:null, p_marketing:!!md.offers }); if (md.email_offers === true) await emailOffersSave(true, 'signup'); return acctLoad(quiet); } catch (e) {} } }
     AC.prof = a; AC.orders = Array.isArray(o) ? o : []; AC.loaded = true;
     if (a && a.profile){
       const since = new Date(a.since).toLocaleDateString('en-GB', { month:'long', year:'numeric' });
@@ -3772,6 +3777,7 @@ function acctHTML(){
     const forms = {
       signup:`<form class="ac-form" id="acSignup" novalidate>${fld('suName', 'Full name', 'autocomplete="name" maxlength="60" placeholder="e.g. Mutale Banda"')}${fld('suPhone', 'Phone number', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="097 000 0000"')}${fld('suEmail', 'Email', 'type="email" autocomplete="email" maxlength="120" placeholder="you@example.com"')}${fld('suPw', 'Password', 'type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"')}
         <label class="ac-chk"><input type="checkbox" id="suOffers"><span>Send me iSell offers on WhatsApp. You can stop any time.</span></label>
+        <label class="ac-chk"><input type="checkbox" id="suEmailOffers"><span>Send me iSell offers by email. You can stop any time.</span></label>
         <button class="btn pri full" type="submit">Create my account ${I.fwd}</button><span class="proto">By creating an account you agree to the <a href="#/terms">Terms of Sale</a>. See how we use your details in <a href="#/privacy">Privacy and cookies</a>.</span></form>`,
       signin:`<form class="ac-form" id="acSignin" novalidate>${fld('siEmail', 'Email', 'type="email" autocomplete="email" maxlength="120"')}${fld('siPw', 'Password', 'type="password" autocomplete="current-password"')}
         <button class="btn pri full" type="submit">Sign in ${I.fwd}</button><button type="button" class="lnk" data-act="actab" data-t="forgot">Forgot your password?</button></form>`,
@@ -3787,6 +3793,7 @@ function acctHTML(){
     return `<section class="sec acct" id="account"><div class="wrap">${head2('My account', m ? 'Your <em>details.</em>' : 'Finish your <em>account.</em>', m ? 'Changes are saved to your account.' : 'Add your name and phone number so we can link your Rewards points and orders.')}
       <div class="acct-grid"><form class="box glass rv ac-form" id="acProfile" novalidate>${note}${fld('pfName', 'Full name', 'autocomplete="name" maxlength="60"', p.name || '')}${fld('pfPhone', 'Phone number', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="097 000 0000"', p.phone ? localPh(p.phone) : '')}${fld('pfAddr', 'Delivery address (optional)', 'autocomplete="street-address" maxlength="120" placeholder="House number, street, area"', p.address || '')}
         <label class="ac-chk"><input type="checkbox" id="pfOffers" ${p.marketing_ok ? 'checked' : ''}><span>Send me iSell offers on WhatsApp.</span></label>
+        ${AC.emailOk ? `<label class="ac-chk"><input type="checkbox" id="pfEmailOffers" ${AC.emailOffers ? 'checked' : ''}><span>Send me iSell offers by email.</span></label>` : ''}
         <div class="cta" style="margin-top:4px"><button class="btn pri" type="submit">Save ${I.check}</button>${m ? '<button type="button" class="btn gh" data-act="acedit">Cancel</button>' : '<button type="button" class="btn gh" data-act="acsignout">Sign out</button>'}</div></form>${perks}</div></div></section>`;
   }
   const pv = W.pointValue || 1, favs = [...S.favs].map(byId).filter(Boolean);
@@ -3796,7 +3803,7 @@ function acctHTML(){
       <p class="ac-sm">Points are added when iSell confirms your payment. Show your card at Liberty Mall or Rotana Mall to spend them.</p>
       <div class="cta" style="margin-top:6px"><button class="btn pri" data-act="nav" data-r="rewards">${I.star}My card</button><button class="btn gh" data-act="acsignout">${I.out}Sign out</button></div></div>
     <div class="box glass rv d1"><span class="eyebrow">My details</span>
-      <dl class="ac-dl"><dt>Name</dt><dd>${esc(m.name)}</dd><dt>Phone</dt><dd class="num">${esc(m.phone)}</dd><dt>Email</dt><dd>${esc(a.email || '')}</dd><dt>Address</dt><dd>${a.address ? esc(a.address) : '<span style="color:var(--ink3)">Not added</span>'}</dd><dt>Offers</dt><dd>${a.marketing_ok ? 'Yes, on WhatsApp' : 'No'}</dd></dl>
+      <dl class="ac-dl"><dt>Name</dt><dd>${esc(m.name)}</dd><dt>Phone</dt><dd class="num">${esc(m.phone)}</dd><dt>Email</dt><dd>${esc(a.email || '')}</dd><dt>Address</dt><dd>${a.address ? esc(a.address) : '<span style="color:var(--ink3)">Not added</span>'}</dd><dt>Offers</dt><dd>${[a.marketing_ok && 'WhatsApp', AC.emailOk && AC.emailOffers && 'Email'].filter(Boolean).join(' and ') || 'No'}</dd></dl>
       <button class="lnk" data-act="acedit">${I.edit}Edit my details</button></div>
     <div class="box glass rv ac-wide"><span class="eyebrow">My orders</span>${AC.orders.length ? `<div class="ac-orders">${AC.orders.slice(0, 12).map(o => `<div class="ac-o"><div class="ac-oh"><b class="num">${esc(o.order_no)}</b><span>${new Date(o.created_at).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })}</span><span class="ac-st ${esc(o.status)}">${esc(ostLabel(o))}</span><b class="num ac-tot">${fmt(o.total)}</b></div>
         <div class="ac-its">${(o.items || []).map(i => { const p = byId(i.id); return p ? `<button class="ac-it" data-pid="${p.id}" data-ci="${i.colour}" aria-label="${esc(p.name)}"><img ${im(p, p.colors[i.colour] ? i.colour : 0)} alt=""><span>${esc(p.name)}${i.qty > 1 ? ` × ${i.qty}` : ''}</span></button>` : ''; }).join('')}</div></div>`).join('')}</div>`
@@ -3817,18 +3824,46 @@ async function busy(form, label, fn){
   AC.busy = false;
 }
 const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+/* ---------- unsubscribe link in offer emails: isellzm.com/?unsubscribe=<token> ----------
+   Asks once before stopping, so email apps that open links on their own don't unsubscribe anyone. No sign-in needed. */
+(function unsubscribeLink(){
+  const t = new URLSearchParams(location.search).get('unsubscribe'); if (t === null) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  const valid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t);
+  const d = document.createElement('dialog'); d.className = 'unsub'; d.setAttribute('aria-labelledby', 'unsubH');
+  const show = (h, p, btns) => { d.innerHTML = `<h2 id="unsubH">${h}</h2><p>${p}</p><div class="cta">${btns}</div>`; };
+  const close = '<button class="btn gh" data-unsub="close" type="button">Close</button>';
+  if (valid) show('Stop iSell offer emails?', 'We’ll stop sending offer emails to this address. Your account, orders and Rewards points stay as they are.', '<button class="btn pri" data-unsub="yes" type="button">Unsubscribe</button><button class="btn gh" data-unsub="close" type="button">Keep getting offers</button>');
+  else show('This is a sample link', 'This link came in a test email, so there is nothing to stop. Real offer emails have a working Unsubscribe link.', close);
+  d.addEventListener('click', async e => {
+    const b = e.target.closest('[data-unsub]'); if (!b) return;
+    if (b.dataset.unsub === 'close'){ d.close(); return; }
+    b.disabled = true; b.textContent = 'One moment…';
+    try {
+      const r = await fetch(SB_URL + '/rest/v1/rpc/email_unsubscribe', { method:'POST', headers:{ apikey:SB_KEY, 'Content-Type':'application/json' }, body:JSON.stringify({ p_token:t }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const found = await r.json();
+      show(found ? 'You’re unsubscribed' : 'Link not found', found ? 'You won’t get iSell offer emails any more. Changed your mind? Tick “Send me iSell offers by email” in My account.' : 'We couldn’t find this link. If you still get offer emails, WhatsApp us on +260 978 088 880 and we’ll stop them.', close);
+      track('email_unsubscribed', { found });
+    } catch (err) { show('That didn’t work', 'We couldn’t reach iSell just now. Check your internet and try again.', '<button class="btn pri" data-unsub="yes" type="button">Try again</button>' + close); }
+  });
+  d.addEventListener('close', () => d.remove());
+  document.body.appendChild(d); d.showModal();
+})();
+
 document.addEventListener('submit', e => {
   const f = e.target; if (!f.id || !f.id.startsWith('ac')) return; e.preventDefault();
   if (f.id === 'acSignup'){
-    const n = val('suName').trim(), ph = val('suPhone').trim(), em = val('suEmail').trim(), pw = val('suPw'), offers = $('#suOffers').checked;
+    const n = val('suName').trim(), ph = val('suPhone').trim(), em = val('suEmail').trim(), pw = val('suPw'), offers = $('#suOffers').checked, emailOffers = $('#suEmailOffers').checked;
     if (!setErr({ suName:n.length < 2 ? 'Please enter your full name.' : '', suPhone:phoneOk(ph) ? '' : 'Enter a Zambian number, like 097 123 4567.', suEmail:emailOk(em) ? '' : 'Enter your email address.', suPw:pw.length < 8 ? 'Use at least 8 characters.' : '' }, '#account')) return;
     busy(f, 'Creating your account…', async () => {
-      const j = await gotrue('signup?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email:em, password:pw, data:{ name:n, phone:fmtPhone(ph), offers }, ...(await robotCheck(f)) });
+      const j = await gotrue('signup?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email:em, password:pw, data:{ name:n, phone:fmtPhone(ph), offers, email_offers:emailOffers }, ...(await robotCheck(f)) });
       if (!j.access_token){ AC.tab = 'signin'; AC.msg = `Nearly done. We sent a link to ${em}. Tap it to confirm your email, then you’re signed in. Can’t see it? Check your spam folder.`; acctRefresh(); track('account_created', { offers, confirm:true }); return; }
       keepAuth(j);
       try { await arpc('save_profile', { p_name:n, p_phone:ph, p_address:null, p_marketing:offers }); }
       catch (err) { AC.msg = nice(err.message); }
-      track('account_created', { offers }); await acctLoad();
+      if (emailOffers) await emailOffersSave(true, 'signup');
+      track('account_created', { offers, email_offers:emailOffers }); await acctLoad();
       if (S.member) toast(`Welcome to iSell, ${n.split(' ')[0]}!`);
       scrollTo({ top:0, behavior:'smooth' });
     });
@@ -3847,9 +3882,9 @@ document.addEventListener('submit', e => {
     busy(f, 'Saving…', async () => { await gotrue('user', { password:a }, 'PUT', await authToken()); AC.recovery = false; toast('Password saved'); await acctLoad(); });
   }
   if (f.id === 'acProfile'){
-    const n = val('pfName').trim(), ph = val('pfPhone').trim(), ad = val('pfAddr').trim(), offers = $('#pfOffers').checked;
+    const n = val('pfName').trim(), ph = val('pfPhone').trim(), ad = val('pfAddr').trim(), offers = $('#pfOffers').checked, eb = $('#pfEmailOffers');
     if (!setErr({ pfName:n.length < 2 ? 'Please enter your full name.' : '', pfPhone:phoneOk(ph) ? '' : 'Enter a Zambian number, like 097 123 4567.' }, '#account')) return;
-    busy(f, 'Saving…', async () => { await arpc('save_profile', { p_name:n, p_phone:ph, p_address:ad || null, p_marketing:offers }); AC.edit = false; await acctLoad(); toast('Details saved'); });
+    busy(f, 'Saving…', async () => { await arpc('save_profile', { p_name:n, p_phone:ph, p_address:ad || null, p_marketing:offers }); if (eb && eb.checked !== AC.emailOffers) await emailOffersSave(eb.checked, 'account'); AC.edit = false; await acctLoad(); toast('Details saved'); });
   }
 });
 document.addEventListener('click', e => {
