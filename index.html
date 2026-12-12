@@ -2242,7 +2242,7 @@ function totals(){
   return { sub, disc, del, ptsOff, total, earn: ptsFor(sub - disc - ptsOff) };
 }
 
-const AUDIO_SUBS = [['headphones','Headphones','Over-ear comfort and deep, detailed bass.','apmax'],['speakers','Speakers','Room-filling sound for home, car or the braai.','aura5'],['earbuds','Earbuds','Wireless earbuds for music, calls and the gym.','eb-sc-liberty5-pro'],['microphones','Microphones','Clear voice for videos, podcasts and calls.','minimic2']];
+const AUDIO_SUBS = [['headphones','Headphones','Over-ear comfort and deep, detailed bass.','apmax'],['speakers','Speakers','Room-filling sound for home, car or the braai.','aura5'],['earbuds','Earbuds','Wireless earbuds for music, calls and the gym.','eb-sc-liberty5-pro'],['microphones','Microphones','Clear voice for videos, podcasts and calls.','minimic2'],['adapters','Audio adapters','Plug wired headphones into USB-C phones and laptops.','']];
 let AU = null;
 function startSound(){
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
@@ -3418,6 +3418,7 @@ function applyLive([rows, set]){
     p.soldOut = r.in_stock === false; p.hidden = r.active === false; p.featured = !!r.featured;
     if (p.soldOut) p.tag = 'Sold out';
   });
+  musicToAudio();
   for (let i = P.length - 1; i >= 0; i--) if (P[i].hidden || (P[i].real && seen.size && !seen.has(P[i].id))) P.splice(i, 1);
   CATS.splice(1, CATS.length - 1, ...CAT_LIST.filter(c => KEEP_CATS.has(c[0]) || P.some(p => p.cat === c[0])));
   // keep the home page lists in step with what staff hid or changed
@@ -4278,7 +4279,7 @@ const CG_GROUPS = [
   ['tablets', 'Tablets', 'iPad and Galaxy Tab', p => p.cat === 'computers' && cgTab(p)],
   ['office', 'Office & printing', 'Printers, ink, toner and office machines', p => (p.cat === 'printers' || p.cat === 'toner' || p.cat === 'office') && !isNet(p)],
   ['network', 'Network', 'Starlink, switches, Wi-Fi and adapters', isNet],
-  ['accessories', 'Accessories', 'Music, chargers, power banks, covers and more', p => p.cat === 'accessories' && !isNet(p)],
+  ['accessories', 'Accessories', 'Chargers, power banks, covers and more', p => p.cat === 'accessories' && !isNet(p)],
   ['audio', 'Audio', 'Earbuds, headphones and speakers', p => p.cat === 'audio'],
   ['gaming', 'Gaming', 'Consoles, controllers and games', p => p.cat === 'gaming'],
   ['pcupgrades', 'PC Upgrades', 'RAM, SSDs, graphics cards and more', p => p.cat === 'pcupgrades'],
@@ -4288,7 +4289,6 @@ const CG_ICO = { pcupgrades:'M7 4v3M12 4v3M17 4v3M7 17v3M12 17v3M17 17v3M4 7h16v
 const cgIn = (p, k) => { if (k === 'all' || k === 'every') return true; const g = CG_GROUPS.find(x => x[0] === k); return g ? g[3](p) : p.cat === k; };
 /* accessory types inside Accessories: worked out from the product name first, then its spec, so new stock sorts itself */
 const ACC_SUBS = [
-  ['music','Music','Earbuds, headphones and audio adapters','M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'],
   ['charging','Chargers & Cables','Wall, car and wireless chargers, and cables','M13 2 4 14h7l-1 8 9-12h-7l1-8Z'],
   ['power','Power banks','Portable power for your phone and laptop','M3 8h15v8H3zM21 11v2M6 11v2M9 11v2'],
   ['covers','Covers & Screen protectors','Cases, covers and screen glass','M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18h2'],
@@ -4308,6 +4308,12 @@ const accRule = s => /\b(ring light|fill light|led light|lavalier|selfie|magneti
   : /\b(earbuds?|earphones?|headphones?|headset|buds|speakers?|soundcore|audio|aux|3\.5 ?mm|microphone)\b/.test(s) ? 'music'
   : /\b(chargers?|charging|cables?|adapters?|usb-?c|lightning|plug)\b/.test(s) ? 'charging' : '';
 const accSub = p => accRule(String(p.name || '').toLowerCase()) || accRule(String(p.spec || '').toLowerCase()) || 'more';
+/* music products belong in Audio, not Accessories: anything the accessory rules call music moves there, with its Audio type */
+const audioType = p => { const s = (String(p.name || '') + ' ' + String(p.spec || '')).toLowerCase();
+  return /\bmicrophones?\b/.test(s) ? 'microphones' : /\b(headphones?|headset|over-ear|on-ear)\b/.test(s) ? 'headphones'
+    : /\b(speakers?|soundbar)\b/.test(s) ? 'speakers' : /\b(adapters?|converter|aux|3\.5 ?mm|jack|dac)\b/.test(s) ? 'adapters' : 'earbuds'; };
+function musicToAudio(){ P.forEach(p => { if (p.cat === 'accessories' && accSub(p) === 'music'){ p.cat = 'audio'; if (!AUDIO_SUBS.some(x => x[0] === p.sub)) p.sub = audioType(p); } }); }
+musicToAudio();
 /* types inside Gaming: controllers by name, everything else is a game */
 const GAME_SUBS = [
   ['games','Games','PS5 and PS4 games','M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4ZM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01'],
