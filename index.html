@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><script>/* lite mode: weak phones, slow or metered connections; also switches on if the connection gets slow during a visit */(function(){try{var d=document.documentElement,q=location.search,n=navigator,c=n.connection||{},m=n.deviceMemory;if(/[?&]full=1/.test(q))return;var slow=function(){return c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||'')};if(/[?&]lite=1/.test(q)||slow()||(m&&m<=4))d.classList.add('lite');if(matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<=820)d.classList.add('phone');if(c.addEventListener)c.addEventListener('change',function(){if(slow()&&!d.classList.contains('lite')){d.classList.add('lite');if(window.__lite)window.__lite();}});}catch(e){}})();</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.pexels.com https://asctcxkbhfigfdggksgi.supabase.co; media-src 'self' blob:; connect-src 'self' https://asctcxkbhfigfdggksgi.supabase.co wss://asctcxkbhfigfdggksgi.supabase.co https://fwifvwthvgmcclrwdtqm.supabase.co https://us.i.posthog.com https://us-assets.i.posthog.com; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.pexels.com https://asctcxkbhfigfdggksgi.supabase.co; media-src 'self' blob:; connect-src 'self' https://asctcxkbhfigfdggksgi.supabase.co wss://asctcxkbhfigfdggksgi.supabase.co https://fwifvwthvgmcclrwdtqm.supabase.co https://us.i.posthog.com https://us-assets.i.posthog.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="only light">
@@ -959,6 +959,7 @@ body.home-top .burger{background:rgba(255,255,255,.55);-webkit-backdrop-filter:b
 .ac-form .proto a{color:var(--p);text-decoration:underline}
 .ac-chk{display:flex;gap:10px;align-items:flex-start;margin:6px 0 4px;font-size:14px;color:var(--ink2);cursor:pointer}
 .ac-chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--p);flex:none}
+.ac-cap{margin:2px 0 10px}.ac-cap:empty{display:none}
 .ac-msg{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:#F4EEFF;color:var(--pd);font-size:14px;box-shadow:inset 0 0 0 1px var(--line2)}
 .ac-sm{margin:10px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.5}
 .ac-dash .ac-wide{grid-column:1/-1}
@@ -3680,6 +3681,8 @@ const AC = { tab:'signup', busy:false, edit:false, prof:null, orders:[], loaded:
 // a password-reset link lands here as #access_token=…&type=recovery
 (() => { const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('access_token') && h.get('type') === 'recovery'){ AUTH = { access_token:h.get('access_token'), refresh_token:h.get('refresh_token'), expires_at:Math.floor(Date.now() / 1000) + (+h.get('expires_in') || 3600) }; AC.recovery = true; history.replaceState(null, '', location.pathname + '#/account'); }
+  else if (h.get('access_token') && /^(signup|magiclink|email_change|invite)$/.test(h.get('type') || '')){ let em; try { em = JSON.parse(atob(h.get('access_token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email; } catch (e) {}
+    AUTH = { access_token:h.get('access_token'), refresh_token:h.get('refresh_token'), expires_at:Math.floor(Date.now() / 1000) + (+h.get('expires_in') || 3600), email:em }; try { localStorage.setItem(AKEY, JSON.stringify(AUTH)); } catch (e) {} AC.msg = 'Your email is confirmed. Welcome to iSell!'; history.replaceState(null, '', location.pathname + '#/account'); }
   else if (h.get('error_description')){ AC.msg = h.get('error_description'); history.replaceState(null, '', location.pathname + '#/account'); } })();
 // cards made on this device before accounts existed were never real: start clean
 if (!AUTH){ S.member = null; S.points = 0; }
@@ -3691,6 +3694,23 @@ async function gotrue(path, body, method = 'POST', bearer){
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error_description || j.msg || j.message || 'Something went wrong. Please try again.');
   return j;
+}
+/* robot check (Cloudflare Turnstile) on sign-up, sign-in and password reset.
+   TS_KEY is the PUBLIC site key from Cloudflare. While it is empty the check is off and nothing changes for customers.
+   Turn it on in this order: 1) put the site key here and publish, 2) then switch on CAPTCHA in Supabase Auth with the secret key. */
+const TS_KEY = '';
+let tsLoad;
+const tsReady = () => tsLoad || (tsLoad = new Promise((ok, no) => { if (window.turnstile) return ok(); const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; sc.onload = () => ok(); sc.onerror = () => { tsLoad = null; no(new Error('Failed to fetch')); }; document.head.appendChild(sc); }));
+async function robotCheck(form){
+  if (!TS_KEY) return {};
+  await tsReady();
+  const old = $('.ac-cap', form); if (old) old.remove();
+  const box = document.createElement('div'); box.className = 'ac-cap'; $('button[type=submit]', form).before(box);
+  const tok = await new Promise((ok, no) => {
+    const fail = () => { clearTimeout(t); no(new Error('robot check failed')); return true; }, t = setTimeout(fail, 90000);
+    window.turnstile.render(box, { sitekey:TS_KEY, action:form.id.slice(2).toLowerCase(), appearance:'interaction-only', size:'flexible', callback:v => { clearTimeout(t); ok(v); }, 'error-callback':fail, 'expired-callback':fail, 'timeout-callback':fail });
+  });
+  return { gotrue_meta_security:{ captcha_token:tok } };
 }
 // a fresh access token, or null when signed out
 async function authToken(){
@@ -3707,7 +3727,7 @@ async function arpc(fn, args){
   return j;
 }
 const localPh = p => { const d = String(p || '').replace(/\D/g, ''); const l = d.startsWith('260') ? '0' + d.slice(3) : d; return l.replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3'); };
-const nice = m => /already registered|already been registered/i.test(m) ? 'That email already has an account. Sign in instead.' : /Invalid login/i.test(m) ? 'That email or password isn’t right.' : /Password should be/i.test(m) ? 'Use a password of at least 8 characters.' : /Failed to fetch|NetworkError|Load failed/i.test(m) ? 'Can’t reach iSell right now. Check your internet and try again.' : /rate limit/i.test(m) ? 'Too many tries. Please wait a minute and try again.' : m;
+const nice = m => /already registered|already been registered/i.test(m) ? 'That email already has an account. Sign in instead.' : /Invalid login/i.test(m) ? 'That email or password isn’t right.' : /Password should be/i.test(m) ? 'Use a password of at least 8 characters.' : /Failed to fetch|NetworkError|Load failed/i.test(m) ? 'Can’t reach iSell right now. Check your internet and try again.' : /rate limit/i.test(m) ? 'Too many tries. Please wait a minute and try again.' : /email not confirmed/i.test(m) ? 'Please confirm your email first. Tap the link we emailed you, and check your spam folder if you can’t see it.' : /captcha|robot check/i.test(m) ? 'We couldn’t check that you’re not a robot. Please refresh the page and try again.' : m;
 
 /* load the account: profile, points, orders, saved items */
 async function acctLoad(quiet){
@@ -3715,6 +3735,8 @@ async function acctLoad(quiet){
   try {
     const [a, o] = await Promise.all([arpc('my_account'), arpc('my_orders')]);
     if (!AUTH) return;
+    if (a && !a.profile && !AC.autoSaved){ AC.autoSaved = true; let md = {}; try { md = JSON.parse(atob(AUTH.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_metadata || {}; } catch (e) {}
+      if (md.name && md.phone && phoneOk(localPh(md.phone))){ try { await arpc('save_profile', { p_name:md.name, p_phone:localPh(md.phone), p_address:null, p_marketing:!!md.offers }); return acctLoad(quiet); } catch (e) {} } }
     AC.prof = a; AC.orders = Array.isArray(o) ? o : []; AC.loaded = true;
     if (a && a.profile){
       const since = new Date(a.since).toLocaleDateString('en-GB', { month:'long', year:'numeric' });
@@ -3801,8 +3823,8 @@ document.addEventListener('submit', e => {
     const n = val('suName').trim(), ph = val('suPhone').trim(), em = val('suEmail').trim(), pw = val('suPw'), offers = $('#suOffers').checked;
     if (!setErr({ suName:n.length < 2 ? 'Please enter your full name.' : '', suPhone:phoneOk(ph) ? '' : 'Enter a Zambian number, like 097 123 4567.', suEmail:emailOk(em) ? '' : 'Enter your email address.', suPw:pw.length < 8 ? 'Use at least 8 characters.' : '' }, '#account')) return;
     busy(f, 'Creating your account…', async () => {
-      const j = await gotrue('signup', { email:em, password:pw, data:{ name:n, phone:fmtPhone(ph) } });
-      if (!j.access_token){ AC.tab = 'signin'; AC.msg = 'Your account is ready. Please sign in.'; acctRefresh(); return; }
+      const j = await gotrue('signup?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email:em, password:pw, data:{ name:n, phone:fmtPhone(ph), offers }, ...(await robotCheck(f)) });
+      if (!j.access_token){ AC.tab = 'signin'; AC.msg = `Nearly done. We sent a link to ${em}. Tap it to confirm your email, then you’re signed in. Can’t see it? Check your spam folder.`; acctRefresh(); track('account_created', { offers, confirm:true }); return; }
       keepAuth(j);
       try { await arpc('save_profile', { p_name:n, p_phone:ph, p_address:null, p_marketing:offers }); }
       catch (err) { AC.msg = nice(err.message); }
@@ -3814,11 +3836,11 @@ document.addEventListener('submit', e => {
   if (f.id === 'acSignin'){
     const em = val('siEmail').trim(), pw = val('siPw');
     if (!setErr({ siEmail:emailOk(em) ? '' : 'Enter your email address.', siPw:pw ? '' : 'Enter your password.' }, '#account')) return;
-    busy(f, 'Signing in…', async () => { keepAuth(await gotrue('token?grant_type=password', { email:em, password:pw })); track('account_signed_in'); await acctLoad(); if (S.member) toast(`Welcome back, ${S.member.name.split(' ')[0]}`); });
+    busy(f, 'Signing in…', async () => { keepAuth(await gotrue('token?grant_type=password', { email:em, password:pw, ...(await robotCheck(f)) })); track('account_signed_in'); await acctLoad(); if (S.member) toast(`Welcome back, ${S.member.name.split(' ')[0]}`); });
   }
   if (f.id === 'acForgot'){
     const em = val('fgEmail').trim(); if (!setErr({ fgEmail:emailOk(em) ? '' : 'Enter your email address.' }, '#account')) return;
-    busy(f, 'Sending…', async () => { await gotrue('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email:em }); AC.tab = 'signin'; AC.msg = 'If that email has an account, a reset link is on its way.'; acctRefresh(); });
+    busy(f, 'Sending…', async () => { await gotrue('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email:em, ...(await robotCheck(f)) }); AC.tab = 'signin'; AC.msg = 'If that email has an account, a reset link is on its way.'; acctRefresh(); });
   }
   if (f.id === 'acNewPw'){
     const a = val('npw1'), b = val('npw2'); if (!setErr({ npw1:a.length < 8 ? 'Use at least 8 characters.' : '', npw2:a !== b ? 'The two passwords don’t match.' : '' }, '#account')) return;
