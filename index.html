@@ -2662,7 +2662,7 @@ function secBrands(){
   return `<div class="brands" aria-label="Brands we stock"><div>${[...b, ...b].map(x => `<span>${x}</span>`).join('')}</div></div>`;
 }
 function secCats(){
-  const C = [['phones','Phones','p-ip18','Apple, Samsung, Google and OPPO, from flagship to everyday.'],['computers','Computers','p-aero','Laptops and tablets for work, school and play.'],['printers','Printers','canon-mf667cdw','Canon ink tank and colour laser printers for home and office.'],['toner','Toner & ink','hp-201a-cyan','Original HP LaserJet toner, black and colour.'],['accessories','Accessories','p-watch','Watches, power banks and everyday extras.'],['charging','Cables & chargers','','Wall, car and wireless chargers, and cables.','anker-nano-45w-cable'],['anker','Anker','','Power banks, chargers, cables and more from Anker.','anker-737-24k'],['audio','Audio','airpodsmax','Headphones, speakers and microphones.']];
+  const C = [['phones','Phones','p-ip18','Apple, Samsung, Google and OPPO, from flagship to everyday.'],['computers','Computers','p-aero','Laptops and tablets for work, school and play.'],['printers','Printers','canon-mf667cdw','Canon ink tank and colour laser printers for home and office.'],['toner','Toner & ink','hp-201a-cyan','Original HP LaserJet toner, black and colour.'],['accessories','Accessories','p-watch','Watches, power banks and everyday extras.'],['charging','Cables & chargers','','Wall, car and wireless chargers, and cables.','anker-nano-45w-cable'],['anker','Anker','','Power banks, chargers, speakers and earbuds from Anker and soundcore.','anker-737-24k'],['audio','Audio','airpodsmax','Headphones, speakers and microphones.']];
   return `<section class="sec" id="categories"><div class="wrap">${head2('Shop by category', 'What are you <em>after?</em>', 'Everything iSell stocks, sorted the way the shop is: phones, computers, printers, toner and audio.')}
     <div class="cats">${C.filter(([k]) => P.some(p => cgIn(p, k))).map(([k, n, img, d, pid], i) => { const c = P.filter(p => cgIn(p, k)).length, pp = pid && (byId(pid) || P.find(p => cgIn(p, k))); return `<button class="cat glass rv d${i} ${k === 'audio' ? 'dk' : ''}" data-tilt data-act="${k === 'audio' ? 'goaudio' : 'cat'}" data-k="${k}"><span><small class="num">${c} product${c === 1 ? '' : 's'}</small><h3>${n}</h3></span><span class="ci"><img ${pp ? im(pp) : ik(img)} alt=""></span><span class="lnk">${k === 'audio' ? 'Enter iSell Audio' : 'Shop ' + n.toLowerCase()} ${I.fwd}</span></button>`; }).join('')}</div></div></section>`;
 }
@@ -4313,7 +4313,7 @@ const CG_GROUPS = [
   ['network', 'Network', 'Starlink, switches, Wi-Fi and adapters', isNet],
   ['accessories', 'Accessories', 'Power banks, covers, watches and more', p => p.cat === 'accessories' && !isNet(p) && !isCharge(p)],
   ['charging', 'Cables & chargers', 'Wall, car and wireless chargers, and cables', p => isCharge(p)],
-  ['anker', 'Anker', 'Power banks, chargers, cables and more from Anker', p => isAnker(p)],
+  ['anker', 'Anker', 'Power banks, chargers, speakers and earbuds from Anker and soundcore', p => isAnker(p)],
   ['audio', 'Audio', 'Earbuds, headphones and speakers', p => p.cat === 'audio'],
   ['gaming', 'Gaming', 'Consoles, controllers and games', p => p.cat === 'gaming'],
   ['pcupgrades', 'PC Upgrades', 'RAM, SSDs, graphics cards and more', p => p.cat === 'pcupgrades'],
@@ -4348,7 +4348,7 @@ const audioType = p => { const s = (String(p.name || '') + ' ' + String(p.spec |
 /* the shop asked for cables and chargers on their own, and all Anker products together (12 Dec 2026).
    Worked out from each product, so what staff add sorts itself; Anker items still show in their own type too */
 function isCharge(p){ return p.cat === 'accessories' && !isNet(p) && accSub(p) === 'charging'; }
-function isAnker(p){ return /^anker\b/i.test(String(p.brand || '').trim()); }
+function isAnker(p){ return /^(anker|soundcore)\b/i.test(String(p.brand || '').trim()); }
 function catName(p){ return isCharge(p) ? 'Cables & chargers' : (CATN[p.cat] || ''); }
 function musicToAudio(){ P.forEach(p => { if (p.cat === 'accessories' && accSub(p) === 'music'){ p.cat = 'audio'; if (!AUDIO_SUBS.some(x => x[0] === p.sub)) p.sub = audioType(p); } }); }
 musicToAudio();
