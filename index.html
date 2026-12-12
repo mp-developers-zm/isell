@@ -2662,9 +2662,9 @@ function secBrands(){
   return `<div class="brands" aria-label="Brands we stock"><div>${[...b, ...b].map(x => `<span>${x}</span>`).join('')}</div></div>`;
 }
 function secCats(){
-  const C = [['phones','Phones','p-ip18','Apple, Samsung, Google and OPPO, from flagship to everyday.'],['computers','Computers','p-aero','Laptops and tablets for work, school and play.'],['printers','Printers','canon-mf667cdw','Canon ink tank and colour laser printers for home and office.'],['toner','Toner & ink','hp-201a-cyan','Original HP LaserJet toner, black and colour.'],['accessories','Accessories','p-watch','Watches, chargers and everyday extras.'],['audio','Audio','airpodsmax','Headphones, speakers and microphones.']];
+  const C = [['phones','Phones','p-ip18','Apple, Samsung, Google and OPPO, from flagship to everyday.'],['computers','Computers','p-aero','Laptops and tablets for work, school and play.'],['printers','Printers','canon-mf667cdw','Canon ink tank and colour laser printers for home and office.'],['toner','Toner & ink','hp-201a-cyan','Original HP LaserJet toner, black and colour.'],['accessories','Accessories','p-watch','Watches, power banks and everyday extras.'],['charging','Cables & chargers','','Wall, car and wireless chargers, and cables.','anker-nano-45w-cable'],['anker','Anker','','Power banks, chargers, cables and more from Anker.','anker-737-24k'],['audio','Audio','airpodsmax','Headphones, speakers and microphones.']];
   return `<section class="sec" id="categories"><div class="wrap">${head2('Shop by category', 'What are you <em>after?</em>', 'Everything iSell stocks, sorted the way the shop is: phones, computers, printers, toner and audio.')}
-    <div class="cats">${C.filter(([k]) => P.some(p => p.cat === k)).map(([k, n, img, d], i) => { const c = P.filter(p => p.cat === k).length; return `<button class="cat glass rv d${i} ${k === 'audio' ? 'dk' : ''}" data-tilt data-act="${k === 'audio' ? 'goaudio' : 'cat'}" data-k="${k}"><span><small class="num">${c} product${c === 1 ? '' : 's'}</small><h3>${n}</h3></span><span class="ci"><img ${ik(img)} alt=""></span><span class="lnk">${k === 'audio' ? 'Enter iSell Audio' : 'Shop ' + n.toLowerCase()} ${I.fwd}</span></button>`; }).join('')}</div></div></section>`;
+    <div class="cats">${C.filter(([k]) => P.some(p => cgIn(p, k))).map(([k, n, img, d, pid], i) => { const c = P.filter(p => cgIn(p, k)).length, pp = pid && (byId(pid) || P.find(p => cgIn(p, k))); return `<button class="cat glass rv d${i} ${k === 'audio' ? 'dk' : ''}" data-tilt data-act="${k === 'audio' ? 'goaudio' : 'cat'}" data-k="${k}"><span><small class="num">${c} product${c === 1 ? '' : 's'}</small><h3>${n}</h3></span><span class="ci"><img ${pp ? im(pp) : ik(img)} alt=""></span><span class="lnk">${k === 'audio' ? 'Enter iSell Audio' : 'Shop ' + n.toLowerCase()} ${I.fwd}</span></button>`; }).join('')}</div></div></section>`;
 }
 function secLaunches(){
   return `<section class="sec launch" id="launches"><div class="wrap">${head2('Just landed', 'The new <em>collection.</em>', 'Swipe or drag through this season’s launches. Tap a card to look closer.')}</div>
@@ -2766,7 +2766,7 @@ const MP_LOGO = '<svg class="mp-logo" viewBox="-8 -8 114 140" aria-hidden="true"
 function footer(){
   return `<div class="wrap"><div class="foot-grid">
     <div><a href="#/home" aria-label="Back to top">${logo3D('', true)}</a><p>iSell Innovations Ltd · Your Tech Plug. Technology supply, repairs and maintenance, system development and cybersecurity. Rotana Mall, Shop 3 · Liberty Mall, Shop 6 · Arcades Shopping Mall, Shop H22, Lusaka.</p></div>
-    <div><h4>Shop</h4><ul>${['phones','computers','printers','toner','gaming','pcupgrades','audio','accessories'].filter(k => KEEP_CATS.has(k) || P.some(p => p.cat === k)).map(k => `<li><button data-act="cat" data-k="${k}">${CATN[k]}</button></li>`).join('')}</ul></div>
+    <div><h4>Shop</h4><ul>${['phones','computers','printers','toner','gaming','pcupgrades','audio','accessories','charging','anker'].filter(k => KEEP_CATS.has(k) || P.some(p => cgIn(p, k))).map(k => `<li><button data-act="cat" data-k="${k}">${CATN[k] || CG_GROUPS.find(g => g[0] === k)[1]}</button></li>`).join('')}</ul></div>
     <div><h4 class="h4-logo">${logo3D()}</h4><ul><li><a href="#/rewards">iSell Rewards</a></li><li><a href="#/deals">Flash sales and deals</a></li><li><a href="#/visit">Visit the shop</a></li></ul></div>
     <div><h4>Contact</h4><ul><li><a href="tel:${TEL}">+260 978 088 880</a></li><li><a href="tel:${TEL2}">+260 965 088 880</a></li><li><a href="tel:+260976084760">+260 976 084 760</a></li><li><a href="mailto:support@isellzm.com">support@isellzm.com</a></li><li><a href="${WA}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://maps.google.com/?q=Liberty+Mall+Long+Acres+Lusaka" target="_blank" rel="noopener">Directions</a></li></ul></div>
   </div>
@@ -3259,7 +3259,7 @@ function openSearch(){
 }
 function sres(q){
   q = q.trim().toLowerCase(); const L = q ? P.filter(p => (p.name + ' ' + p.brand + ' ' + p.cat + ' ' + (p.sub || '') + ' ' + p.spec).toLowerCase().includes(q)) : P.filter(p => p.tag === 'New');
-  return (q ? '' : '<span class="eyebrow" style="margin:6px 0 2px">New in</span>') + (L.slice(0, 8).map(p => `<button class="sr-it" data-pid="${p.id}"><span class="t"><img ${im(p)} alt=""></span><span><b>${esc(p.name)}</b><small>${esc(p.brand)} · ${CATN[p.cat]}</small></span><span class="pr num">${pfmt(p)}</span></button>`).join('') || `<p style="padding:20px;text-align:center;color:var(--ink2)">No match for “${esc(q)}”. Try “iPhone” or “JBL”.</p>`);
+  return (q ? '' : '<span class="eyebrow" style="margin:6px 0 2px">New in</span>') + (L.slice(0, 8).map(p => `<button class="sr-it" data-pid="${p.id}"><span class="t"><img ${im(p)} alt=""></span><span><b>${esc(p.name)}</b><small>${esc(p.brand)} · ${catName(p)}</small></span><span class="pr num">${pfmt(p)}</span></button>`).join('') || `<p style="padding:20px;text-align:center;color:var(--ink2)">No match for “${esc(q)}”. Try “iPhone” or “JBL”.</p>`);
 }
 
 /* cart actions */
@@ -4311,7 +4311,9 @@ const CG_GROUPS = [
   ['tablets', 'Tablets', 'iPad and Galaxy Tab', p => p.cat === 'computers' && cgTab(p)],
   ['office', 'Office & printing', 'Printers, ink, toner and office machines', p => (p.cat === 'printers' || p.cat === 'toner' || p.cat === 'office') && !isNet(p)],
   ['network', 'Network', 'Starlink, switches, Wi-Fi and adapters', isNet],
-  ['accessories', 'Accessories', 'Chargers, power banks, covers and more', p => p.cat === 'accessories' && !isNet(p)],
+  ['accessories', 'Accessories', 'Power banks, covers, watches and more', p => p.cat === 'accessories' && !isNet(p) && !isCharge(p)],
+  ['charging', 'Cables & chargers', 'Wall, car and wireless chargers, and cables', p => isCharge(p)],
+  ['anker', 'Anker', 'Power banks, chargers, cables and more from Anker', p => isAnker(p)],
   ['audio', 'Audio', 'Earbuds, headphones and speakers', p => p.cat === 'audio'],
   ['gaming', 'Gaming', 'Consoles, controllers and games', p => p.cat === 'gaming'],
   ['pcupgrades', 'PC Upgrades', 'RAM, SSDs, graphics cards and more', p => p.cat === 'pcupgrades'],
@@ -4321,7 +4323,6 @@ const CG_ICO = { pcupgrades:'M7 4v3M12 4v3M17 4v3M7 17v3M12 17v3M17 17v3M4 7h16v
 const cgIn = (p, k) => { if (k === 'all' || k === 'every') return true; const g = CG_GROUPS.find(x => x[0] === k); return g ? g[3](p) : p.cat === k; };
 /* accessory types inside Accessories: worked out from the product name first, then its spec, so new stock sorts itself */
 const ACC_SUBS = [
-  ['charging','Chargers & Cables','Wall, car and wireless chargers, and cables','M13 2 4 14h7l-1 8 9-12h-7l1-8Z'],
   ['power','Power banks','Portable power for your phone and laptop','M3 8h15v8H3zM21 11v2M6 11v2M9 11v2'],
   ['covers','Covers & Screen protectors','Cases, covers and screen glass','M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18h2'],
   ['watches','Smartwatches','Apple Watch and fitness watches','M8 6V3h8v3M8 18v3h8v-3M6 6h12v12H6zM12 9v3l2 1'],
@@ -4344,6 +4345,11 @@ const accSub = p => accRule(String(p.name || '').toLowerCase()) || accRule(Strin
 const audioType = p => { const s = (String(p.name || '') + ' ' + String(p.spec || '')).toLowerCase();
   return /\bmicrophones?\b/.test(s) ? 'microphones' : /\b(headphones?|headset|over-ear|on-ear)\b/.test(s) ? 'headphones'
     : /\b(speakers?|soundbar)\b/.test(s) ? 'speakers' : /\b(adapters?|converter|aux|3\.5 ?mm|jack|dac)\b/.test(s) ? 'adapters' : 'earbuds'; };
+/* the shop asked for cables and chargers on their own, and all Anker products together (12 Dec 2026).
+   Worked out from each product, so what staff add sorts itself; Anker items still show in their own type too */
+function isCharge(p){ return p.cat === 'accessories' && !isNet(p) && accSub(p) === 'charging'; }
+function isAnker(p){ return /^anker\b/i.test(String(p.brand || '').trim()); }
+function catName(p){ return isCharge(p) ? 'Cables & chargers' : (CATN[p.cat] || ''); }
 function musicToAudio(){ P.forEach(p => { if (p.cat === 'accessories' && accSub(p) === 'music'){ p.cat = 'audio'; if (!AUDIO_SUBS.some(x => x[0] === p.sub)) p.sub = audioType(p); } }); }
 musicToAudio();
 /* types inside Gaming: controllers by name, everything else is a game */
@@ -4368,8 +4374,9 @@ function accTilesHTML(){
 const cgTiles = () => CG.cat === 'all' && !CG.q.trim() && CG.brand === 'all' && CG.range === 'all' && !CG.stock;
 // one clean, representative photo per category
 const CG_PIC = { phones:'u18-black', laptops:'mba-skyblue', tablets:'p-taba11', accessories:'p-mouse', audio:'app3' };
+const CG_PID = { office:'canon-mf667', network:'starlink-kit', charging:'anker-nano-45w-cable', anker:'anker-737-24k' };
 const cgPic = (k, L) => { const key = CG_PIC[k]; if (key && IMG[key]) return `src="${IMG[key]}"`;
-  const p = (k === 'office' && P.find(x => x.id === 'canon-mf667')) || (k === 'network' && P.find(x => x.id === 'starlink-kit')) || L.find(x => !x.soldOut) || L[0]; return im(p); };
+  const p = L.find(x => x.id === CG_PID[k] && !x.soldOut) || L.find(x => !x.soldOut) || L[0]; return im(p); };
 function cgCatsHTML(){
   const G = CG_GROUPS.map(g => [g, P.filter(g[3])]).filter(([g, L]) => L.length || KEEP_CATS.has(g[0]));
   return `<div class="cg-count"><b class="num">${G.length}</b> categories · <b class="num">${P.length}</b> products</div>
@@ -4383,7 +4390,7 @@ function cgCatsHTML(){
 function cgList(){
   const q = CG.q.trim().toLowerCase(), [lo, hi] = CG.range === 'all' ? [0, Infinity] : CG.range.split('-').map(Number);
   let L = P.filter(p => cgIn(p, CG.cat) && (!SUBS[CG.cat] || CG.sub === 'all' || SUBS[CG.cat][1](p) === CG.sub) && (CG.brand === 'all' || p.brand === CG.brand) && p.price >= lo && p.price < hi && (!CG.stock || !p.soldOut)
-    && (!q || (p.name + ' ' + p.brand + ' ' + (CATN[p.cat] || '') + ' ' + p.spec + ' ' + (p.desc || '')).toLowerCase().includes(q)));
+    && (!q || (p.name + ' ' + p.brand + ' ' + (CATN[p.cat] || '') + ' ' + catName(p) + ' ' + p.spec + ' ' + (p.desc || '')).toLowerCase().includes(q)));
   const rank = p => (p.soldOut ? 10 : 0) - (p.featured ? 3 : 0) - (p.tag === 'New' ? 2 : 0) - (p.tag === 'Flash sale' || p.old ? 1 : 0);
   if (CG.sort === 'featured') L = L.map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
   if (CG.sort === 'low') L.sort((a, b) => a.price - b.price);
@@ -4484,7 +4491,7 @@ function cgCompare(){
     <div class="cmp-wrap"><table class="cmp"><thead><tr><th></th>${L.map(p => `<th scope="col"><button class="cmp-img" data-pid="${p.id}"><img ${im(p)} alt=""></button><b>${esc(p.name)}</b></th>`).join('')}</tr></thead><tbody>
       ${row('Price', p => `<b class="num">${from(p)}${pfmt(p)}</b>${p.price === lo ? '<span class="cmp-best">Lowest</span>' : ''}${p.old ? `<s class="num">${fmt(p.old)}</s>` : ''}`)}
       ${row('Brand', p => esc(p.brand))}
-      ${row('Type', p => esc(CATN[p.cat] || ''))}
+      ${row('Type', p => esc(catName(p)))}
       ${row('Key specs', p => esc(p.spec || '—'))}
       ${row('Options', p => p.opts.length > 1 || p.opts[0][0] !== 'Standard' ? p.opts.map(o => esc(o[0]) + (o[1] ? ` <small>+${fmt(o[1])}</small>` : '')).join('<br>') : '—')}
       ${row('Colours', p => p.colors.filter(c => c[0]).length ? `<span class="cmp-sw">${p.colors.filter(c => c[0]).map(c => `<i style="background:${esc(c[1])}" title="${esc(c[0])}"></i>`).join('')}</span>${p.colors.filter(c => c[0]).length}` : '—')}
