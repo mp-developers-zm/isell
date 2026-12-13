@@ -465,7 +465,7 @@ h1,h2,h3,.top h1,.kpi .v,.dh h2,.dh h3,.stat .v,.sum .v,.card h3,.card h2{font-f
 <div class="tip" id="tip" role="status"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="receipt"></div>
-<script>/* clickjacking guard: the admin page refuses to run inside another site's frame */if (window.top !== window.self && /github\.io$/.test(location.hostname)) { document.documentElement.style.display = 'none'; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
+<script>/* clickjacking guard: the page will not show inside another site's frame */(function(){var x=false;try{x=window.top!==window.self&&window.top.location.origin!==location.origin}catch(e){x=true}if(x){document.documentElement.style.display='none';try{window.top.location=location.href}catch(e){}}})();</script>
 <script>
 'use strict';
 /* iSell Admin — by M&P Developers. Staff sign in with Supabase Auth; every read and write goes through the
