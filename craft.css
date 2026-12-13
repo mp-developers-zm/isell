@@ -1,0 +1,14 @@
+/* Craft layer for the staff pages (admin, accessories): small feedback details on top of each page's own styles.
+   Press squish, snappy spring timing, error shake, success pop, skeleton shimmer. Off for reduced-motion users. */
+:root{--cr-out:cubic-bezier(.22,1,.36,1);--cr-bad:#C62844;--cr-badbg:rgba(198,40,68,.16)}
+.btn,button.chip,.tab,[role=tab]{transition:transform .16s var(--cr-out),box-shadow .2s var(--cr-out),background-color .2s,opacity .2s}
+.btn:active:not(:disabled),button.chip:active,.tab:active,[role=tab]:active{transform:scale(.97);transition-duration:.06s}
+.cr-shake{animation:cr-shake .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes cr-shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+input.cr-bad,select.cr-bad,textarea.cr-bad{border-color:var(--cr-bad)!important;box-shadow:0 0 0 4px var(--cr-badbg)!important}
+.num,[class*=total],[class*=kpi] b{font-variant-numeric:tabular-nums}
+.cr-skel{position:relative;overflow:hidden;border-radius:12px;background:rgba(120,110,140,.12);min-height:14px}
+.cr-skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:cr-shimmer 1.3s infinite}
+@keyframes cr-shimmer{to{transform:translateX(100%)}}
+@media (pointer:coarse){.btn{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.btn,button.chip,.tab,[role=tab]{transition:none}.cr-shake{animation:none}.cr-skel::after{display:none}}

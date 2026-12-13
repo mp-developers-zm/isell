@@ -11,3 +11,4 @@ Live at https://isellzm.com
 - **Problem reports:** errors and slow loads go to the `site_errors` table via `log_site_error` (run `supabase/setup-site-errors.sql` once). Staff see them in admin → Settings → Website problems. Nothing is sent until the SQL is run.
 - **Backups:** admin → Settings → Download full backup (owner only) saves every table as one JSON file. Uploaded product photos in Supabase Storage are not in that file.
 - **Watch:** past about 10,000 orders or payments, admin will start to load slowly (a "slow" problem report appears over 8 s); then move report totals into a database function.
+- **Staff-page craft layer (13 Dec 2026):** `craft.css` / `craft.js` on admin and accessories. Buttons squish when pressed, fields that fail a check shake and turn red until fixed, and buttons are at least 44 px tall on touch screens. Motion is off for reduced-motion users. The shop page (`index.html`) already had its own motion and is unchanged.
