@@ -507,6 +507,20 @@ svg{flex:none}
 /* fly + toast + reveal */
 .fly{position:fixed;z-index:999;pointer-events:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff,#E9E0FB);box-shadow:0 10px 30px -6px var(--glow)}
 .fly img{max-width:78%;max-height:78%;object-fit:contain}
+/* high-craft additions (13 Dec 2026): shimmer busy labels, toast success check, skeleton, confetti. Only transform/opacity/filter animate. */
+.hc-shim{background:linear-gradient(100deg,currentColor 35%,rgba(255,255,255,.95) 50%,currentColor 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:hcShim 1.5s linear infinite}
+@keyframes hcShim{from{background-position:100% 0}to{background-position:-150% 0}}
+.toast:not(.on){transition-duration:.2s,.22s;transition-timing-function:cubic-bezier(.4,0,1,1)}
+.toast.on i{animation:hcPop .5s cubic-bezier(.34,1.56,.64,1) both}
+.toast.on i path{stroke-dasharray:24;stroke-dashoffset:24;animation:hcDraw .28s .2s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes hcPop{from{transform:scale(.4);opacity:0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
+@keyframes hcDraw{to{stroke-dashoffset:0}}
+.hc-skel{display:grid;gap:12px;margin-top:22px;max-width:560px}
+.hc-skel span{display:block;height:18px;border-radius:9px;background:linear-gradient(90deg,rgba(27,14,54,.07) 30%,rgba(27,14,54,.14) 50%,rgba(27,14,54,.07) 70%) 0 0/300% 100%;animation:hcSkel 1.4s ease-in-out infinite}
+.hc-skel span:nth-child(1){height:56px;border-radius:16px}.hc-skel span:nth-child(3){width:70%}
+@keyframes hcSkel{from{background-position:100% 0}to{background-position:0 0}}
+.hc-bit{position:fixed;z-index:1001;left:0;top:0;width:8px;height:10px;border-radius:2px;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.hc-shim,.hc-skel span{animation:none}.hc-shim{color:inherit;-webkit-text-fill-color:currentColor;background:none}.toast.on i,.toast.on i path{animation:none;stroke-dashoffset:0}}
 .toast{position:fixed;z-index:1000;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;display:flex;align-items:center;gap:10px;padding:12px 18px 12px 12px;border-radius:999px;background:#1B0E36;color:#fff;font-size:14px;font-weight:500;box-shadow:0 20px 40px -14px rgba(40,15,90,.6);transition:opacity .35s,transform .5s var(--spring);pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .live-note{pointer-events:auto;white-space:nowrap}.live-note button{margin-left:4px;padding:7px 14px;border-radius:999px;background:#fff;color:#1B0E36;font:inherit;font-weight:600;border:0;cursor:pointer}
@@ -3306,6 +3320,17 @@ function fly(from, p, ci){
 }
 let toastT;
 function toast(msg){ const t = $('#toast'); t.innerHTML = `<i>${I.check}</i>${esc(msg)}`; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+/* confetti burst for real success moments: ~28 pieces from the element, with gravity and spin, once. Skipped for reduced motion and lite mode. */
+function confetti(from){
+  if (reduce || !from || !from.getBoundingClientRect) return;
+  const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, cols = ['#7B3FE4', '#F5B94A', '#34C38F', '#FF6B8B', '#4DA3FF'];
+  for (let i = 0; i < 28; i++){
+    const b = document.createElement('i'); b.className = 'hc-bit'; b.style.background = cols[i % cols.length]; document.body.appendChild(b);
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 90 + Math.random() * 120, dx = Math.cos(a) * v, dy = Math.sin(a) * v, spin = (Math.random() - .5) * 720;
+    b.animate([{ transform:`translate(${x}px,${y}px) rotate(0)`, opacity:1 }, { transform:`translate(${x + dx}px,${y + dy}px) rotate(${spin / 2}deg)`, opacity:1, offset:.45 }, { transform:`translate(${x + dx * 1.2}px,${y + dy + 160}px) rotate(${spin}deg)`, opacity:0 }],
+      { duration:950 + Math.random() * 300, easing:'cubic-bezier(.22,1,.36,1)' }).onfinish = () => b.remove();
+  }
+}
 function setShop(cat, scroll = true){
   W.cat = cat; W.limit = 8; $$('#schips .chip').forEach(c => c.classList.toggle('on', c.dataset.k === cat)); $('#sbody').innerHTML = shopGrid();
   if (scroll){ if (W.page !== 'shop') nav('shop'); else window.scrollTo({ top:0, behavior:reduce ? 'auto' : 'smooth' }); }
@@ -3807,7 +3832,7 @@ function acctHTML(){
     return `<section class="sec acct" id="account"><div class="wrap">${head2('My account', T === 'signin' ? 'Welcome <em>back.</em>' : T === 'forgot' ? 'Reset your <em>password.</em>' : 'Create your <em>account.</em>', 'Free. Save your details, follow your orders and collect iSell Rewards points on everything you buy.')}
       <div class="acct-grid"><div class="box glass rv">${T !== 'forgot' ? `<div class="ac-tabs" role="tablist"><button role="tab" aria-selected="${T === 'signup'}" class="${T === 'signup' ? 'on' : ''}" data-act="actab" data-t="signup">Create account</button><button role="tab" aria-selected="${T === 'signin'}" class="${T === 'signin' ? 'on' : ''}" data-act="actab" data-t="signin">Sign in</button></div>` : ''}${note}${forms[T]}</div>${perks}</div></div></section>`;
   }
-  if (!AC.loaded) return `<section class="sec acct" id="account"><div class="wrap">${head2('My account', 'One <em>moment…</em>', 'Getting your account.')}${note}</div></section>`;
+  if (!AC.loaded) return `<section class="sec acct" id="account"><div class="wrap">${head2('My account', 'One <em>moment…</em>', 'Getting your account.')}${note}<div class="hc-skel" aria-hidden="true"><span></span><span></span><span></span></div></div></section>`;
   if (!m || AC.edit){
     const p = a && a.profile ? a : {};
     return `<section class="sec acct" id="account"><div class="wrap">${head2('My account', m ? 'Your <em>details.</em>' : 'Finish your <em>account.</em>', m ? 'Changes are saved to your account.' : 'Add your name and phone number so we can link your Rewards points and orders.')}
@@ -3838,7 +3863,7 @@ function acctHTML(){
 const val = id => ($('#' + id) || {}).value || '';
 function setErr(map, scope){ let first = null; Object.entries(map).forEach(([id, msg]) => { const e = $('#e' + id); if (e){ e.textContent = msg || ''; if (msg && !first) first = $('#' + id); } }); markInvalid(scope); if (first) first.focus(); return !first; }
 async function busy(form, label, fn){
-  if (AC.busy) return; AC.busy = true; AC.msg = ''; const b = $('button[type=submit]', form), old = b.innerHTML; b.disabled = true; b.textContent = label;
+  if (AC.busy) return; AC.busy = true; AC.msg = ''; const b = $('button[type=submit]', form), old = b.innerHTML; b.disabled = true; b.innerHTML = `<span class="hc-shim">${esc(label)}</span>`;
   try { await fn(); } catch (e) { AC.msg = nice(e.message); const n = $('.ac-msg', form); if (n) n.textContent = AC.msg; else form.insertAdjacentHTML('afterbegin', `<p class="ac-msg" role="alert">${esc(AC.msg)}</p>`); b.disabled = false; b.innerHTML = old; }
   AC.busy = false;
 }
@@ -3855,7 +3880,7 @@ document.addEventListener('submit', e => {
       try { await arpc('save_profile', { p_name:n, p_phone:ph, p_address:null, p_marketing:offers }); }
       catch (err) { AC.msg = nice(err.message); }
       track('account_created', { offers }); await acctLoad();
-      if (S.member) toast(`Welcome to iSell, ${n.split(' ')[0]}!`);
+      if (S.member){ toast(`Welcome to iSell, ${n.split(' ')[0]}!`); confetti($('#toast')); }
       scrollTo({ top:0, behavior:'smooth' });
     });
   }
@@ -4266,7 +4291,7 @@ function quoteDialog(){
     // a copy for iSell Billing (Quote requests); the WhatsApp or email message is sent either way
     fetch(BILLING_URL + '/rest/v1/rpc/isell_request_quote', { method:'POST', headers:{ apikey:BILLING_KEY, 'Content-Type':'application/json' }, body:JSON.stringify({ p_service:v('qdSvc'), p_name:v('qdName'), p_org:v('qdOrg'), p_phone:ph, p_email:v('qdEmail').toLowerCase(), p_timing:v('qdWhen'), p_details:v('qdMsg') }) }).catch(() => {});
     try { track('quote_request', { service:v('qdSvc'), via }); } catch (err) {}
-    d.close(); $('#qdForm', d).reset(); toast('Your quote request is ready to send.');
+    d.close(); $('#qdForm', d).reset(); toast('Your quote request is ready to send.'); confetti($('#toast'));
   });
   return d;
 }
