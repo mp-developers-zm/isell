@@ -1690,6 +1690,24 @@ body::before{animation:none!important;filter:none!important;inset:0!important}
 .cp-cta .hx-pill svg{width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){.cp-seal i{animation:none}.cp-ok svg{stroke-dashoffset:0}}
 img.mb{mix-blend-mode:multiply}
+/* polish (no-vibe-look rules), look unchanged: keyboard focus on the search box and loan slider,
+   sheets that fit the phone screen when the browser bar moves, even digits in cart totals */
+.sbox:focus-within{outline:2px solid var(--p2);outline-offset:3px}
+#spR:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(125,75,219,.35)}
+#spR:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px rgba(125,75,219,.35)}
+.tot{font-variant-numeric:tabular-nums}
+@supports (height:100dvh){
+  .mini-m{max-height:calc(100dvh - 40px)}
+  .srch{max-height:calc(100dvh - 140px)}
+  @media (min-width:641px){
+    .mbox{max-height:calc(100dvh - 40px)}
+    .mbox.pv{height:min(940px,calc(100dvh - 32px))}
+  }
+  @media (max-width:640px){
+    .mbox{max-height:94dvh}
+    .drawer{height:92dvh}
+  }
+}
 </style>
 <style id="pfx-css">
 /* ===== Profile look (26 Nov 2026): full-bleed photos + liquid-glass panels, from the 2026 company profile ===== */

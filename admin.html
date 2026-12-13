@@ -457,6 +457,8 @@ h1,h2,h3,.top h1,.kpi .v,.dh h2,.dh h3,.stat .v,.sum .v,.card h3,.card h2{font-f
 .gcard h1 em{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--p)}
 .inp,.f input,.f select,.f textarea{border-radius:14px;background:rgba(255,255,255,.85)}
 @media (prefers-reduced-motion:reduce){.silk{animation:none}}
+/* steady heights on phones when the browser bar moves (look unchanged) */
+@supports (height:100dvh){body,.gate,.app{min-height:100dvh}.side{height:calc(100dvh - 36px)}}
 </style><link rel="stylesheet" href="craft.css?v=1">
 </head><body>
 <div class="silk" aria-hidden="true"></div>
