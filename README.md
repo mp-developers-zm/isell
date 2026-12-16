@@ -16,6 +16,7 @@ Live at https://isellzm.com
 
 ## Where things are
 - `index.html`: the shop (isellzm.com). `admin.html`: staff admin. `accessories.html`: staff accessories stock.
+- Accessories **Till scanner** (`accessories.html#till`): staff scan an item's barcode with the phone or PC camera, a USB/Bluetooth scanner, or by typing it, set how many, and mark it sold. It saves a normal sale, so stock drops at once. Phones without the browser's built-in barcode reader use `assets/staff/zxing-0.21.3.min.js` (ZXing, Apache-2.0, see `zxing-LICENSE.txt`).
 - `joshua-sasiyana-makasa/`: the founder's profile page.
 - `img/`: shop pictures and video. `assets/staff/`: files only the staff pages use (logo, spreadsheet reader).
 - `craft.css`, `craft.js`: small motion layer for the staff pages.
