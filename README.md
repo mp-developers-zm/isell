@@ -16,7 +16,7 @@ Live at https://isellzm.com
 
 ## Where things are
 - `index.html`: the shop (isellzm.com). `admin.html`: staff admin. `accessories.html`: staff accessories stock.
-- Accessories **Till scanner** (`accessories.html#till`): staff scan an item's barcode with the phone or PC camera, a USB/Bluetooth scanner, or by typing it, set how many, and mark it sold. It saves a normal sale, so stock drops at once. Phones without the browser's built-in barcode reader use `assets/staff/zxing-0.21.3.min.js` (ZXing, Apache-2.0, see `zxing-LICENSE.txt`).
+- **Till page** (`till/`, isellzm.com/till): a separate page for shop employees, with its own sign-in and no access to the admin accessory system. Staff scan barcodes (phone or PC camera, a USB/Bluetooth scanner, or typed), build a basket, set how many, and mark it sold; stock drops at once and new products show within about 10 seconds. It talks to the database only through the `till_*` functions (prices come from the catalogue, cost is never sent). The owner adds employees under **Till staff** in the accessory system after making their sign-in in Supabase. Phones without the browser's built-in barcode reader use `assets/staff/zxing-0.21.3.min.js` (ZXing, Apache-2.0, see `zxing-LICENSE.txt`). The database setup for it is kept privately, off this site.
 - `joshua-sasiyana-makasa/`: the founder's profile page.
 - `img/`: shop pictures and video. `assets/staff/`: files only the staff pages use (logo, spreadsheet reader).
 - `craft.css`, `craft.js`: small motion layer for the staff pages.
