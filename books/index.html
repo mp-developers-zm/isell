@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iEV9+oef1MOT7IGBUdMV3ZZxWdxHyV+4DHzRTvx2/oE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AvMvqOrYD4LYvkzKpBtuhFDficXOU9Kzc1K7n2tEIcM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>iSell Books</title>
 <meta name="description" content="Sales, stock, serial numbers and the full books for every iSell shop, explained in plain words.">
@@ -1320,7 +1320,7 @@ function receiptHTML(s) {
 function printBox(sel) { const el = $(sel); if (!el) return; if (FRAMED) { toast("This preview can't print. Open the offline version to print.", 'print'); return; } const w = el.cloneNode(true); document.body.classList.add('printing'); const host = document.createElement('div'); host.className = 'print-only'; host.append(w); document.body.append(host); window.print(); setTimeout(() => { host.remove(); document.body.classList.remove('printing'); }, 400); }
 /* Fix the date of an old sale typed in with the wrong date. Moves the sale, its journal entry, stock movements and device records together, and logs the change. */
 function changeSaleDate(saleId, date) {
-  if (!ME || !MGR.includes(ME.role)) throw new BooksError('Only the owner, a manager or the bookkeeper can change a sale date.');
+  if (!ME || ME.role !== 'owner') throw new BooksError('Only the owner can change a sale date.');
   const s = S.sales.find(x => x.id === saleId); if (!s) throw new BooksError('Sale not found.');
   if (!s.backdated) throw new BooksError('Only sales entered later (old sales) can have their date changed.');
   if (s.status === 'refunded') throw new BooksError('This sale was refunded, so its date can’t be changed.');
@@ -1342,7 +1342,7 @@ function changeSaleDate(saleId, date) {
 }
 /* Fix how an old sale was paid (e.g. Cash that was really Airtel Money). Moves the money in the books from one account to the other and logs it. */
 function changeSalePay(saleId, method) {
-  if (!ME || !MGR.includes(ME.role)) throw new BooksError('Only the owner, a manager or the bookkeeper can change how a sale was paid.');
+  if (!ME || ME.role !== 'owner') throw new BooksError('Only the owner can change how a sale was paid.');
   const s = S.sales.find(x => x.id === saleId); if (!s) throw new BooksError('Sale not found.');
   if (!s.backdated) throw new BooksError('Only sales entered later (old sales) can have their payment changed.');
   if (s.status !== 'paid') throw new BooksError('Only fully paid sales can have their payment changed.');
@@ -1396,8 +1396,8 @@ function changeDateForm(id) {
 function showSale(id) {
   const s = S.sales.find(x => x.id === id); if (!s) return;
   const canRefund = s.status !== 'refunded' && ['owner', 'manager'].includes(ME.role) && s.status !== 'owing';
-  const canRepay = s.backdated && s.status === 'paid' && s.pays.length === 1 && MGR.includes(ME.role);
-  const canRedate = s.backdated && s.status !== 'refunded' && MGR.includes(ME.role) && !(s.status === 'owing' && r2(s.owed) !== r2(s.total));
+  const canRepay = s.backdated && s.status === 'paid' && s.pays.length === 1 && ME.role === 'owner';
+  const canRedate = s.backdated && s.status !== 'refunded' && ME.role === 'owner' && !(s.status === 'owing' && r2(s.owed) !== r2(s.total));
   const d = modal({ title: 'Sale ' + esc(s.no), body: receiptHTML(s) + `<details style="margin-top:14px"><summary class="more">What this sale did to your books</summary>${entryInWords(S.journal.find(j => j.id === s.je))}</details>`,
     foot: `<button class="btn" data-print>${ic('print')}Print</button>${s.status === 'owing' ? '<button class="btn primary" data-pay>Take payment</button>' : ''}${canRedate ? '<button class="btn" data-redate>Change date</button>' : ''}${canRepay ? '<button class="btn" data-repay>Change payment</button>' : ''}${canRefund ? '<button class="btn danger" data-refund>Refund</button>' : ''}` });
   const cp = d.querySelector('[data-repay]'); if (cp) cp.onclick = () => { d.close(); changePayForm(s.id); };
@@ -1895,7 +1895,7 @@ PAGES.sales = {
   render(v) {
     const [from, to, label] = periodRange(SALES.p);
     if (SALES.sync !== SHOP) { SALES.br = SHOP; SALES.sync = SHOP; }
-    v.innerHTML = `${pageHead('Sales', 'Tap any sale to see the receipt, print it, take payment or refund it.', `<div class="row" style="gap:8px;flex-wrap:wrap">${MGR.includes(ME.role) ? `<button class="btn" id="oldS">${ic('calendar')}Old sale</button><button class="btn" id="bulkD">${ic('calendar')}Change dates</button>` : ''}${can('till') ? `<button class="btn primary" data-go="till">${ic('plus')}New sale</button>` : ''}</div>`)}
+    v.innerHTML = `${pageHead('Sales', 'Tap any sale to see the receipt, print it, take payment or refund it.', `<div class="row" style="gap:8px;flex-wrap:wrap">${MGR.includes(ME.role) ? `<button class="btn" id="oldS">${ic('calendar')}Old sale</button>${ME.role === 'owner' ? `<button class="btn" id="bulkD">${ic('calendar')}Change dates</button>` : ''}` : ''}${can('till') ? `<button class="btn primary" data-go="till">${ic('plus')}New sale</button>` : ''}</div>`)}
     <div class="row rise" style="margin:18px 0;flex-wrap:wrap">${periodPicker('sP', SALES.p)}${sel('sBr', branchOpts(true), SALES.br, 'style="width:auto" aria-label="Shop"')}${seg('sOnly', [['', 'All'], ['owing', 'Owing'], ['refunded', 'Refunded']], SALES.only)}<div class="grow" style="min-width:200px">${searchBox('sQ', 'Receipt number, customer or serial', SALES.q)}</div>
     <button class="btn sm" id="sCsv">${ic('download')}CSV</button></div><div id="sBody"></div>`;
     const draw = () => {
