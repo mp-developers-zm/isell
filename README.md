@@ -17,6 +17,7 @@ Live at https://isellzm.com
 ## Where things are
 - `index.html`: the shop (isellzm.com). `admin.html`: staff admin. `accessories.html`: staff accessories stock.
 - `joshua-sasiyana-makasa/`: the founder's profile page.
+- `books/`: iSell Books, the staff bookkeeping system (isellzm.com/books). Its source and database setup live in the private `isell-books` repository; copy its `index.html` here to update it.
 - `img/`: shop pictures and video. `assets/staff/`: files only the staff pages use (logo, spreadsheet reader).
 - `craft.css`, `craft.js`: small motion layer for the staff pages.
 - `sw.js`: offline helper for the shop. `robots.txt`, `sitemap.xml`, `CNAME`: search engines and the domain.
