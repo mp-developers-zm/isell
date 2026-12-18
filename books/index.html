@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iEV9+oef1MOT7IGBUdMV3ZZxWdxHyV+4DHzRTvx2/oE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fmflZ0+gqE3QG24xXuUgV0IhawRG3bYdfFouRf+jT94='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>iSell Books</title>
 <meta name="description" content="Sales, stock, serial numbers and the full books for every iSell shop, explained in plain words.">
@@ -1320,7 +1320,7 @@ function receiptHTML(s) {
 function printBox(sel) { const el = $(sel); if (!el) return; if (FRAMED) { toast("This preview can't print. Open the offline version to print.", 'print'); return; } const w = el.cloneNode(true); document.body.classList.add('printing'); const host = document.createElement('div'); host.className = 'print-only'; host.append(w); document.body.append(host); window.print(); setTimeout(() => { host.remove(); document.body.classList.remove('printing'); }, 400); }
 /* Fix the date of an old sale typed in with the wrong date. Moves the sale, its journal entry, stock movements and device records together, and logs the change. */
 function changeSaleDate(saleId, date) {
-  if (!ME || !MGR.includes(ME.role)) throw new BooksError('Only the owner, a manager or the bookkeeper can change a sale date.');
+  if (!ME || ME.role !== 'owner') throw new BooksError('Only the owner can change a sale date.');
   const s = S.sales.find(x => x.id === saleId); if (!s) throw new BooksError('Sale not found.');
   if (!s.backdated) throw new BooksError('Only sales entered later (old sales) can have their date changed.');
   if (s.status === 'refunded') throw new BooksError('This sale was refunded, so its date can’t be changed.');
@@ -1342,7 +1342,7 @@ function changeSaleDate(saleId, date) {
 }
 /* Fix how an old sale was paid (e.g. Cash that was really Airtel Money). Moves the money in the books from one account to the other and logs it. */
 function changeSalePay(saleId, method) {
-  if (!ME || !MGR.includes(ME.role)) throw new BooksError('Only the owner, a manager or the bookkeeper can change how a sale was paid.');
+  if (!ME || ME.role !== 'owner') throw new BooksError('Only the owner can change how a sale was paid.');
   const s = S.sales.find(x => x.id === saleId); if (!s) throw new BooksError('Sale not found.');
   if (!s.backdated) throw new BooksError('Only sales entered later (old sales) can have their payment changed.');
   if (s.status !== 'paid') throw new BooksError('Only fully paid sales can have their payment changed.');
@@ -1396,8 +1396,8 @@ function changeDateForm(id) {
 function showSale(id) {
   const s = S.sales.find(x => x.id === id); if (!s) return;
   const canRefund = s.status !== 'refunded' && ['owner', 'manager'].includes(ME.role) && s.status !== 'owing';
-  const canRepay = s.backdated && s.status === 'paid' && s.pays.length === 1 && MGR.includes(ME.role);
-  const canRedate = s.backdated && s.status !== 'refunded' && MGR.includes(ME.role) && !(s.status === 'owing' && r2(s.owed) !== r2(s.total));
+  const canRepay = s.backdated && s.status === 'paid' && s.pays.length === 1 && ME.role === 'owner';
+  const canRedate = s.backdated && s.status !== 'refunded' && ME.role === 'owner' && !(s.status === 'owing' && r2(s.owed) !== r2(s.total));
   const d = modal({ title: 'Sale ' + esc(s.no), body: receiptHTML(s) + `<details style="margin-top:14px"><summary class="more">What this sale did to your books</summary>${entryInWords(S.journal.find(j => j.id === s.je))}</details>`,
     foot: `<button class="btn" data-print>${ic('print')}Print</button>${s.status === 'owing' ? '<button class="btn primary" data-pay>Take payment</button>' : ''}${canRedate ? '<button class="btn" data-redate>Change date</button>' : ''}${canRepay ? '<button class="btn" data-repay>Change payment</button>' : ''}${canRefund ? '<button class="btn danger" data-refund>Refund</button>' : ''}` });
   const cp = d.querySelector('[data-repay]'); if (cp) cp.onclick = () => { d.close(); changePayForm(s.id); };
@@ -1895,7 +1895,7 @@ PAGES.sales = {
   render(v) {
     const [from, to, label] = periodRange(SALES.p);
     if (SALES.sync !== SHOP) { SALES.br = SHOP; SALES.sync = SHOP; }
-    v.innerHTML = `${pageHead('Sales', 'Tap any sale to see the receipt, print it, take payment or refund it.', `<div class="row" style="gap:8px;flex-wrap:wrap">${MGR.includes(ME.role) ? `<button class="btn" id="oldS">${ic('calendar')}Old sale</button><button class="btn" id="bulkD">${ic('calendar')}Change dates</button>` : ''}${can('till') ? `<button class="btn primary" data-go="till">${ic('plus')}New sale</button>` : ''}</div>`)}
+    v.innerHTML = `${pageHead('Sales', 'Tap any sale to see the receipt, print it, take payment or refund it.', `<div class="row" style="gap:8px;flex-wrap:wrap">${MGR.includes(ME.role) ? `<button class="btn" id="oldS">${ic('calendar')}Old sale</button>${ME.role === 'owner' ? `<button class="btn" id="bulkD">${ic('calendar')}Change dates</button>` : ''}` : ''}${can('till') ? `<button class="btn primary" data-go="till">${ic('plus')}New sale</button>` : ''}</div>`)}
     <div class="row rise" style="margin:18px 0;flex-wrap:wrap">${periodPicker('sP', SALES.p)}${sel('sBr', branchOpts(true), SALES.br, 'style="width:auto" aria-label="Shop"')}${seg('sOnly', [['', 'All'], ['owing', 'Owing'], ['refunded', 'Refunded']], SALES.only)}<div class="grow" style="min-width:200px">${searchBox('sQ', 'Receipt number, customer or serial', SALES.q)}</div>
     <button class="btn sm" id="sCsv">${ic('download')}CSV</button></div><div id="sBody"></div>`;
     const draw = () => {
@@ -2030,6 +2030,34 @@ function findSerial(q) {
   bindTilt(box);
 }
 
+/* Accessories system (isellzm.com/accessories): its suppliers and the stock they delivered, read-only, labelled with the shop (e.g. Arcades). */
+const ACC_STORES = { liberty: 'Liberty Mall', rotana: 'Rotana Mall', arcades: 'Arcades' };
+let ACC = null;
+async function loadAcc(force) {
+  if (!ME || !MGR.includes(ME.role)) return;
+  if (ACC && !force && Date.now() - ACC.at < 60000) return;
+  try {
+    const rows = await api('acc_docs?select=col,id,data&col=in.(suppliers,products,moves)');
+    const by = c => (rows || []).filter(r => r.col === c).map(r => ({ ...r.data, id: r.data.id || r.id }));
+    ACC = { at: Date.now(), suppliers: by('suppliers'), products: by('products'), moves: by('moves').filter(m => m.type === 'receive') };
+  } catch (e) { ACC = { at: Date.now(), err: true, suppliers: [], products: [], moves: [] }; }
+  if (CUR === 'purchases') rerender();
+}
+function accCard() {
+  if (!ACC) return `<section class="card span12 rise"><h3>Accessories suppliers</h3><p class="muted">Loading from the Accessories system…</p></section>`;
+  if (ACC.err || (!ACC.suppliers.length && !ACC.moves.length)) return '';
+  const pname = id => { const p = ACC.products.find(x => x.id === id); return p ? p.name : id.replace(/-/g, ' '); };
+  const store = id => ACC_STORES[id] || id || '?';
+  const lines = ACC.moves.flatMap(m => (m.lines || []).map(l => ({ ...l, ts: m.ts, store: m.store, supId: m.supId || '', supplier: m.supplier || '', paid: m.paid, note: m.note })));
+  const groups = [...ACC.suppliers.map(sp => ({ sp, ls: lines.filter(l => l.supId === sp.id) })), { sp: null, ls: lines.filter(l => !l.supId || !ACC.suppliers.some(sp => sp.id === l.supId)) }].filter(g => g.sp || g.ls.length);
+  return `<section class="card span12 rise"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>Accessories suppliers</h3><small class="muted">From the Accessories system · read only</small></div>
+    ${groups.map(({ sp, ls }) => { const shops = [...new Set(ls.map(l => store(l.store)))], tot = sum(ls, l => (l.qty || 0) * (l.cost || 0));
+      return `<div style="margin-top:14px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(sp ? sp.name : 'No supplier named')}</b>${shops.map(n => chip(n, 'brand')).join('')}</div>
+      ${sp ? `<small class="muted">${[sp.person, sp.phone, sp.place, sp.terms && 'Pays ' + String(sp.terms).toLowerCase()].filter(Boolean).map(esc).join(' · ')}</small>` : ''}
+      ${ls.length ? tbl([['Date'], ['Shop'], ['Item'], ['Qty', 'r'], ['Cost each', 'r'], ['Total', 'r'], ['Paid']], ls.sort((a, b) => b.ts - a.ts).map(l => [fmtShort(new Date(l.ts).toISOString().slice(0, 10)), chip(store(l.store), 'brand'), esc(pname(l.pid)), l.qty, moneyCell(l.cost || 0), moneyCell((l.qty || 0) * (l.cost || 0)), l.paid === 'paid' ? chip('Paid', 'good') : chip('Not marked', '')]))
+        + `<p class="hint" style="margin-top:6px">${ls.length} deliver${ls.length > 1 ? 'ies' : 'y'} · ${money(tot)} at cost</p>` : '<p class="muted">No deliveries yet.</p>'}</div>`; }).join('')}</section>`;
+}
+
 /* pages/purchases: receive stock from suppliers (with serial/IMEI capture), supplier bills and paying them */
 PAGES.purchases = {
   title: 'Suppliers & stock in', sub: 'Deliveries, supplier bills and what you owe', icon: 'truck',
@@ -2041,7 +2069,8 @@ PAGES.purchases = {
       <section class="card span8 rise"><h3>Supplier bills</h3>${tbl([['Delivery'], ['Supplier'], ['Date'], ['Due'], ['Total', 'r'], ['Left to pay', 'r'], ['']],
         S.purchases.filter(p => !p.opening).slice().reverse().slice(0, 80).map(p => { const left = r2(p.total - p.paid); return [`<b>${esc(p.no)}</b><br><small>${esc(p.invoice || '')}</small>`, esc(supplier(p.supplierId).name.replace(' (sample)', '')), fmtShort(p.date), left > 0 ? (p.due < t ? chip(fmtShort(p.due), 'bad') : fmtShort(p.due)) : '', moneyCell(p.total), left > 0 ? `<b class="num">${money(left)}</b>` : chip('Paid', 'good'), left > 0 ? `<button class="btn sm" data-pay="${p.id}">Pay</button>` : '']; }),
         { ids: S.purchases.filter(p => !p.opening).slice().reverse().slice(0, 80).map(p => p.id) })}</section>
-      <section class="card span4 rise"><h3>Suppliers</h3><div class="lines" style="margin-top:6px">${S.suppliers.map(s => { const owe = sum(open.filter(p => p.supplierId === s.id), p => p.total - p.paid); return `<div class="line"><span class="t">${esc(s.name)}<br><small>${s.terms} days to pay · ${esc((s.cats || []).join(', '))}</small></span><b class="num">${owe ? money(owe) : ''}</b></div>`; }).join('')}</div></section></div>`;
+      <section class="card span4 rise"><h3>Suppliers</h3><div class="lines" style="margin-top:6px">${S.suppliers.map(s => { const owe = sum(open.filter(p => p.supplierId === s.id), p => p.total - p.paid); return `<div class="line"><span class="t">${esc(s.name)}<br><small>${s.terms} days to pay · ${esc((s.cats || []).join(', '))}</small></span><b class="num">${owe ? money(owe) : ''}</b></div>`; }).join('')}</div></section>${accCard()}</div>`;
+    loadAcc();
     v.addEventListener('click', e => { const b = e.target.closest('[data-pay]'); if (b) payBill(b.dataset.pay); });
     bindRows(v, id => { const p = S.purchases.find(x => x.id === id); const e = S.journal.find(j => j.link === id && j.kind === 'purchase');
       modal({ wide: true, title: 'Delivery ' + esc(p.no), body: `<p class="muted">${esc(supplier(p.supplierId).name)} · ${fmtDate(p.date)} · ${esc(branch(p.br).name)}</p>${tbl([['Item'], ['Qty', 'r'], ['Cost each (before VAT)', 'r'], ['Serials']], p.lines.map(l => [esc(l.name), l.qty, moneyCell(l.cost), `<small class="num">${esc(l.serials.join(', '))}</small>`]))}${e ? `<h3 style="margin:14px 0 8px">What this did to your books</h3>${entryInWords(e)}` : ''}` }); });
