@@ -1,0 +1,16 @@
+{
+  "name": "iSell Books",
+  "short_name": "iSell Books",
+  "description": "Sales, stock, serial numbers and the full books for every iSell shop.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2D186A",
+  "theme_color": "#2D186A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
