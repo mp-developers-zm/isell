@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-G1+beC1JRa8rdK1AMyYBRWFidw2iU2qdGJIqgplSgJg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zOpPUGX0rCL7CgJBdw+RNp81D3rydOxm4fcP/dlPpHU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>iSell Books</title>
 <meta name="description" content="Sales, stock, serial numbers and the full books for every iSell shop, explained in plain words.">
@@ -601,7 +601,7 @@ function blankBooks() {
     settings: {
       name: 'iSell', legal: 'iSell Electronics', tpin: '', address: 'Lusaka, Zambia', phone: '', email: 'support@isellzm.com', web: 'isellzm.com',
       vatRegistered: true, vatRate: 16, totRate: 5, lockDate: '', cashDiffLimit: 50, theme: 'light',
-      napsaRate: 5, napsaCeiling: 1708.20, nhimaRate: 1,
+      napsaRate: 5, napsaCeiling: 1861.80, nhimaRate: 1,
       paye: [[5100, 0], [7100, 20], [9200, 30], [Infinity, 37]],
       receiptNote: 'Thank you for shopping at iSell. Keep this receipt for your warranty.',
     },
@@ -2056,7 +2056,7 @@ function sBiz(b) {
   const s = S.settings;
   b.innerHTML = `<form class="card rise" id="bf" style="max-width:860px" novalidate><h3>Business details</h3><div class="grid g2" style="margin-top:12px">${field('Trading name', inp('n', { value: s.name }))}${field('Registered name', inp('l', { value: s.legal }))}${field('ZRA TPIN', inp('t', { value: s.tpin, attrs: 'inputmode="numeric" maxlength="10"' }))}${field('Phone', inp('p', { value: s.phone, type: 'tel' }))}${field('Email', inp('e', { value: s.email, type: 'email' }))}${field('Address', inp('a', { value: s.address }))}</div>
     ${field('Note at the bottom of receipts', inp('rn', { value: s.receiptNote }))}
-    <h3 style="margin-top:20px">Tax and payroll rates</h3><p class="hint">Defaults for Zambia. Confirm them with ZRA, NAPSA and NHIMA when they change.</p><div class="grid g3" style="margin-top:12px">${field('VAT %', inp('v', { type: 'number', value: s.vatRate, attrs: 'step="0.5"' }))}${field('Turnover tax %', inp('tt', { type: 'number', value: s.totRate, attrs: 'step="0.5"' }))}${field('Till difference that raises an alert', moneyIn('cd', s.cashDiffLimit))}${field('NAPSA % (each side)', inp('np', { type: 'number', value: s.napsaRate, attrs: 'step="0.5"' }))}${field('NAPSA monthly ceiling', moneyIn('nc', s.napsaCeiling))}${field('NHIMA % (each side)', inp('nh', { type: 'number', value: s.nhimaRate, attrs: 'step="0.5"' }))}</div>
+    <h3 style="margin-top:20px">Tax and payroll rates</h3><p class="hint">Zambia 2026 rates. From 1 January 2027 the Budget raises VAT to 16.5% and adds a 39.5% PAYE band above K37,000 (enter 9200:37, 37000:37, above:39.5), and NHIMA moves to gross pay. Change them here on that date.</p><div class="grid g3" style="margin-top:12px">${field('VAT %', inp('v', { type: 'number', value: s.vatRate, attrs: 'step="0.5"' }))}${field('Turnover tax %', inp('tt', { type: 'number', value: s.totRate, attrs: 'step="0.5"' }))}${field('Till difference that raises an alert', moneyIn('cd', s.cashDiffLimit))}${field('NAPSA % (each side)', inp('np', { type: 'number', value: s.napsaRate, attrs: 'step="0.5"' }))}${field('NAPSA monthly ceiling', moneyIn('nc', s.napsaCeiling))}${field('NHIMA % (each side)', inp('nh', { type: 'number', value: s.nhimaRate, attrs: 'step="0.5"' }))}</div>
     ${field('PAYE bands (monthly top of band : rate %)', inp('pb', { value: s.paye.map(([t, r]) => (t === Infinity || t === null ? 'above' : t) + ':' + r).join(', ') }), 'e.g. 5100:0, 7100:20, 9200:30, above:37')}
     <div style="margin-top:10px">${checkbox('vr', 'iSell is registered for VAT', s.vatRegistered)}</div><button class="btn primary" style="margin-top:14px"><span class="lbl"><span>Save changes</span></span></button></form>`;
   $('#bf', b).onsubmit = e => { e.preventDefault(); const f = e.currentTarget, btn = f.querySelector('button.primary');
