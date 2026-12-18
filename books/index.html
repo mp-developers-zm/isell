@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4z/wNbrnn18jaq7dWPhNZsPyf51WgjDZN/n/sNL8chw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R0ujr4RK5fjJlxeGEcx3/DsTWvlX2QyFru6UgkI+xyM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>iSell Books</title>
 <meta name="description" content="Sales, stock, serial numbers and the full books for every iSell shop, explained in plain words.">
 <meta property="og:title" content="iSell Books">
 <meta property="og:description" content="The bookkeeping system for iSell electronics stores.">
 <meta name="theme-color" content="#2D186A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234A2BB8'/%3E%3Ccircle cx='32' cy='17' r='5' fill='white'/%3E%3Crect x='27' y='26' width='10' height='26' rx='5' fill='white'/%3E%3C/svg%3E">
 <style>/* Design tokens: iSell purples, glass, spacing, motion. One hue for every shade. */
@@ -163,7 +165,7 @@ hr{border:0;height:1px;background:var(--glass-line);margin:var(--s4) 0}
 .grid{display:grid;gap:18px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .bento{display:grid;gap:18px;grid-template-columns:repeat(12,minmax(0,1fr))}
-.span3{grid-column:span 3}.span4{grid-column:span 4}.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span8{grid-column:span 8}.span12{grid-column:span 12}
+.span2{grid-column:span 2}.span3{grid-column:span 3}.span4{grid-column:span 4}.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span8{grid-column:span 8}.span12{grid-column:span 12}
 .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .row.between{justify-content:space-between}
 .stack{display:flex;flex-direction:column;gap:12px}
@@ -171,7 +173,7 @@ hr{border:0;height:1px;background:var(--glass-line);margin:var(--s4) 0}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .head p{color:var(--ink-2);margin-top:6px;max-width:62ch}
 .tabbar{display:none}
-@media (max-width:1100px){.bento .span3{grid-column:span 6}.bento .span4,.bento .span5,.bento .span7,.bento .span8{grid-column:span 12}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.bento .span2{grid-column:span 3}.bento .span3{grid-column:span 6}.bento .span4,.bento .span5,.bento .span7,.bento .span8{grid-column:span 12}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
   .rail{display:none}
   .main{margin:0;padding:10px 12px calc(96px + env(safe-area-inset-bottom)) 12px}
@@ -179,7 +181,7 @@ hr{border:0;height:1px;background:var(--glass-line);margin:var(--s4) 0}
   .topbar .where small,.topbar .kbd{display:none}
   .topbar #me{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:36px}
   .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
-  .bento .span3,.bento .span6{grid-column:span 12}
+  .bento .span3,.bento .span6{grid-column:span 12}.bento .span2{grid-column:span 6}
   .tabbar{display:flex;position:fixed;z-index:20;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
     border-radius:24px;padding:6px;justify-content:space-around}
   .tabbar .navi{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;min-height:54px;justify-content:center;width:auto;flex:1}
@@ -540,8 +542,14 @@ const DEFAULT_ACCOUNTS = [
   ['1010', 'MTN Mobile Money', 'asset', 'cash', 'Balance on the shop MTN MoMo line.'],
   ['1011', 'Airtel Money', 'asset', 'cash', 'Balance on the shop Airtel Money line.'],
   ['1012', 'Zamtel Kwacha', 'asset', 'cash', 'Balance on the shop Zamtel Kwacha line.'],
-  ['1020', 'Bank: current account', 'asset', 'cash', 'Money in the business bank account.'],
+  ['1020', 'Bank: FNB', 'asset', 'cash', 'Money in the FNB business account.'],
+  ['1021', 'Bank: Zanaco', 'asset', 'cash', 'Money in the Zanaco business account.'],
   ['1030', 'Card payments clearing', 'asset', 'cash', 'Card swipes waiting for the bank to pay them out.'],
+  ['1040', 'Agent booth cash', 'asset', 'agent', 'Cash in the mobile money and bank agent drawer.'],
+  ['1041', 'Agent float: MTN', 'asset', 'agent', 'E-money on the MTN agent line.'],
+  ['1042', 'Agent float: Airtel', 'asset', 'agent', 'E-money on the Airtel agent line.'],
+  ['1043', 'Agent float: FNB', 'asset', 'agent', 'Float on the FNB agent account.'],
+  ['1044', 'Agent float: Zanaco', 'asset', 'agent', 'Float on the Zanaco agent account.'],
   ['1100', 'Customers who owe us', 'asset', 'receivable', 'Sales on account not yet paid (debtors).'],
   ['1110', 'Hire purchase balances', 'asset', 'receivable', 'What hire purchase customers still owe for goods they took home.'],
   ['1200', 'Stock: new devices & accessories', 'asset', 'stock', 'What the new stock on the shelves cost us.'],
@@ -564,6 +572,7 @@ const DEFAULT_ACCOUNTS = [
   ['4100', 'Repair income', 'income', 'other', 'Charges for repair work, before VAT.'],
   ['4200', 'Hire purchase charges & layby fees', 'income', 'other', 'Interest on hire purchase and cancellation fees.'],
   ['4300', 'Other income', 'income', 'other', 'Anything else the business earns.'],
+  ['4400', 'Agent commission', 'income', 'other', 'Commission paid by MTN, Airtel, FNB and Zanaco for agent transactions.'],
   ['5000', 'Cost of goods sold', 'cogs', 'cogs', 'What the items we sold cost us to buy.'],
   ['5100', 'Stock lost, damaged or written off', 'cogs', 'cogs', 'Missing, broken or expired stock.'],
   ['6000', 'Shop rent', 'expense', 'opex', ''], ['6010', 'Electricity (ZESCO)', 'expense', 'opex', ''],
@@ -581,7 +590,8 @@ const PAY_METHODS = [
   { id: '1011', label: 'Airtel Money', icon: 'phone' },
   { id: '1012', label: 'Zamtel', icon: 'phone' },
   { id: '1030', label: 'Card', icon: 'card' },
-  { id: '1020', label: 'Bank transfer', icon: 'bank' },
+  { id: '1020', label: 'FNB transfer', icon: 'bank' },
+  { id: '1021', label: 'Zanaco transfer', icon: 'bank' },
 ];
 const EXPENSE_HINTS = { rent: '6000', zesco: '6010', electricity: '6010', salary: '6020', wages: '6020', internet: '6040', airtime: '6040', data: '6040', fuel: '6050', transport: '6050', delivery: '6050', taxi: '6050', advert: '6060', facebook: '6060', marketing: '6060', boost: '6060', repair: '6070', bank: '6080', charge: '6080', guard: '6090', security: '6090', cleaning: '6100', council: '6110', licence: '6110', levy: '6110' };
 
@@ -591,8 +601,8 @@ let ME = null;         // who is signed in
 const ROLES = {
   owner: { label: 'Owner', pages: '*' },
   manager: { label: 'Manager', pages: '*', deny: ['users', 'reset'] },
-  accountant: { label: 'Bookkeeper', pages: ['home', 'sales', 'stock', 'imei', 'purchases', 'layby', 'customers', 'expenses', 'money', 'payroll', 'vat', 'books', 'reports', 'health', 'settings'], deny: ['users', 'reset'] },
-  cashier: { label: 'Cashier', pages: ['till', 'sales', 'imei', 'layby', 'repairs', 'customers'] },
+  accountant: { label: 'Bookkeeper', pages: ['home', 'sales', 'stock', 'imei', 'purchases', 'layby', 'customers', 'expenses', 'money', 'agent', 'payroll', 'vat', 'books', 'reports', 'health', 'settings'], deny: ['users', 'reset'] },
+  cashier: { label: 'Cashier', pages: ['till', 'sales', 'imei', 'layby', 'repairs', 'customers', 'agent'] },
 };
 function can(page) { if (!ME || page === 'reset') return false; const r = ROLES[ME.role]; if (r.pages !== '*' && !r.pages.includes(page)) return false; return !(r.deny || []).includes(page); }
 function blankBooks() {
@@ -608,7 +618,7 @@ function blankBooks() {
     branches: [{ id: 'main', name: 'Main shop', till: '1001' }, { id: 'arc', name: 'Arcades store', till: '1002' }, { id: 'web', name: 'Online (isellzm.com)', till: '1020' }],
     users: [], accounts: DEFAULT_ACCOUNTS.map(a => ({ ...a })),
     products: [], units: [], moves: [], customers: [], suppliers: [], sales: [], purchases: [], expenses: [],
-    plans: [], repairs: [], staff: [], payruns: [], journal: [], recurring: [], cashups: [], audit: [], statements: [], closes: [],
+    plans: [], repairs: [], staff: [], payruns: [], journal: [], recurring: [], cashups: [], audit: [], statements: [], closes: [], transfers: [], agent: [], flags: [],
   };
 }
 /* data/cloud: the books live in iSell's Supabase database (isell-website project, books_* tables).
@@ -616,8 +626,8 @@ function blankBooks() {
    The publishable key below is meant to be public; access is decided by staff logins and database rules. */
 const SB_URL = 'https://asctcxkbhfigfdggksgi.supabase.co', SB_KEY = 'sb_publishable_JTrh7-6VogQwvCbNBntjeA_0HixxcgV';
 const SKEY = 'isell-books-session', MGR = ['owner', 'manager', 'accountant'];
-const CASHIER_COLS = ['sales', 'units', 'moves', 'customers', 'plans', 'repairs', 'cashups', 'audit', 'journal', 'products'];
-const CASHIER_HIDDEN = ['staff', 'payruns', 'recurring', 'statements', 'closes'];
+const CASHIER_COLS = ['sales', 'units', 'moves', 'customers', 'plans', 'repairs', 'cashups', 'audit', 'journal', 'products', 'agent'];
+const CASHIER_HIDDEN = ['staff', 'payruns', 'recurring', 'statements', 'closes', 'transfers', 'flags'];
 const NO_KINDS = ['sale', 'po', 'exp', 'je', 'job'];
 const CLOUD = { session: null, keep: true, sent: new Map(), ord: new Map(), pool: {}, filling: {}, busy: false, again: false, offline: false, err: '', since: '', logOk: { ok: true }, poll: 0, loaded: false };
 class CloudError extends Error { constructor(m, status = 0, code = '') { super(m); this.status = status; this.code = code; } }
@@ -742,11 +752,13 @@ async function loadBooks() {
   BOOK_COLS.forEach(c => sortCol(books, c));
   CLOUD.since = rows.length ? rows[rows.length - 1].updated_at : new Date(0).toISOString();
   S = books;
+  for (const a of blankBooks().accounts) if (!S.accounts.some(x => x.code === a.code)) S.accounts.push({ ...a });
+  { const fnb = S.accounts.find(a => a.code === '1020'); if (fnb && fnb.name === 'Bank: current account') Object.assign(fnb, { name: 'Bank: FNB', help: 'Money in the FNB business account.' }); }
   const un = store.get('isell-books-unsent');
   if (un && un.who === ME.id && Array.isArray(un.rows)) { for (const [k, v] of un.rows) applyRow({ col: k.slice(0, k.indexOf('/')), id: k.slice(k.indexOf('/') + 1), data: JSON.parse(v), deleted: false }, S); for (const [k] of un.rows) CLOUD.sent.delete(k); }
   CLOUD.loaded = true;
   if (MGR.includes(ME.role)) rpc('books_log_check').then(r => { CLOUD.logOk = r || { ok: true }; }).catch(() => { });
-  if (MGR.includes(ME.role) && !hasAccounts) save();
+  if (MGR.includes(ME.role)) save();
 }
 /* Pick up what other tills and people saved */
 async function pullChanges() {
@@ -940,6 +952,7 @@ function sell({ date, br, customerId = '', staff = '', lines, pays, tradeIn = nu
   const sale = { id: saleId, no, date, br, customerId, staff, lines: saleLines, pays, tradeIn: tradeUnit ? { ...tradeIn, unitId: tradeUnit.id, serial: tradeUnit.serial } : null, total, vat: r2(vatT), cost: r2(cogsT), profit, status: 'paid', note, je: e.id };
   if (pays.some(p => p.method === 'account')) { sale.status = 'owing'; sale.owed = sum(pays.filter(p => p.method === 'account'), p => p.amount); sale.due = addDays(date, 30); }
   S.sales.push(sale); audit('Sale', `${no} ${money(total)} at ${branch(br).name}`); save();
+  { const dup = findDupSale(sale); if (dup) setTimeout(() => toast(`${no} looks the same as ${dup.no}. If it was rung up twice, refund one.`, 'alert'), 400); }
   return sale;
 }
 function refundSale(saleId, { date, reason, restock = 'in' }) {
@@ -1249,7 +1262,7 @@ const inp = (id, { type = 'text', value = '', ph = '', attrs = '' } = {}) => `<i
 const moneyIn = (id, value = '', attrs = '') => inp(id, { type: 'text', value: value === '' ? '' : r2(value), ph: 'K 0.00', attrs: `inputmode="decimal" autocomplete="off" ${attrs}` });
 const dateIn = (id, value = today()) => inp(id, { type: 'date', value });
 const sel = (id, opts, value = '', attrs = '') => `<select class="in" id="${id}" name="${id}" ${attrs}>${opts.map(o => Array.isArray(o) ? `<option value="${esc(o[0])}" ${String(o[0]) === String(value) ? 'selected' : ''}>${esc(o[1])}</option>` : `<optgroup label="${esc(o.group)}">${o.items.map(x => `<option value="${esc(x[0])}" ${String(x[0]) === String(value) ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</optgroup>`).join('')}</select>`;
-const branchOpts = (all = false) => (all ? [['', 'All shops']] : []).concat(S.branches.map(b => [b.id, b.name]));
+const branchOpts = (all = false) => (all ? [['', 'All shops']] : []).concat(S.branches.filter(b => b.active !== false).map(b => [b.id, b.name]));
 const cashOpts = () => cashAccounts().map(a => [a.code, a.name]);
 const payOpts = () => PAY_METHODS.map(m => [m.id, m.label]);
 const custOpts = (blank = 'Walk-in customer') => [['', blank]].concat(S.customers.map(c => [c.id, c.name]));
@@ -1360,6 +1373,7 @@ function healthChecks() {
   const prevEnd = addDays(monthStart(t), -1); if (!S.settings.lockDate || S.settings.lockDate < prevEnd) add('', 'lock', `${monthLabel(prevEnd)} is not closed yet`, 'Close the month so nobody can change old figures by mistake.', 'settings');
   if (!verifyAudit().ok) add('bad', 'shield', 'The activity log was changed', 'Someone edited saved records outside the app. Check Settings > Activity log.', 'settings');
   const stat = bal('2200') + bal('2210') + bal('2220'); if (stat > 0 && +t.slice(8) >= 5) add('warn', 'badge', `${money(stat)} payroll taxes to pay`, 'PAYE, NAPSA and NHIMA are usually due by the 10th (confirm with each office).', 'payroll');
+  const mk = mistakeChecks(); if (mk.length) add(mk.some(m => m.tone === 'bad') ? 'bad' : 'warn', 'alert', `${mk.length} possible mistake${mk.length > 1 ? 's' : ''} to check`, mk.slice(0, 2).map(m => m.title).join('; ') + (mk.length > 2 ? '…' : ''), 'health');
   return out;
 }
 const alertHTML = a => `<div class="alert ${a.tone}"><span class="ai">${ic(a.icon)}</span><div class="grow"><b>${esc(a.title)}</b><p class="muted" style="margin-top:2px">${esc(a.text)}</p></div>${a.page && can(a.page) ? `<a class="more" href="#${a.page}" data-go="${a.page}">Open${moreArrow}</a>` : ''}</div>`;
@@ -1373,15 +1387,15 @@ PAGES.home = {
   title: 'Today', sub: 'How the business is doing right now', icon: 'home',
   render(v) {
     const t = today(), y = addDays(t, -1), ms = monthStart(t), lms = addMonths(ms, -1);
-    const sT = sum(salesBetween(t, t), s => s.total), sY = sum(salesBetween(y, y), s => s.total), nT = salesBetween(t, t).length;
-    const m = pnl(ms, t), lm = pnl(lms, addDays(lms, daysBetween(ms, t)));
-    const cash = sum(cashAccounts(), a => bal(a.code)), stock = stockValue();
+    const sT = sum(salesBetween(t, t, SHOP), s => s.total), sY = sum(salesBetween(y, y, SHOP), s => s.total), nT = salesBetween(t, t, SHOP).length;
+    const m = pnl(ms, t, SHOP), lm = pnl(lms, addDays(lms, daysBetween(ms, t)), SHOP);
+    const cash = sum(cashAccounts(), a => bal(a.code)), stock = stockValue(SHOP);
     const diff = sY ? (sT - sY) / sY * 100 : 0;
-    const pays = {}; for (const s of salesBetween(ms, t)) for (const p of s.pays) if (p.amount) { const k = methodLabel(p.method).replace(/ (Money|MoMo)$/, ''); pays[k] = (pays[k] || 0) + p.amount; }
-    const top = {}; for (const s of salesBetween(ms, t)) for (const l of s.lines) { const o = top[l.pid] || (top[l.pid] = { n: l.name, q: 0, v: 0, p: 0 }); o.q += l.qty; o.v += l.qty * l.price - (l.disc || 0); o.p += l.qty * l.price - (l.disc || 0) - l.vat - l.cost; }
+    const pays = {}; for (const s of salesBetween(ms, t, SHOP)) for (const p of s.pays) if (p.amount) { const k = methodLabel(p.method).replace(/ (Money|MoMo)$/, ''); pays[k] = (pays[k] || 0) + p.amount; }
+    const top = {}; for (const s of salesBetween(ms, t, SHOP)) for (const l of s.lines) { const o = top[l.pid] || (top[l.pid] = { n: l.name, q: 0, v: 0, p: 0 }); o.q += l.qty; o.v += l.qty * l.price - (l.disc || 0); o.p += l.qty * l.price - (l.disc || 0) - l.vat - l.cost; }
     const topRows = Object.values(top).sort((a, b) => b.p - a.p).slice(0, 6);
     const alerts = healthChecks();
-    v.innerHTML = `${pageHead(`${greet()}, ${esc(ME.name)}`, `${fmtDate(t)} · ${alerts.length ? alerts.length + ' thing' + (alerts.length > 1 ? 's' : '') + ' worth a look' : 'Nothing needs you today'}`,
+    v.innerHTML = `${pageHead(`${greet()}, ${esc(ME.name)}`, `${fmtDate(t)} · ${SHOP ? esc(shopName()) + ' · ' : ''}${alerts.length ? alerts.length + ' thing' + (alerts.length > 1 ? 's' : '') + ' worth a look' : 'Nothing needs you today'}`,
       `${can('expenses') ? `<button class="btn" data-go="expenses">${ic('wallet')}Record a cost</button>` : ''}${can('till') ? `<button class="btn primary big" data-go="till">${ic('till')}New sale</button>` : ''}`)}
     <div class="bento" style="margin-top:22px">
       ${kpi('Sales today', money(sT, { dp: 0 }), `${nT} sale${nT === 1 ? '' : 's'} · ${sY ? (diff >= 0 ? '▲ ' : '▼ ') + pct(Math.abs(diff)) + ' on yesterday' : 'first sales of the day'}`, diff >= 0 ? 'good' : 'bad')}
@@ -1408,7 +1422,9 @@ PAGES.health = {
       ${kpi('Owed to you', money(sum(S.sales.filter(s => s.status === 'owing'), s => s.owed) + bal('1110'), { dp: 0 }), 'Customers and hire purchase')}
       ${kpi('You owe suppliers', money(bal('2000'), { dp: 0 }), `${S.purchases.filter(p => p.total - p.paid > .01).length} open bills`)}
       <section class="card span12 rise"><div class="stack">${a.map(alertHTML).join('') || emptyState('All clear', 'Your books look healthy today.')}</div></section>
+      ${mistakesCard()}
     </div>`;
+    bindMistakes(v);
   },
 };
 
@@ -1583,10 +1599,208 @@ function oldSaleForm() {
     });
   };
 }
+/* Shop picker: show Today, Sales and Reports for one shop or all of them. Kept per computer. */
+let SHOP = (() => { try { return localStorage.getItem('isell-books-shop') || ''; } catch { return ''; } })();
+const shopName = () => SHOP ? branch(SHOP).name : 'All shops';
+function setShop(id) { SHOP = S.branches.some(b => b.id === id) ? id : ''; try { localStorage.setItem('isell-books-shop', SHOP); } catch { } }
+const liveBranches = () => S.branches.filter(b => b.active !== false);
+/* Settings > Shops: add, rename or switch off a shop. Each shop has its own cash till account. */
+function sShops(b) {
+  const canEdit = ['owner', 'manager'].includes(ME.role);
+  b.innerHTML = `<section class="card rise" style="max-width:900px"><div class="row between" style="flex-wrap:wrap;gap:10px"><h3>Shops</h3>${canEdit ? `<button class="btn sm" id="nShop">${ic('plus')}Add shop</button>` : ''}</div>
+    <p class="muted" style="margin-top:4px">Every sale, bill and cost belongs to a shop, so you can see the books for one shop or all of them with the shop picker at the top.</p>
+    ${tbl([['Shop'], ['Cash till account'], ['Sales this month', 'r'], ['']], S.branches.map(x => [`<b>${esc(x.name)}</b>${x.active === false ? ' ' + chip('Switched off', 'warn') : ''}`, esc(acctName(x.till)), moneyCell(sum(salesBetween(monthStart(today()), today(), x.id), s => s.total)), canEdit ? `<button class="btn sm ghost" data-sh="${esc(x.id)}">Change</button>` : '']))}</section>`;
+  const n = $('#nShop', b); if (n) n.onclick = () => shopForm(null, b);
+  b.onclick = e => { const x = e.target.closest('[data-sh]'); if (x) shopForm(S.branches.find(y => y.id === x.dataset.sh), b); };
+}
+function shopForm(sh, b) {
+  const d = modal({ title: sh ? 'Change ' + esc(sh.name) : 'Add a shop', body: `${field('Shop name', inp('shN', { value: sh ? sh.name : '', ph: 'e.g. Cairo Road store' }))}${sh ? `<div style="margin-top:8px">${checkbox('shA', 'Open (switch off a shop that has closed; its past figures stay)', sh.active !== false)}</div>` : '<p class="hint">A cash till account is created for the new shop.</p>'}`, foot: '<button class="btn" data-close>Cancel</button><button class="btn primary" id="go">Save</button>' });
+  d.querySelector('#go').onclick = e => attempt(e.currentTarget, () => {
+    const name = val(d, 'shN').trim(); if (!name) throw new BooksError('Enter the shop name.');
+    if (S.branches.some(x => x !== sh && x.name.toLowerCase() === name.toLowerCase())) throw new BooksError('There is already a shop with that name.');
+    if (sh) { const act = $('#shA', d).checked; if (!act && liveBranches().length === 1 && sh.active !== false) throw new BooksError('At least one shop has to stay open.'); sh.name = name; sh.active = act; const a = S.accounts.find(x => x.code === sh.till); if (a && a.code.startsWith('100')) a.name = 'Cash till: ' + name; audit('Shop changed', name); }
+    else { let code = 1003; while (S.accounts.some(a => a.code === String(code)) && code < 1009) code++; if (S.accounts.some(a => a.code === String(code))) throw new BooksError('No more till accounts are free. Ask your developer to add more.');
+      S.accounts.push({ code: String(code), name: 'Cash till: ' + name, type: 'asset', sub: 'cash', help: 'Notes and coins in the ' + name + ' till.' });
+      let id = name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 10) || 'shop'; while (S.branches.some(x => x.id === id)) id += '2';
+      S.branches.push({ id, name, till: String(code), active: true }); audit('Shop added', name); }
+    save(); d.close(); toast('Saved'); sShops(b);
+  });
+}
+/* Mobile money and bank transfers (MTN, Airtel, FNB, Zanaco): a register of every transfer with its reference number,
+   who sent or received it and any fee. A transfer that is already in the books (a sale, bill or expense) is only logged;
+   other money in or out, moves between our accounts and fees are posted to the books here. */
+const XFER_ACCTS = ['1010', '1011', '1020', '1021'];
+const xferOpts = () => XFER_ACCTS.filter(c => S.accounts.some(a => a.code === c)).map(c => [c, acctName(c)]);
+const cleanRef = r => String(r || '').trim().toUpperCase().replace(/\s+/g, '');
+function recordTransfer({ date, dir, acct, to = '', amount, fee = 0, ref = '', party = '', purpose, expAcct = '', note = '' }) {
+  amount = r2(+amount); fee = r2(+fee || 0); ref = cleanRef(ref);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '') || date > today()) throw new BooksError('Pick the date of the transfer (today or earlier).');
+  if (!XFER_ACCTS.includes(acct)) throw new BooksError('Pick the account the money went through.');
+  if (!(amount > 0)) throw new BooksError('Enter the amount.');
+  if (fee < 0) throw new BooksError('The fee can’t be negative.');
+  if (ref && S.transfers.some(t => t.ref === ref && t.acct === acct && t.status !== 'cancelled')) throw new BooksError(`Reference ${ref} is already in the transfer log for ${acctName(acct)}. It may have been entered twice.`);
+  const id = uid(), lines = []; let words = '';
+  if (dir === 'move') {
+    if (!XFER_ACCTS.concat(cashAccounts().map(a => a.code)).includes(to) || to === acct) throw new BooksError('Pick a different account to move the money to.');
+    lines.push({ a: to, dr: amount }, { a: acct, cr: amount }); words = `${money(amount)} moved from ${acctName(acct)} to ${acctName(to)}.`;
+  } else if (purpose === 'other-in') { lines.push({ a: acct, dr: amount }, { a: '4300', cr: amount }); words = `${money(amount)} came into ${acctName(acct)}${party ? ' from ' + party : ''} and is counted as other income.`; }
+  else if (purpose === 'capital') { lines.push({ a: acct, dr: amount }, { a: '3000', cr: amount }); words = `The owner put ${money(amount)} into ${acctName(acct)}.`; }
+  else if (purpose === 'expense') { if (!expAcct) throw new BooksError('Pick what the money was spent on.'); lines.push({ a: expAcct, dr: amount }, { a: acct, cr: amount }); words = `${money(amount)} paid from ${acctName(acct)}${party ? ' to ' + party : ''} for ${acctName(expAcct)}.`; }
+  else if (purpose === 'drawings') { lines.push({ a: '3100', dr: amount }, { a: acct, cr: amount }); words = `The owner took ${money(amount)} out of ${acctName(acct)}. That isn’t a business cost.`; }
+  else if (purpose !== 'logged') throw new BooksError('Say what the transfer was for.');
+  const feeFrom = dir === 'move' ? acct : acct;
+  if (fee) lines.push({ a: '6080', dr: fee }, { a: feeFrom, cr: fee });
+  let je = '';
+  if (lines.length) { const e = post({ date, ref: ref || 'TRF', kind: dir === 'move' ? 'transfer' : 'transfer-log', memo: `${dir === 'in' ? 'Money in' : dir === 'out' ? 'Money out' : 'Moved'} via ${acctName(acct)}${party ? ' · ' + party : ''}${ref ? ' · ref ' + ref : ''}`, lines, explain: (words || `Logged a ${dir === 'in' ? 'payment received' : 'payment sent'} that is already in the books.`) + (fee ? ` ${acctName(acct)} charged a ${money(fee)} fee, counted under bank and mobile money charges.` : '') }); je = e.id; }
+  const t = { id, date, dir, acct, to, amount, fee, ref, party: String(party).slice(0, 80), purpose, expAcct, note: String(note).slice(0, 160), je, by: ME.name, at: new Date().toISOString(), status: 'ok' };
+  S.transfers.push(t); audit('Transfer logged', `${acctName(acct)} ${dir} ${money(amount)}${ref ? ' ref ' + ref : ''}`); save();
+  return t;
+}
+function transferLogForm() {
+  const d = modal({ title: 'Log a transfer', wide: true, body: `${seg('tDir', [['in', 'Money in'], ['out', 'Money out'], ['move', 'Between our accounts']], 'in')}
+    <div class="grid g2" style="margin-top:14px">${field('Account', sel('tA', xferOpts(), '1010'))}<div id="tToW"></div>
+      ${field('Amount', moneyIn('tAmt'))}${field('Fee charged (if any)', moneyIn('tFee'))}
+      ${field('Reference / transaction ID', inp('tRef', { ph: 'From the SMS or bank slip', attrs: 'autocapitalize="characters" spellcheck="false"' }))}${field('From / to (name, phone or account)', inp('tP'))}
+      ${field('Date', dateIn('tD'))}<div id="tPurW"></div></div>${field('Note (optional)', inp('tN'))}
+    <p class="hint" id="tH" style="margin-top:6px"></p>`, foot: '<button class="btn" data-close>Cancel</button><button class="btn primary" id="go">Save transfer</button>' });
+  let dir = 'in';
+  const draw = () => {
+    $('#tToW', d).innerHTML = dir === 'move' ? field('Move to', sel('tTo', [...xferOpts(), ...cashOpts().filter(o => !XFER_ACCTS.includes(o[0]))].filter(o => o[0] !== val(d, 'tA')))) : '';
+    $('#tPurW', d).innerHTML = dir === 'move' ? '' : field('What was it for?', sel('tPur', dir === 'in' ? [['logged', 'A sale or customer payment already rung up'], ['other-in', 'Other money in (not a sale)'], ['capital', 'Owner putting money in']] : [['logged', 'A supplier bill or expense already entered'], ['expense', 'An expense not entered yet'], ['drawings', 'Owner taking money out']]));
+    const pu = $('#tPur', d); if (pu) pu.onchange = hint; hint();
+  };
+  const hint = () => { const pu = val(d, 'tPur'); $('#tH', d).textContent = dir === 'move' ? 'Moves money between accounts. Total money stays the same; a fee is counted as a cost.' : pu === 'logged' ? 'Only logged with its reference, so it isn’t counted twice. A fee is still recorded as a cost.' : pu === 'expense' ? '' : 'This is also recorded in the books.';
+    const w = $('#tExpW', d); if (pu === 'expense' && !w) $('#tPurW', d).insertAdjacentHTML('beforeend', `<div id="tExpW">${field('Spent on', sel('tExp', expenseOpts()))}</div>`); if (pu !== 'expense' && w) w.remove(); };
+  bindSeg(d, 'tDir', x => { dir = x; draw(); }); d.querySelector('#tA').onchange = draw; draw();
+  d.querySelector('#go').onclick = e => attempt(e.currentTarget, () => {
+    const a = val(d, 'tA'), amt = num(val(d, 'tAmt')), fee = num(val(d, 'tFee')) || 0;
+    if ((dir !== 'in' && !(val(d, 'tPur') === 'logged')) && amt + fee > bal(a) + .01) throw new BooksError(`${acctName(a)} only has ${money(bal(a))} in the books.`);
+    const t = recordTransfer({ date: val(d, 'tD'), dir, acct: a, to: val(d, 'tTo'), amount: amt, fee, ref: val(d, 'tRef'), party: val(d, 'tP'), purpose: dir === 'move' ? 'move' : val(d, 'tPur'), expAcct: val(d, 'tExp'), note: val(d, 'tN') });
+    if (t) { d.close(); toast('Transfer saved' + (t.ref ? ' · ' + t.ref : ''), 'swap'); rerender(); }
+  });
+}
+function transfersCard() {
+  const m0 = monthStart(today()), list = S.transfers.filter(t => t.status !== 'cancelled'), mon = list.filter(t => t.date >= m0);
+  const per = XFER_ACCTS.filter(c => S.accounts.some(a => a.code === c)).map(c => { const x = mon.filter(t => t.acct === c); return `<div class="row between" style="padding:6px 0"><span>${esc(acctName(c))}</span><small class="muted">in ${money(sum(x.filter(t => t.dir === 'in'), t => t.amount), { dp: 0 })} · out ${money(sum(x.filter(t => t.dir !== 'in'), t => t.amount), { dp: 0 })} · fees ${money(sum(x, t => t.fee), { dp: 0 })}</small><b class="num">${money(bal(c), { dp: 0 })}</b></div>`; }).join('');
+  return `<section class="card span12 rise"><div class="row between" style="flex-wrap:wrap;gap:10px"><div><h3>Transfers: MTN, Airtel, FNB and Zanaco</h3><p class="muted">Every transfer with its reference number, so you can find it when a customer or supplier asks.</p></div><button class="btn primary sm" id="tLog">${ic('swap')}Log a transfer</button></div>
+    <div style="margin:10px 0">${per}</div><div style="margin:8px 0">${searchBox('tQ', 'Search reference, name or phone')}</div><div id="tList"></div></section>`;
+}
+function bindTransfers(v) {
+  const b = $('#tLog', v); if (!b) return; b.onclick = transferLogForm;
+  const draw = q => { q = cleanRef(q); const rows = S.transfers.filter(t => !q || t.ref.includes(q) || cleanRef(t.party).includes(q)).slice().reverse().slice(0, 60);
+    $('#tList', v).innerHTML = tbl([['Date'], ['Account'], ['In / out'], ['Reference'], ['From / to'], ['Amount', 'r'], ['Fee', 'r']], rows.map(t => [fmtShort(t.date), esc(acctName(t.acct)) + (t.to ? ' → ' + esc(acctName(t.to)) : ''), chip(t.dir === 'in' ? 'In' : t.dir === 'out' ? 'Out' : 'Moved', t.dir === 'in' ? 'good' : ''), `<b>${esc(t.ref || '—')}</b>`, esc(t.party), moneyCell(t.amount), t.fee ? moneyCell(t.fee) : '']), { empty: ['No transfers logged yet', 'Log MTN, Airtel, FNB and Zanaco transfers with their reference numbers.'] }); };
+  bindSearch(v, draw); draw('');
+}
+
+/* Agent booth: deposits (cash in) and withdrawals (cash out) for customers on the MTN, Airtel, FNB and Zanaco agent lines.
+   Each line has its own e-float; the booth has one cash drawer. Commission is counted when the provider pays it. */
+const AGENT_LINES = [['mtn', 'MTN', '1041'], ['airtel', 'Airtel', '1042'], ['fnb', 'FNB', '1043'], ['zanaco', 'Zanaco', '1044']];
+const AGENT_CASH = '1040';
+const lineOf = id => AGENT_LINES.find(l => l[0] === id) || AGENT_LINES[0];
+function agentTx({ date = today(), line, kind, amount, commission = 0, ref = '', phone = '', name = '', from = '' }) {
+  const [lid, label, acct] = lineOf(line); amount = r2(+amount); commission = r2(+commission || 0); ref = cleanRef(ref);
+  if (!(amount > 0)) throw new BooksError('Enter the amount.');
+  if (date > today()) throw new BooksError('The date can’t be in the future.');
+  if (ref && S.agent.some(t => t.ref === ref && t.line === lid && t.kind === kind)) throw new BooksError(`Reference ${ref} is already recorded for ${label}. It may have been entered twice.`);
+  let lines, words;
+  if (kind === 'deposit') { if (bal(acct) + .01 < amount) throw new BooksError(`${label} float is only ${money(bal(acct))}. Top up the float first.`); lines = [{ a: AGENT_CASH, dr: amount }, { a: acct, cr: amount }]; words = `A customer deposited ${money(amount)} on ${label}: cash in the drawer went up, ${label} float went down.`; }
+  else if (kind === 'withdraw') { if (bal(AGENT_CASH) + .01 < amount) throw new BooksError(`The agent cash drawer only has ${money(bal(AGENT_CASH))}. Move cash into it first.`); lines = [{ a: acct, dr: amount }, { a: AGENT_CASH, cr: amount }]; words = `A customer withdrew ${money(amount)} on ${label}: ${label} float went up, cash in the drawer went down.`; }
+  else if (kind === 'topup') { if (!from) throw new BooksError('Pick where the money for the float came from.'); if (from !== '3000' && bal(from) + .01 < amount) throw new BooksError(`${acctName(from)} only has ${money(bal(from))}.`); lines = [{ a: acct, dr: amount }, { a: from, cr: amount }]; words = `${money(amount)} added to the ${label} float from ${acctName(from)}.`; }
+  else if (kind === 'commission') { lines = [{ a: from || acct, dr: amount }, { a: '4400', cr: amount }]; words = `${label} paid ${money(amount)} agent commission into ${acctName(from || acct)}. That is income.`; }
+  else if (kind === 'cashmove') { if (!from) throw new BooksError('Pick where the cash moves.'); const toDrawer = from !== '__out'; const other = toDrawer ? from : name; if (!other) throw new BooksError('Pick the other account.'); if (toDrawer && bal(other) + .01 < amount) throw new BooksError(`${acctName(other)} only has ${money(bal(other))}.`); if (!toDrawer && bal(AGENT_CASH) + .01 < amount) throw new BooksError(`The agent cash drawer only has ${money(bal(AGENT_CASH))}.`); lines = toDrawer ? [{ a: AGENT_CASH, dr: amount }, { a: other, cr: amount }] : [{ a: other, dr: amount }, { a: AGENT_CASH, cr: amount }]; words = `${money(amount)} cash moved ${toDrawer ? 'into' : 'out of'} the agent drawer.`; name = ''; }
+  else throw new BooksError('Unknown agent transaction.');
+  const e = post({ date, ref: ref || 'AGENT', kind: 'agent', memo: `Agent ${label}: ${({ deposit: 'deposit', withdraw: 'withdrawal', topup: 'float top-up', commission: 'commission', cashmove: 'cash move' })[kind]}${phone ? ' · ' + phone : ''}${ref ? ' · ref ' + ref : ''}`, lines, explain: words });
+  const t = { id: uid(), date, at: new Date().toISOString(), line: lid, kind, amount, commission, ref, phone: String(phone).slice(0, 20), name: String(name).slice(0, 60), by: ME.name, br: ME.branch || 'main', je: e.id };
+  S.agent.push(t); audit('Agent ' + kind, `${label} ${money(amount)}${ref ? ' ref ' + ref : ''}`); save();
+  return t;
+}
+const AG = { line: 'mtn', kind: 'deposit', q: '' };
+PAGES.agent = {
+  title: 'Agent booth', sub: 'MTN, Airtel, FNB and Zanaco deposits and withdrawals', icon: 'wallet',
+  render(v) {
+    const t0 = today(), m0 = monthStart(t0), todays = S.agent.filter(t => t.date === t0), mon = S.agent.filter(t => t.date >= m0);
+    const comm = sum(mon.filter(t => t.kind === 'commission'), t => t.amount), expect = sum(mon, t => t.commission || 0);
+    v.innerHTML = `${pageHead('Agent booth', 'Record each customer deposit or withdrawal as it happens. Floats and the cash drawer update on their own.', `${MGR.includes(ME.role) ? `<button class="btn" id="agTop">${ic('plus')}Top up float</button><button class="btn" id="agCom">${ic('coins')}Commission received</button>` : ''}<button class="btn" id="agCash">${ic('swap')}Move cash</button>`)}
+    <div class="bento" style="margin-top:18px">${kpi('Agent cash drawer', money(bal(AGENT_CASH), { dp: 0 }), `${todays.filter(t => t.kind === 'deposit' || t.kind === 'withdraw').length} transactions today`, '', 'span4')}
+      ${AGENT_LINES.map(([id, label, a]) => kpi(label + ' float', money(bal(a), { dp: 0 }), `${todays.filter(t => t.line === id && t.kind === 'deposit').length} deposits · ${todays.filter(t => t.line === id && t.kind === 'withdraw').length} withdrawals today`, bal(a) < 500 ? 'warn' : '', 'span2')).join('')}
+      <form class="card span5 rise" id="agF" novalidate><h3>New transaction</h3>
+        <div style="margin-top:10px">${seg('agL', AGENT_LINES.map(l => [l[0], l[1]]), AG.line)}</div><div style="margin-top:8px">${seg('agK', [['deposit', 'Deposit (cash in)'], ['withdraw', 'Withdrawal (cash out)']], AG.kind)}</div>
+        <div class="grid g2" style="margin-top:12px">${field('Amount', moneyIn('agA'))}${field('Customer phone or account', inp('agP', { type: 'tel', attrs: 'inputmode="tel"' }))}${field('Transaction ID', inp('agR', { ph: 'From the SMS', attrs: 'autocapitalize="characters" spellcheck="false"' }))}${field('Commission shown (optional)', moneyIn('agC'))}</div>
+        <button class="btn primary" style="width:100%;margin-top:12px"><span class="lbl"><span>Save</span></span></button><p class="hint" id="agH" style="margin-top:6px"></p></form>
+      <section class="card span7 rise"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3>Recent</h3><div style="min-width:220px">${searchBox('agQ', 'Phone or transaction ID', AG.q)}</div></div><div id="agList"></div></section>
+      ${MGR.includes(ME.role) ? kpi('Commission received this month', money(comm, { dp: 0 }), expect ? `About ${money(expect, { dp: 0 })} shown on this month’s transactions` : 'Record it when MTN, Airtel, FNB or Zanaco pays it', 'good', 'span12') : ''}</div>`;
+    const list = () => { const q = cleanRef(AG.q); const rows = S.agent.filter(t => !q || t.ref.includes(q) || cleanRef(t.phone).includes(q)).slice().reverse().slice(0, 40);
+      $('#agList', v).innerHTML = tbl([['When'], ['Line'], ['What'], ['Phone'], ['Transaction ID'], ['Amount', 'r']], rows.map(t => [`<small>${fmtShort(t.date)} ${esc((t.at || '').slice(11, 16))}</small>`, esc(lineOf(t.line)[1]), chip(({ deposit: 'Deposit', withdraw: 'Withdrawal', topup: 'Float top-up', commission: 'Commission', cashmove: 'Cash move' })[t.kind], t.kind === 'deposit' ? 'good' : t.kind === 'withdraw' ? 'warn' : 'brand'), esc(t.phone), esc(t.ref), moneyCell(t.amount)]), { empty: ['Nothing yet', 'Deposits and withdrawals appear here as you save them.'] }); };
+    const hint = () => { const [, label, a] = lineOf(AG.line); $('#agH', v).textContent = AG.kind === 'deposit' ? `Customer gives you cash, you send from the ${label} float (${money(bal(a))}).` : `Customer sends to your ${label} line, you give cash from the drawer (${money(bal(AGENT_CASH))}).`; };
+    bindSeg(v, 'agL', x => { AG.line = x; hint(); }); bindSeg(v, 'agK', x => { AG.kind = x; hint(); }); hint();
+    bindSearch(v, q => { AG.q = q; list(); }); list(); popAll(v);
+    $('#agF', v).onsubmit = e => { e.preventDefault(); const f = e.currentTarget, btn = f.querySelector('button.primary');
+      if (!(num(val(f, 'agA')) > 0)) return shake($('#agA', f), 'Enter the amount.');
+      attempt(btn, () => { const t = agentTx({ line: AG.line, kind: AG.kind, amount: num(val(f, 'agA')), commission: num(val(f, 'agC')) || 0, ref: val(f, 'agR'), phone: val(f, 'agP') }); if (t) { toast(`${lineOf(t.line)[1]} ${t.kind === 'deposit' ? 'deposit' : 'withdrawal'} saved · ${money(t.amount)}`, 'check'); rerender(); } }); };
+    const top = $('#agTop', v); if (top) top.onclick = () => agentForm('topup');
+    const com = $('#agCom', v); if (com) com.onclick = () => agentForm('commission');
+    $('#agCash', v).onclick = () => agentForm('cashmove');
+  },
+};
+function agentForm(kind) {
+  const titles = { topup: 'Top up a float', commission: 'Commission received', cashmove: 'Move cash in or out of the agent drawer' };
+  const srcOpts = [...cashOpts(), ['3000', 'Opening float (money already on the line when you started)']];
+  const body = kind === 'cashmove'
+    ? `${seg('cmW', [['in', 'Into the drawer'], ['out', 'Out of the drawer']], 'in')}<div class="grid g2" style="margin-top:12px">${field('Other account', sel('cmA', cashOpts(), '1001'))}${field('Amount', moneyIn('cmM'))}</div>`
+    : `<div class="grid g2">${field('Line', sel('fL', AGENT_LINES.map(l => [l[0], l[1]]), AG.line))}${field('Amount', moneyIn('fM'))}${kind === 'topup' ? field('Money came from', sel('fS', srcOpts, '1020')) : field('Paid into', sel('fS', [['', 'That line’s float'], ...cashOpts()]))}${field('Reference (optional)', inp('fR'))}${field('Date', dateIn('fD'))}</div>`;
+  const d = modal({ title: titles[kind], body, foot: '<button class="btn" data-close>Cancel</button><button class="btn primary" id="go">Save</button>' });
+  let w = 'in'; bindSeg(d, 'cmW', x => w = x);
+  d.querySelector('#go').onclick = e => attempt(e.currentTarget, () => {
+    const t = kind === 'cashmove' ? agentTx({ line: 'mtn', kind, amount: num(val(d, 'cmM')), from: w === 'in' ? val(d, 'cmA') : '__out', name: w === 'out' ? val(d, 'cmA') : '' })
+      : agentTx({ date: val(d, 'fD'), line: val(d, 'fL'), kind, amount: num(val(d, 'fM')), ref: val(d, 'fR'), from: val(d, 'fS') });
+    if (t) { d.close(); toast('Saved', 'check'); rerender(); }
+  });
+}
+/* Possible mistakes: duplicate sales, transfers, agent transactions, bills and expenses, sales below cost, big discounts, negative stock.
+   Nothing is changed automatically: each finding links to the record, and a manager can mark it "Not a mistake". */
+const saleAt = s => s.enteredAt || ((S.journal.find(j => j.id === s.je) || {}).at) || s.date + 'T12:00:00Z';
+const saleSig = s => s.br + '|' + s.date + '|' + r2(s.total) + '|' + s.lines.map(l => l.pid + 'x' + l.qty).sort().join(',');
+const minsApart = (a, b) => Math.abs(new Date(a) - new Date(b)) / 60000;
+function findDupSale(s) {
+  const sig = saleSig(s), at = saleAt(s);
+  return S.sales.find(x => x.id !== s.id && x.status !== 'refunded' && saleSig(x) === sig && (s.backdated || x.backdated || minsApart(saleAt(x), at) <= 15) && !(s.lines.some(l => l.unitId) && x.lines.some(l => l.unitId)));
+}
+function mistakeChecks(days = 90) {
+  const from = addDays(today(), -days), out = [], seen = new Set(), ok = new Set((S.flags || []).map(f => f.id));
+  const add = (key, tone, title, text, open) => { if (ok.has(key) || seen.has(key)) return; seen.add(key); out.push({ key, tone, title, text, open }); };
+  const sales = S.sales.filter(s => s.date >= from && s.status !== 'refunded');
+  for (const s of sales) { const d = findDupSale(s); if (d) { const [a, b] = [s, d].sort((x, y) => x.no.localeCompare(y.no)); add('dup-sale:' + a.id + ':' + b.id, 'bad', `Possible duplicate sale: ${a.no} and ${b.no}`, `Same shop, date, items and total (${money(a.total)}). If it was rung up twice, refund one of them.`, () => showSale(b.id)); } }
+  for (const s of sales) if (s.profit < -0.01) add('below-cost:' + s.id, 'warn', `${s.no} was sold below cost`, `Sold for ${money(s.total)} but the goods cost ${money(s.cost)}, a loss of ${money(-s.profit)}. Check the price or the cost.`, () => showSale(s.id));
+  for (const s of sales) for (const l of s.lines) if ((l.disc || 0) > 0.3 * l.qty * l.price && l.disc > 50) add('discount:' + s.id + ':' + l.pid, 'warn', `Big discount on ${s.no}`, `${l.name}: ${money(l.disc)} off ${money(l.qty * l.price)}. Make sure it was approved.`, () => showSale(s.id));
+  const tr = (S.transfers || []).filter(t => t.date >= from && t.status !== 'cancelled');
+  for (let i = 0; i < tr.length; i++) for (let j = i + 1; j < tr.length; j++) { const a = tr[i], b = tr[j];
+    const sameRef = a.ref && a.ref === b.ref, samePay = a.acct === b.acct && a.dir === b.dir && a.date === b.date && r2(a.amount) === r2(b.amount) && cleanRef(a.party) === cleanRef(b.party);
+    if (sameRef || samePay) add('dup-xfer:' + a.id + ':' + b.id, 'bad', `Possible duplicate transfer: ${money(a.amount)} on ${fmtShort(a.date)}`, `${acctName(a.acct)}${sameRef ? ', same reference ' + a.ref : ', same amount and person' + (a.party ? ' (' + a.party + ')' : '')}. If it was logged twice, tell the bookkeeper to reverse one in Books.`, () => go('money')); }
+  const ag = (S.agent || []).filter(t => t.date >= from && (t.kind === 'deposit' || t.kind === 'withdraw'));
+  for (let i = 0; i < ag.length; i++) for (let j = i + 1; j < ag.length; j++) { const a = ag[i], b = ag[j];
+    if (a.line === b.line && a.kind === b.kind && r2(a.amount) === r2(b.amount) && cleanRef(a.phone) === cleanRef(b.phone) && minsApart(a.at, b.at) <= 10) add('dup-agent:' + a.id + ':' + b.id, 'bad', `Possible duplicate ${a.kind === 'deposit' ? 'deposit' : 'withdrawal'}: ${money(a.amount)} on ${lineOf(a.line)[1]}`, `Same amount${a.phone ? ' and phone ' + a.phone : ''} within ${Math.round(minsApart(a.at, b.at))} minutes. Check the ${lineOf(a.line)[1]} statement.`, () => go('agent')); }
+  const ex = S.expenses.filter(e => e.date >= from);
+  for (let i = 0; i < ex.length; i++) for (let j = i + 1; j < ex.length; j++) { const a = ex[i], b = ex[j]; if (a.acct === b.acct && a.date === b.date && r2(a.amount) === r2(b.amount) && !a.auto && !b.auto) add('dup-exp:' + a.id + ':' + b.id, 'warn', `Possible duplicate cost: ${acctName(a.acct)} ${money(a.amount)}`, `Entered twice on ${fmtShort(a.date)}?`, () => go('expenses')); }
+  const pu = S.purchases.filter(p => p.invoice && !p.opening);
+  for (let i = 0; i < pu.length; i++) for (let j = i + 1; j < pu.length; j++) { const a = pu[i], b = pu[j]; if (a.supplierId === b.supplierId && cleanRef(a.invoice) === cleanRef(b.invoice)) add('dup-bill:' + a.id + ':' + b.id, 'bad', `Supplier invoice ${a.invoice} entered twice`, `${(supplier(a.supplierId) || {}).name || 'Supplier'}: ${a.no} and ${b.no}. Paying it twice is easy to miss.`, () => go('purchases')); }
+  for (const p of S.products) if (!p.serial) for (const b of S.branches) { const q = qtyOn(p.id, b.id); if (q < 0) add('neg:' + p.id + ':' + b.id, 'warn', `${p.name} shows ${q} at ${b.name}`, 'Stock can’t be below zero. A delivery or transfer was probably not entered.', () => go('stock')); }
+  return out;
+}
+function flagOk(key) { if (!MGR.includes(ME.role)) return; S.flags.push({ id: key, by: ME.name, at: new Date().toISOString() }); audit('Marked not a mistake', key.split(':')[0]); save(); }
+function mistakesCard() {
+  const list = mistakeChecks();
+  return `<section class="card span12 rise" id="mistakes"><div class="row between" style="flex-wrap:wrap;gap:8px"><div><h3>Possible mistakes</h3><p class="muted">Duplicates, sales below cost, big discounts and stock below zero from the last 90 days.</p></div>${chip(list.length ? list.length + ' to check' : 'None found', list.length ? 'warn' : 'good')}</div>
+    <div class="stack" style="margin-top:10px">${list.map((m, i) => `<div class="alert ${m.tone}"><span class="ai">${ic(m.tone === 'bad' ? 'alert' : 'search')}</span><div class="grow"><b>${esc(m.title)}</b><p class="muted" style="margin-top:2px">${esc(m.text)}</p></div><div class="row" style="gap:6px"><button class="btn sm" data-mo="${i}">Open</button>${MGR.includes(ME.role) ? `<button class="btn sm ghost" data-mk="${i}">Not a mistake</button>` : ''}</div></div>`).join('') || emptyState('Nothing looks wrong', 'No duplicates or odd amounts found.')}</div></section>`;
+}
+function bindMistakes(v) {
+  const box = $('#mistakes', v); if (!box) return; const list = mistakeChecks();
+  box.onclick = e => { const o = e.target.closest('[data-mo]'), k = e.target.closest('[data-mk]'); if (o) list[+o.dataset.mo].open(); if (k) { flagOk(list[+k.dataset.mk].key); toast('Marked as checked'); rerender(); } };
+}
 PAGES.sales = {
   title: 'Sales', sub: 'Every receipt, refunds and money still owed', icon: 'receipt',
   render(v) {
     const [from, to, label] = periodRange(SALES.p);
+    if (SALES.sync !== SHOP) { SALES.br = SHOP; SALES.sync = SHOP; }
     v.innerHTML = `${pageHead('Sales', 'Tap any sale to see the receipt, print it, take payment or refund it.', `<div class="row" style="gap:8px;flex-wrap:wrap">${MGR.includes(ME.role) ? `<button class="btn" id="oldS">${ic('calendar')}Old sale</button>` : ''}${can('till') ? `<button class="btn primary" data-go="till">${ic('plus')}New sale</button>` : ''}</div>`)}
     <div class="row rise" style="margin:18px 0;flex-wrap:wrap">${periodPicker('sP', SALES.p)}${sel('sBr', branchOpts(true), SALES.br, 'style="width:auto" aria-label="Shop"')}${seg('sOnly', [['', 'All'], ['owing', 'Owing'], ['refunded', 'Refunded']], SALES.only)}<div class="grow" style="min-width:200px">${searchBox('sQ', 'Receipt number, customer or serial', SALES.q)}</div>
     <button class="btn sm" id="sCsv">${ic('download')}CSV</button></div><div id="sBody"></div>`;
@@ -1849,8 +2063,8 @@ PAGES.money = {
         <div class="grid g2" style="margin-top:12px">${field('Which account', sel('stA', accts.filter(a => !a.code.startsWith('100')).map(a => [a.code, a.name]), '1020'))}<label class="f">Statement file (CSV)<input class="in" type="file" id="stF" accept=".csv,text/csv" style="padding:10px"></label></div>
         <div class="row" style="margin-top:8px"><button class="btn sm ghost" id="stDemo">Try with a sample statement</button></div><div id="stR" style="margin-top:12px"></div></section>
       <section class="card span5 rise"><h3>Till counts</h3>${tbl([['Date'], ['Till'], ['Expected', 'r'], ['Difference', 'r']], S.cashups.slice(-8).reverse().map(c => [fmtShort(c.date), esc(acctName(c.acct)), moneyCell(c.expected), c.diff ? `<b class="num" style="color:${c.diff < 0 ? 'var(--bad)' : 'var(--good)'}">${c.diff > 0 ? '+' : ''}${money(c.diff)}</b>` : chip('Exact', 'good')]), { empty: ['No counts yet', 'Count the till at closing time.'] })}</section>
-      <section class="card span12 rise"><h3>Recent money movements</h3>${tbl([['Date'], ['What happened'], ['Account'], ['In', 'r'], ['Out', 'r']], S.journal.slice(-400).flatMap(e => e.lines.filter(l => acct(l.a).sub === 'cash').map(l => ({ e, l }))).slice(-14).reverse().map(({ e, l }) => [fmtShort(e.date), esc(e.memo), esc(acctName(l.a)), l.dr ? `<span class="num good">${money(l.dr)}</span>` : '', l.cr ? moneyCell(l.cr) : '']))}</section></div>`;
-    $('#mv', v).onclick = () => moveForm(); $('#own', v).onclick = ownerForm; $('#cu', v).onclick = cashUpForm;
+      <section class="card span12 rise"><h3>Recent money movements</h3>${tbl([['Date'], ['What happened'], ['Account'], ['In', 'r'], ['Out', 'r']], S.journal.slice(-400).flatMap(e => e.lines.filter(l => acct(l.a).sub === 'cash').map(l => ({ e, l }))).slice(-14).reverse().map(({ e, l }) => [fmtShort(e.date), esc(e.memo), esc(acctName(l.a)), l.dr ? `<span class="num good">${money(l.dr)}</span>` : '', l.cr ? moneyCell(l.cr) : '']))}</section>${transfersCard()}</div>`;
+    bindTransfers(v); $('#mv', v).onclick = () => moveForm(); $('#own', v).onclick = ownerForm; $('#cu', v).onclick = cashUpForm;
     $('#stF', v).onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 2e6) return toast('That file is too big for a statement (over 2 MB).', 'alert'); f.text().then(t => matchStatement(val(v, 'stA'), parseCSV(t), v)); };
     $('#stDemo', v).onclick = () => matchStatement(val(v, 'stA'), sampleStatement(val(v, 'stA')), v);
   },
@@ -2044,9 +2258,9 @@ const stLine = (l, v, cls = '', note = '') => `<div class="line ${cls}"><span cl
 const rHead = (t, sub) => `<img src="${ASSET.logo}" alt="iSell" width="90" height="36"><h2 style="margin-top:8px">${t}</h2><p class="muted">${sub}</p>`;
 function prevRange(from, to) { const n = daysBetween(from, to); return [addDays(from, -n - 1), addDays(from, -1)]; }
 function rPnl(b, from, to, label) {
-  const p = pnl(from, to), [pf, pt] = prevRange(from, to), q = pnl(pf, pt), ch = (a, c) => c ? `${a >= c ? '▲' : '▼'} ${pct(Math.abs((a - c) / c * 100))} on the period before` : '';
+  const p = pnl(from, to, SHOP), [pf, pt] = prevRange(from, to), q = pnl(pf, pt, SHOP), ch = (a, c) => c ? `${a >= c ? '▲' : '▼'} ${pct(Math.abs((a - c) / c * 100))} on the period before` : '';
   b.innerHTML = `<div class="bento">${kpi('Money earned', money(p.income, { dp: 0 }), ch(p.income, q.income), p.income >= q.income ? 'good' : 'bad')}${kpi('Gross profit', money(p.gross, { dp: 0 }), 'Margin ' + pct(p.margin))}${kpi('Running costs', money(p.opex, { dp: 0 }), ch(p.opex, q.opex), p.opex <= q.opex ? 'good' : 'warn')}${kpi('Net profit', money(p.net, { dp: 0 }), 'Net margin ' + pct(p.netMargin), p.net >= 0 ? 'good' : 'bad')}
-  <section class="card span12 rise statement" id="report">${rHead('Profit and loss', `${esc(S.settings.legal)} · ${fmtDate(from)} to ${fmtDate(to)} · figures exclude VAT`)}
+  <section class="card span12 rise statement" id="report">${rHead('Profit and loss', `${esc(S.settings.legal)} · ${esc(shopName())} · ${fmtDate(from)} to ${fmtDate(to)} · figures exclude VAT`)}
     <div class="lines">${p.inc.map(x => stLine(esc(x.a.name), x.v)).join('')}${stLine('Total money earned', p.income, 'tot')}
     <div class="sec">Cost of what was sold</div>${p.cogs.map(x => stLine(esc(x.a.name), x.v)).join('')}${stLine('Gross profit', p.gross, 'tot', 'What is left after paying for the goods: ' + pct(p.margin) + ' of every kwacha earned')}
     <div class="sec">Running costs</div>${p.exp.sort((a, b) => b.v - a.v).map(x => stLine(esc(x.a.name), x.v)).join('')}${stLine('Total running costs', p.opex, 'tot')}
@@ -2073,7 +2287,7 @@ function rFc(b) {
   <section class="card span4 rise"><h3>Big payments coming</h3><div class="lines" style="margin-top:6px">${f.evts.slice(0, 10).map(e => `<div class="line"><span class="t">${esc(e.t)}<br><small>${fmtDate(e.d)}</small></span><b class="num">${money(e.v)}</b></div>`).join('') || emptyState('None found', '')}</div></section></div>`;
 }
 function rSa(b, from, to, label) {
-  const ss = salesBetween(from, to), by = (key) => { const o = {}; for (const s of ss) for (const l of s.lines) { const k = key(s, l); const x = o[k] || (o[k] = { k, v: 0, p: 0, q: 0 }); const net = l.qty * l.price - (l.disc || 0) - l.vat; x.v += net; x.p += net - l.cost; x.q += l.qty; } return Object.values(o).sort((a, b) => b.p - a.p); };
+  const ss = salesBetween(from, to, SHOP), by = (key) => { const o = {}; for (const s of ss) for (const l of s.lines) { const k = key(s, l); const x = o[k] || (o[k] = { k, v: 0, p: 0, q: 0 }); const net = l.qty * l.price - (l.disc || 0) - l.vat; x.v += net; x.p += net - l.cost; x.q += l.qty; } return Object.values(o).sort((a, b) => b.p - a.p); };
   const cat = by((s, l) => { const p = product(l.pid); return p ? (p.used ? 'Pre-owned' : p.cat) : 'Other'; }), shop = by(s => branch(s.br).name), items = by((s, l) => l.name).slice(0, 12);
   const days = Math.min(31, daysBetween(from, to) + 1), daily = Array.from({ length: days }, (_, i) => { const d = addDays(to, i - days + 1); return { l: fmtShort(d), v: sum(ss.filter(s => s.date === d), s => s.total) }; });
   b.innerHTML = `<div class="bento" id="report"><section class="card span12 rise"><h3>Sales by day · ${esc(label)}</h3>${barChart(daily, { label: 'Sales by day' })}</section>
@@ -2082,7 +2296,7 @@ function rSa(b, from, to, label) {
   <section class="card span12 rise"><h3>Profit per item (best first)</h3>${tbl([['Item'], ['Sold', 'r'], ['Sales before VAT', 'r'], ['Profit', 'r'], ['Margin', 'r']], items.map(x => [esc(x.k), x.q, moneyCell(x.v), `<b class="num good">${money(x.p)}</b>`, pct(x.v ? x.p / x.v * 100 : 0)]))}</section></div>`;
 }
 function rSt(b, from, to, label) {
-  const names = [...new Set(S.sales.map(s => s.staff).filter(Boolean))], rows = names.map(n => { const ss = salesBetween(from, to).filter(s => s.staff === n), st = S.staff.find(x => x.name === n) || {}; const v = sum(ss, s => s.total - s.vat), p = sum(ss, s => s.profit); return { n, c: ss.length, v, p, comm: r2(v * (st.comm || 0) / 100), avg: ss.length ? v / ss.length : 0 }; }).sort((a, b) => b.p - a.p);
+  const names = [...new Set(S.sales.map(s => s.staff).filter(Boolean))], rows = names.map(n => { const ss = salesBetween(from, to, SHOP).filter(s => s.staff === n), st = S.staff.find(x => x.name === n) || {}; const v = sum(ss, s => s.total - s.vat), p = sum(ss, s => s.profit); return { n, c: ss.length, v, p, comm: r2(v * (st.comm || 0) / 100), avg: ss.length ? v / ss.length : 0 }; }).sort((a, b) => b.p - a.p);
   b.innerHTML = `<section class="card rise" id="report"><h3>Sales and profit per person · ${esc(label)}</h3><p class="muted">Commission is worked out from these figures and goes straight into payroll.</p>${tbl([['Person'], ['Sales', 'r'], ['Sales before VAT', 'r'], ['Profit made', 'r'], ['Average sale', 'r'], ['Commission', 'r']], rows.map(r => [`<b>${esc(r.n)}</b>`, r.c, moneyCell(r.v), `<b class="num good">${money(r.p)}</b>`, moneyCell(r.avg), moneyCell(r.comm)]))}</section>`;
 }
 function rSv(b) {
@@ -2096,9 +2310,9 @@ const ST = { tab: 'close' };
 PAGES.settings = {
   title: 'Settings', sub: 'Business details, users, month-end and backups', icon: 'gear',
   render(v) {
-    const tabs = [['close', 'Month-end close'], ['business', 'Business & tax'], ...(can('users') ? [['users', 'Staff']] : []), ['backup', 'Backup'], ['log', 'Activity log']];
+    const tabs = [['close', 'Month-end close'], ['business', 'Business & tax'], ...(can('users') ? [['users', 'Staff']] : []), ['shops', 'Shops'], ['backup', 'Backup'], ['log', 'Activity log']];
     v.innerHTML = `${pageHead('Settings', '')}<div class="rise" style="margin:14px 0 18px">${seg('sT', tabs, ST.tab)}</div><div id="sB"></div>`;
-    bindSeg(v, 'sT', t => { ST.tab = t; draw(); }); const draw = () => ({ close: sClose, business: sBiz, users: sUsers, backup: sBackup, log: sLog })[ST.tab]($('#sB', v)); draw();
+    bindSeg(v, 'sT', t => { ST.tab = t; draw(); }); const draw = () => ({ close: sClose, business: sBiz, users: sUsers, shops: sShops, backup: sBackup, log: sLog })[ST.tab]($('#sB', v)); draw();
   },
 };
 function closeChecks(m) {
@@ -2177,9 +2391,10 @@ function sLog(b) {
 /* app: shell, sign-in, navigation (expanding rail / phone tab bar + drawer), command search, theme */
 const NAV = [
   ['Today', ['home', 'health']], ['Selling', ['till', 'sales', 'layby', 'repairs', 'customers']],
-  ['Stock', ['stock', 'imei', 'purchases']], ['Money', ['money', 'expenses', 'payroll', 'vat']], ['Books', ['books', 'reports']],
+  ['Stock', ['stock', 'imei', 'purchases']], ['Money', ['money', 'agent', 'expenses', 'payroll', 'vat']], ['Books', ['books', 'reports']],
 ];
 let CUR = 'home';
+let INSTALL = null; /* the browser's install offer, kept until someone taps Install */
 function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('isell-theme', t); } catch { } }
 function scene() {
   const lines = Array.from({ length: 9 }, (_, i) => { const y = 90 + i * 95, x = (i % 2 ? 120 : 40); return `<path d="M-20 ${y} H${x + 180} l40 40 H${x + 520}" /><circle cx="${x + 520}" cy="${y + 40}" r="7"/><path d="M1460 ${y + 20} H${1240 - x} l-40 -40 H${900 - x}"/><circle cx="${900 - x}" cy="${y - 20}" r="7"/>`; }).join('');
@@ -2259,6 +2474,7 @@ function shell() {
     <div class="foot">${can('settings') ? navItem('settings') : ''}<button class="navi" id="pinRail" aria-expanded="false" aria-controls="rail">${ic('menu')}<span>Keep menu open</span></button></div></aside>
   <main class="main"><header class="topbar glass"><button class="btn icon ghost" id="openDrawer" aria-label="Open menu" style="display:none">${ic('menu')}</button>
     <div class="where"><b id="pTitle"></b><small id="pSub"></small></div>
+    ${MGR.includes(ME.role) ? sel('shopSel', [['', 'All shops'], ...liveBranches().map(b => [b.id, b.name])], SHOP, 'aria-label="Show figures for" style="width:auto;min-height:40px;padding:6px 12px"') : ''}
     <button class="btn ghost sm" id="openPal" aria-label="Search everything">${ic('search')}<span class="kbd">Ctrl K</span></button>
     <button class="btn icon ghost" id="theme" aria-label="Switch light or dark">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
     <button class="btn ghost sm" id="me" aria-haspopup="menu">${esc(ME.name)}</button></header>
@@ -2273,8 +2489,9 @@ function shell() {
   const dr = $('#drawer'); $('#moreTab').onclick = () => dr.showModal(); $('#openDrawer').onclick = () => dr.showModal();
   dr.addEventListener('click', e => { if (e.target === dr) dr.close(); if (e.target.closest('[data-go]')) dr.close(); });
   $('#theme').onclick = e => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); const b = e.currentTarget; b.innerHTML = ic(t === 'dark' ? 'sun' : 'moon'); b.firstElementChild.animate([{ transform: 'scale(.6) rotate(-40deg)', filter: 'blur(3px)', opacity: 0 }, { transform: 'none', filter: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' }); };
-  $('#me').onclick = e => popMenu(e.currentTarget, [{ label: ROLES[ME.role].label + ': ' + ME.name, icon: 'users', run() { } }, { label: 'Sign out', icon: 'logout', run() { audit('Signed out'); pushChanges().finally(() => endSession()); } }]);
+  $('#me').onclick = e => popMenu(e.currentTarget, [{ label: ROLES[ME.role].label + ': ' + ME.name, icon: 'users', run() { } }, ...(INSTALL ? [{ label: 'Install as an app on this computer', icon: 'download', run() { const ev = INSTALL; INSTALL = null; ev.prompt(); ev.userChoice.then(c => { if (c.outcome === 'accepted') toast('Installed. Open iSell Books from the Start menu or desktop.', 'download'); }).catch(() => { }); } }] : []), { label: 'Sign out', icon: 'logout', run() { audit('Signed out'); pushChanges().finally(() => endSession()); } }]);
   $('#openPal').onclick = palette;
+  { const ss = $('#shopSel'); if (ss) ss.onchange = e => { setShop(e.target.value); rerender(); toast('Showing ' + shopName()); }; }
   bindParallax();
 }
 function movePill() { const a = $('#mainNav [aria-current="page"]'), p = $('#mainNav .pill'); if (!p) return; if (!a) { p.style.opacity = 0; return; } p.style.opacity = 1; p.style.transform = `translateY(${a.offsetTop}px)`; }
@@ -2320,6 +2537,8 @@ function boot() {
   addEventListener('online', () => { if (ME) { pushChanges(); pullChanges(); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pullChanges(); });
   S = blankBooks();
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; });
+  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { });
   /* links from emails (confirm address, reset password) come back with the session in the address */
   const hp = new URLSearchParams(location.hash.slice(1));
   if (hp.get('access_token')) {
