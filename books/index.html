@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zOpPUGX0rCL7CgJBdw+RNp81D3rydOxm4fcP/dlPpHU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4z/wNbrnn18jaq7dWPhNZsPyf51WgjDZN/n/sNL8chw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>iSell Books</title>
 <meta name="description" content="Sales, stock, serial numbers and the full books for every iSell shop, explained in plain words.">
@@ -946,7 +946,7 @@ function refundSale(saleId, { date, reason, restock = 'in' }) {
   const s = S.sales.find(x => x.id === saleId); if (!s || s.status === 'refunded') throw new BooksError('This sale is already refunded.');
   if (s.tradeIn) { const tu = S.units.find(u => u.id === s.tradeIn.unitId); if (tu && tu.status !== 'in') throw new BooksError('The trade-in device from this sale was already resold, so the sale cannot be fully refunded.'); if (tu) { tu.status = 'returned'; move(tu.pid, tu.br, -1, tu.cost, 'trade-in returned', s.no, date); } }
   const e = S.journal.find(j => j.id === s.je); reverseEntry(e, date, `Refund of ${s.no}: ${reason}`);
-  for (const l of s.lines) { move(l.pid, s.br, l.qty, l.cost / l.qty, 'refund', s.no, date); if (l.unitId) { const u = S.units.find(x => x.id === l.unitId); u.status = restock; u.saleId = ''; u.warrantyEnd = ''; } }
+  for (const l of s.lines) { if (l.noStock) continue; move(l.pid, s.br, l.qty, l.cost / l.qty, 'refund', s.no, date); if (l.unitId) { const u = S.units.find(x => x.id === l.unitId); u.status = restock; u.saleId = ''; u.warrantyEnd = ''; } }
   if (restock === 'faulty') { for (const l of s.lines) if (l.unitId) { adjustStock({ pid: l.pid, br: s.br, qty: -1, reason: 'Faulty return from ' + s.no, unitId: l.unitId, date, keepUnit: true }); } }
   s.status = 'refunded'; s.refund = { date, reason, by: ME.name }; audit('Refund', `${s.no} ${money(s.total)}: ${reason}`); save();
 }
@@ -1512,26 +1512,98 @@ function charge(btn, v) {
 
 /* pages/sales: every sale, receipts, refunds; and customers with what they owe (statements, ageing) */
 const SALES = { p: 'month', br: '', q: '', only: '' };
+/* Old sales: enter a past sale with its own date, item, quantity and amount.
+   If the item is in stock in the system it comes out of stock as a normal sale.
+   If it was sold before the stock was entered, its cost comes out of the opening balance (owner's capital) instead, so the stock count stays right. */
+function oldSale({ date, br, pid, qty, amount, method, customerId = '', unitId = '', fromStock = true, note = '' }) {
+  if (!ME || !MGR.includes(ME.role)) throw new BooksError('Only the owner, a manager or the bookkeeper can enter old sales.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new BooksError('Pick the date of the sale.');
+  if (date > today()) throw new BooksError('An old sale can’t be dated in the future.');
+  const p = product(pid); if (!p) throw new BooksError('Pick the item that was sold.');
+  qty = Math.round(+qty); if (!(qty >= 1)) throw new BooksError('Enter how many were sold.');
+  amount = r2(+amount); if (!(amount > 0)) throw new BooksError('Enter the amount the customer paid.');
+  if (method === 'account' && !customerId) throw new BooksError('Pick the customer for a sale on account.');
+  const price = r2(amount / qty), disc = r2(price * qty - amount), memoNote = note || 'Old sale entered on ' + fmtDate(today());
+  if (fromStock) {
+    if (p.serial && qty !== 1) throw new BooksError('Enter devices with serial numbers one at a time.');
+    if (p.serial && !unitId) throw new BooksError('Pick the serial/IMEI that was sold.');
+    const s = sell({ date, br, customerId, staff: ME.name, lines: [{ pid, qty, price, disc, unitId: unitId || undefined }], pays: [{ method, amount }], note: memoNote });
+    s.backdated = true; s.enteredAt = new Date().toISOString(); s.enteredBy = ME.name;
+    audit('Old sale entered', `${s.no} dated ${fmtDate(date)} · ${qty} × ${p.name} · ${money(amount)}`); save();
+    return s;
+  }
+  const no = nextNo('sale', 'INV'), saleId = uid(), vat = p.noVat ? 0 : vatPart(amount), cost = r2((p.cost || 0) * qty), profit = r2(amount - vat - cost);
+  const lines = [{ a: method === 'account' ? '1100' : payAcct(method, br), dr: amount }, { a: incomeAcctFor(p), cr: r2(amount - vat) }];
+  if (vat) lines.push({ a: '2100', cr: vat });
+  if (cost) lines.push({ a: '5000', dr: cost }, { a: '3000', cr: cost });
+  const e = post({ date, ref: no, kind: 'sale', br, link: saleId, memo: `Old sale ${no}${customerId ? ' to ' + customer(customerId).name : ''} (sold before stock was entered)`, lines,
+    explain: `An old sale entered later: ${qty} × ${p.name} for ${money(amount)} on ${fmtDate(date)}. ${money(vat)} of that is VAT for ZRA. The item was sold before it was put into stock here, so its cost (${money(cost)}) comes out of the opening balance instead of stock. Profit on it: ${money(profit)}.` });
+  const sale = { id: saleId, no, date, br, customerId, staff: ME.name, lines: [{ pid, qty, price, disc, name: p.name, cost, vat, serial: '', noStock: true }], pays: [{ method, amount }], tradeIn: null,
+    total: amount, vat, cost, profit, status: 'paid', note: memoNote, je: e.id, backdated: true, noStock: true, enteredAt: new Date().toISOString(), enteredBy: ME.name };
+  if (method === 'account') { sale.status = 'owing'; sale.owed = amount; sale.due = addDays(date, 30); }
+  S.sales.push(sale); audit('Old sale entered', `${no} dated ${fmtDate(date)} · ${qty} × ${p.name} · ${money(amount)} (not from stock)`); save();
+  return sale;
+}
+function oldSaleForm() {
+  if (!S.products.length) { toast('Add the item on the Stock page first, then enter the old sale.', 'alert'); return; }
+  const y = addDays(today(), -1), lock = S.settings.lockDate;
+  const d = modal({ title: 'Enter an old sale', wide: true, body: `<p class="muted">For sales that happened before today, or before iSell Books was used. The sale is saved with the date you pick, and the activity log notes who entered it and when.</p>
+    <div class="grid g2" style="margin-top:12px">
+      ${field('Date of the sale', inp('oDate', { type: 'date', value: y, attrs: `max="${today()}"${lock ? ` min="${addDays(lock, 1)}"` : ''}` }), lock ? 'Months up to ' + fmtDate(lock) + ' are closed.' : '')}
+      ${field('Shop', sel('oBr', branchOpts(), (ME && ME.branch) || 'main'))}
+      ${field('Item sold', sel('oP', prodOpts()))}
+      ${field('How many', inp('oQ', { type: 'number', value: 1, attrs: 'min="1" step="1" inputmode="numeric"' }))}
+      ${field('Amount the customer paid (total)', moneyIn('oAmt'))}
+      ${field('Paid by', sel('oM', [...payOpts(), ['account', 'On account (they still owe)']], 'cash'))}
+      ${field('Customer', sel('oC', custOpts()))}
+      ${field('Note (optional)', inp('oN', { ph: 'e.g. from the old sales book, page 12' }))}
+    </div>
+    <div class="grid g2" style="margin-top:4px">${field('Stock', sel('oS', [['1', 'Take it out of stock in the system'], ['0', 'Sold before the stock was entered here']]))}<div id="oSerW"></div></div>
+    <p class="hint" id="oSum" aria-live="polite" style="margin-top:6px"></p>`,
+    foot: '<button class="btn" data-close>Cancel</button><button class="btn primary" id="go">Save old sale</button>' });
+  const upd = () => {
+    const p = product(val(d, 'oP')), br = val(d, 'oBr'), qty = Math.max(1, Math.round(num(val(d, 'oQ')) || 1)), amt = num(val(d, 'oAmt')) || 0, from = val(d, 'oS') === '1';
+    const w = $('#oSerW', d), units = p && p.serial ? S.units.filter(u => u.pid === p.id && u.br === br && u.status === 'in') : [];
+    w.innerHTML = p && p.serial && from ? field('Serial / IMEI sold', sel('oU', [['', units.length ? 'Pick the serial…' : 'None in stock at this shop'], ...units.map(u => [u.id, u.serial])])) : '';
+    const inStock = p ? (p.serial ? units.length : qtyOn(p.id, br)) : 0;
+    if (!p) { $('#oSum', d).textContent = ''; return; }
+    const vat = p.noVat ? 0 : vatPart(amt), cost = p.serial && from ? 0 : r2((p.cost || 0) * qty);
+    $('#oSum', d).textContent = `${inStock} in stock at ${branch(br).name}. ` + (amt ? `${money(r2(amt / qty))} each · VAT ${money(vat)}` + (cost ? ` · cost ${money(cost)} · profit about ${money(r2(amt - vat - cost))}` : '') : 'Enter the amount to see VAT and profit.') + (from ? '' : ' The item won’t be taken out of stock.');
+  };
+  d.querySelector('#oP').onchange = () => { const p = product(val(d, 'oP')), br = val(d, 'oBr'); if (p) { const have = p.serial ? S.units.some(u => u.pid === p.id && u.br === br && u.status === 'in') : qtyOn(p.id, br) >= 1; $('#oS', d).value = have ? '1' : '0'; if (!val(d, 'oAmt')) $('#oAmt', d).value = r2(p.price * (Math.round(num(val(d, 'oQ'))) || 1)); } upd(); };
+  ['oBr', 'oQ', 'oAmt', 'oS'].forEach(id => d.querySelector('#' + id).addEventListener('input', upd));
+  d.querySelector('#oBr').onchange = upd; d.querySelector('#oS').onchange = upd;
+  d.querySelector('#go').onclick = e => {
+    if (!val(d, 'oDate')) return shake($('#oDate', d), 'Pick the date of the sale.');
+    if (!val(d, 'oP')) return shake($('#oP', d), 'Pick the item that was sold.');
+    if (!(num(val(d, 'oAmt')) > 0)) return shake($('#oAmt', d), 'Enter the amount the customer paid.');
+    attempt(e.currentTarget, () => {
+      const s = oldSale({ date: val(d, 'oDate'), br: val(d, 'oBr'), pid: val(d, 'oP'), qty: num(val(d, 'oQ')), amount: num(val(d, 'oAmt')), method: val(d, 'oM'), customerId: val(d, 'oC'), unitId: val(d, 'oU'), fromStock: val(d, 'oS') === '1', note: val(d, 'oN') });
+      if (!s) return; d.close(); toast(`Saved ${s.no}, dated ${fmtDate(s.date)}`, 'receipt'); rerender();
+    });
+  };
+}
 PAGES.sales = {
   title: 'Sales', sub: 'Every receipt, refunds and money still owed', icon: 'receipt',
   render(v) {
     const [from, to, label] = periodRange(SALES.p);
-    v.innerHTML = `${pageHead('Sales', 'Tap any sale to see the receipt, print it, take payment or refund it.', can('till') ? `<button class="btn primary" data-go="till">${ic('plus')}New sale</button>` : '')}
+    v.innerHTML = `${pageHead('Sales', 'Tap any sale to see the receipt, print it, take payment or refund it.', `<div class="row" style="gap:8px;flex-wrap:wrap">${MGR.includes(ME.role) ? `<button class="btn" id="oldS">${ic('calendar')}Old sale</button>` : ''}${can('till') ? `<button class="btn primary" data-go="till">${ic('plus')}New sale</button>` : ''}</div>`)}
     <div class="row rise" style="margin:18px 0;flex-wrap:wrap">${periodPicker('sP', SALES.p)}${sel('sBr', branchOpts(true), SALES.br, 'style="width:auto" aria-label="Shop"')}${seg('sOnly', [['', 'All'], ['owing', 'Owing'], ['refunded', 'Refunded']], SALES.only)}<div class="grow" style="min-width:200px">${searchBox('sQ', 'Receipt number, customer or serial', SALES.q)}</div>
     <button class="btn sm" id="sCsv">${ic('download')}CSV</button></div><div id="sBody"></div>`;
     const draw = () => {
       const q = SALES.q.toLowerCase(), qs = cleanSerial(SALES.q);
-      const list = S.sales.filter(s => between(s.date, from, to) && (!SALES.br || s.br === SALES.br) && (!SALES.only || s.status === SALES.only) && (!q || s.no.toLowerCase().includes(q) || (s.customerId && customer(s.customerId).name.toLowerCase().includes(q)) || (qs.length > 3 && s.lines.some(l => l.serial.includes(qs))))).reverse();
+      const list = S.sales.filter(s => between(s.date, from, to) && (!SALES.br || s.br === SALES.br) && (!SALES.only || s.status === SALES.only) && (!q || s.no.toLowerCase().includes(q) || (s.customerId && customer(s.customerId).name.toLowerCase().includes(q)) || (qs.length > 3 && s.lines.some(l => l.serial.includes(qs))))).reverse().sort((a, b) => b.date.localeCompare(a.date));
       const ok = list.filter(s => s.status !== 'refunded');
       $('#sBody', v).innerHTML = `<div class="bento">${kpi('Sales · ' + label, money(sum(ok, s => s.total), { dp: 0 }), ok.length + ' receipts', '', 'span4')}${kpi('Profit on these sales', money(sum(ok, s => s.profit), { dp: 0 }), 'After VAT and what the goods cost', 'good', 'span4')}${kpi('Average sale', money(ok.length ? sum(ok, s => s.total) / ok.length : 0, { dp: 0 }), `${sum(ok, s => sum(s.lines, l => l.qty))} items sold`, '', 'span4')}
       <section class="card span12 rise">${tbl([['Receipt'], ['Date'], ['Customer'], ['Items'], ['Paid by'], ['Total', 'r'], ['Profit', 'r'], ['Status']],
-        list.slice(0, 300).map(s => [`<b>${esc(s.no)}</b>`, fmtShort(s.date), s.customerId ? esc(customer(s.customerId).name) : '<span class="muted">Walk-in</span>', esc(s.lines.map(l => (l.qty > 1 ? l.qty + '× ' : '') + l.name).join(', ').slice(0, 60)), esc(s.pays.filter(p => p.amount).map(p => methodLabel(p.method)).join(' + ') + (s.tradeIn ? ' + trade-in' : '')), moneyCell(s.total), moneyCell(s.profit), statusChip(s.status)]),
+        list.slice(0, 300).map(s => [`<b>${esc(s.no)}</b>${s.backdated ? '<br><small class="muted">Entered later</small>' : ''}`, fmtShort(s.date), s.customerId ? esc(customer(s.customerId).name) : '<span class="muted">Walk-in</span>', esc(s.lines.map(l => (l.qty > 1 ? l.qty + '× ' : '') + l.name).join(', ').slice(0, 60)), esc(s.pays.filter(p => p.amount).map(p => methodLabel(p.method)).join(' + ') + (s.tradeIn ? ' + trade-in' : '')), moneyCell(s.total), moneyCell(s.profit), statusChip(s.status)]),
         { ids: list.slice(0, 300).map(s => s.id), empty: ['No sales found', 'Try a wider date range or another search.'] })}${list.length > 300 ? '<p class="hint">Showing the latest 300. Narrow the dates to see older ones.</p>' : ''}</section></div>`;
       popAll(v); bindTilt(v);
       $('#sCsv', v).onclick = () => tableCSV(`isell-sales-${from}-to-${to}.csv`, ['Receipt', 'Date', 'Shop', 'Customer', 'Sold by', 'Items', 'Total', 'VAT', 'Cost', 'Profit', 'Status'], list.map(s => [s.no, s.date, branch(s.br).name, s.customerId ? customer(s.customerId).name : 'Walk-in', s.staff, s.lines.map(l => l.qty + 'x ' + l.name + (l.serial ? ' [' + l.serial + ']' : '')).join('; '), s.total, s.vat, s.cost, s.profit, s.status]));
     };
     bindSeg(v, 'sP', p => { SALES.p = p; rerender(); }); bindSeg(v, 'sOnly', x => { SALES.only = x; draw(); });
     $('#sBr', v).onchange = e => { SALES.br = e.target.value; draw(); }; bindSearch(v, q => { SALES.q = q; draw(); }); bindRows(v, showSale); draw();
+    const ob = $('#oldS', v); if (ob) ob.onclick = oldSaleForm;
   },
 };
 /* customers */
