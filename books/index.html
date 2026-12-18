@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Iw1L7zgDmUmTxPo+wBmRuT5hK5f1BEGHDhv8vYQPO/w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ubnz+Lr63jFW3VCl9jgrYccfzxCnqBJ6/ibSCvrzPwY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>iSell Books</title>
 <meta name="description" content="Sales, stock, serial numbers and the full books for every iSell shop, explained in plain words.">
@@ -1317,11 +1317,69 @@ function receiptHTML(s) {
   <p class="hint" style="text-align:center;margin-top:10px">${esc(S.settings.receiptNote)}</p></div>`;
 }
 function printBox(sel) { const el = $(sel); if (!el) return; if (FRAMED) { toast("This preview can't print. Open the offline version to print.", 'print'); return; } const w = el.cloneNode(true); document.body.classList.add('printing'); const host = document.createElement('div'); host.className = 'print-only'; host.append(w); document.body.append(host); window.print(); setTimeout(() => { host.remove(); document.body.classList.remove('printing'); }, 400); }
+/* Fix the date of an old sale typed in with the wrong date. Moves the sale, its journal entry, stock movements and device records together, and logs the change. */
+function changeSaleDate(saleId, date) {
+  if (!ME || !MGR.includes(ME.role)) throw new BooksError('Only the owner, a manager or the bookkeeper can change a sale date.');
+  const s = S.sales.find(x => x.id === saleId); if (!s) throw new BooksError('Sale not found.');
+  if (!s.backdated) throw new BooksError('Only sales entered later (old sales) can have their date changed.');
+  if (s.status === 'refunded') throw new BooksError('This sale was refunded, so its date can’t be changed.');
+  if (s.status === 'owing' && r2(s.owed) !== r2(s.total)) throw new BooksError('Part of this sale has been paid already, so its date can’t be changed.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new BooksError('Pick the new date.');
+  if (date > today()) throw new BooksError('A sale can’t be dated in the future.');
+  const lock = S.settings.lockDate;
+  if (lock && (date <= lock || s.date <= lock)) throw new BooksError(`The books are closed up to ${fmtDate(lock)}. Reopen the month in Settings first.`);
+  if (date === s.date) return s;
+  const old = s.date;
+  S.journal.filter(j => j.link === s.id || j.id === s.je).forEach(j => { j.date = date; });
+  S.moves.filter(m => m.ref === s.no && m.date === old).forEach(m => { m.date = date; });
+  S.units.filter(u => u.saleId === s.id).forEach(u => { u.soldDate = date; const p = product(u.pid); u.warrantyEnd = addMonths(date, (p && p.warranty) || 12); });
+  if (s.tradeIn) { const tu = S.units.find(u => u.id === s.tradeIn.unitId); if (tu && tu.inDate === old) tu.inDate = date; }
+  if (s.due) s.due = addDays(date, 30);
+  s.date = date; s.redated = (s.redated || []).concat([{ from: old, to: date, by: ME.name, at: new Date().toISOString() }]);
+  audit('Sale date changed', `${s.no}: ${fmtDate(old)} → ${fmtDate(date)}`); save();
+  return s;
+}
+/* Fix how an old sale was paid (e.g. Cash that was really Airtel Money). Moves the money in the books from one account to the other and logs it. */
+function changeSalePay(saleId, method) {
+  if (!ME || !MGR.includes(ME.role)) throw new BooksError('Only the owner, a manager or the bookkeeper can change how a sale was paid.');
+  const s = S.sales.find(x => x.id === saleId); if (!s) throw new BooksError('Sale not found.');
+  if (!s.backdated) throw new BooksError('Only sales entered later (old sales) can have their payment changed.');
+  if (s.status !== 'paid') throw new BooksError('Only fully paid sales can have their payment changed.');
+  if (s.pays.length !== 1) throw new BooksError('This sale was split across payments, so it can’t be changed here.');
+  if (!PAY_METHODS.some(m => m.id === method)) throw new BooksError('Pick how the customer paid.');
+  const lock = S.settings.lockDate; if (lock && s.date <= lock) throw new BooksError(`The books are closed up to ${fmtDate(lock)}. Reopen the month in Settings first.`);
+  const oldM = s.pays[0].method; if (oldM === method) return s;
+  const from = payAcct(oldM, s.br), to = payAcct(method, s.br), e = S.journal.find(j => j.id === s.je);
+  const l = e && e.lines.find(x => x.a === from && x.dr > 0); if (!l) throw new BooksError('Couldn’t find the payment in this sale’s entry.');
+  l.a = to; s.pays[0].method = method;
+  const lbl = m => (PAY_METHODS.find(x => x.id === m) || { label: m }).label;
+  s.repaid = (s.repaid || []).concat([{ from: oldM, to: method, by: ME.name, at: new Date().toISOString() }]);
+  audit('Sale payment changed', `${s.no}: ${lbl(oldM)} → ${lbl(method)} · ${money(s.total)}`); save();
+  return s;
+}
+function changePayForm(id) {
+  const s = S.sales.find(x => x.id === id);
+  const d = modal({ title: 'Change payment of ' + esc(s.no), body: `<p class="muted">${money(s.total)} is now recorded as paid by <b>${esc((PAY_METHODS.find(m => m.id === s.pays[0].method) || { label: s.pays[0].method }).label)}</b>. The money moves to the account you pick, and the activity log keeps both.</p>
+    <div style="margin-top:12px">${field('Paid by', sel('pm', PAY_METHODS.map(m => [m.id, m.label]), s.pays[0].method))}</div>`,
+    foot: '<button class="btn" data-close>Cancel</button><button class="btn primary" id="go">Change payment</button>' });
+  d.querySelector('#go').onclick = e => attempt(e.currentTarget, () => { changeSalePay(id, val(d, 'pm')); d.close(); toast(`${s.no} payment changed`); rerender(); });
+}
+function changeDateForm(id) {
+  const s = S.sales.find(x => x.id === id), lock = S.settings.lockDate;
+  const d = modal({ title: 'Change date of ' + esc(s.no), body: `<p class="muted">Now dated ${fmtDate(s.date)}. The sale, its entry in the books and any stock movement move to the new date. The activity log keeps both dates.</p>
+    <div style="margin-top:12px">${field('New date', inp('nd', { type: 'date', value: s.date, attrs: `max="${today()}"${lock ? ` min="${addDays(lock, 1)}"` : ''}` }))}</div>`,
+    foot: '<button class="btn" data-close>Cancel</button><button class="btn primary" id="go">Change date</button>' });
+  d.querySelector('#go').onclick = e => attempt(e.currentTarget, () => { changeSaleDate(id, val(d, 'nd')); d.close(); toast(`${s.no} is now dated ${fmtDate(s.date)}`); rerender(); });
+}
 function showSale(id) {
   const s = S.sales.find(x => x.id === id); if (!s) return;
   const canRefund = s.status !== 'refunded' && ['owner', 'manager'].includes(ME.role) && s.status !== 'owing';
+  const canRepay = s.backdated && s.status === 'paid' && s.pays.length === 1 && MGR.includes(ME.role);
+  const canRedate = s.backdated && s.status !== 'refunded' && MGR.includes(ME.role) && !(s.status === 'owing' && r2(s.owed) !== r2(s.total));
   const d = modal({ title: 'Sale ' + esc(s.no), body: receiptHTML(s) + `<details style="margin-top:14px"><summary class="more">What this sale did to your books</summary>${entryInWords(S.journal.find(j => j.id === s.je))}</details>`,
-    foot: `<button class="btn" data-print>${ic('print')}Print</button>${s.status === 'owing' ? '<button class="btn primary" data-pay>Take payment</button>' : ''}${canRefund ? '<button class="btn danger" data-refund>Refund</button>' : ''}` });
+    foot: `<button class="btn" data-print>${ic('print')}Print</button>${s.status === 'owing' ? '<button class="btn primary" data-pay>Take payment</button>' : ''}${canRedate ? '<button class="btn" data-redate>Change date</button>' : ''}${canRepay ? '<button class="btn" data-repay>Change payment</button>' : ''}${canRefund ? '<button class="btn danger" data-refund>Refund</button>' : ''}` });
+  const cp = d.querySelector('[data-repay]'); if (cp) cp.onclick = () => { d.close(); changePayForm(s.id); };
+  const cd = d.querySelector('[data-redate]'); if (cd) cd.onclick = () => { d.close(); changeDateForm(s.id); };
   d.querySelector('[data-print]').onclick = () => printBox('#receipt');
   const pb = d.querySelector('[data-pay]'); if (pb) pb.onclick = () => { d.close(); takeOwed(s.id); };
   const rb = d.querySelector('[data-refund]'); if (rb) rb.onclick = () => { d.close(); refundForm(s.id); };
