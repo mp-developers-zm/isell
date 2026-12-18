@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R0ujr4RK5fjJlxeGEcx3/DsTWvlX2QyFru6UgkI+xyM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Iw1L7zgDmUmTxPo+wBmRuT5hK5f1BEGHDhv8vYQPO/w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>iSell Books</title>
 <meta name="description" content="Sales, stock, serial numbers and the full books for every iSell shop, explained in plain words.">
@@ -1531,13 +1531,22 @@ const SALES = { p: 'month', br: '', q: '', only: '' };
 /* Old sales: enter a past sale with its own date, item, quantity and amount.
    If the item is in stock in the system it comes out of stock as a normal sale.
    If it was sold before the stock was entered, its cost comes out of the opening balance (owner's capital) instead, so the stock count stays right. */
-function oldSale({ date, br, pid, qty, amount, method, customerId = '', unitId = '', fromStock = true, note = '' }) {
+function oldSale({ date, br, pid, qty, amount, method, customerId = '', unitId = '', fromStock = true, note = '', newItem = null }) {
   if (!ME || !MGR.includes(ME.role)) throw new BooksError('Only the owner, a manager or the bookkeeper can enter old sales.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new BooksError('Pick the date of the sale.');
   if (date > today()) throw new BooksError('An old sale can’t be dated in the future.');
-  const p = product(pid); if (!p) throw new BooksError('Pick the item that was sold.');
   qty = Math.round(+qty); if (!(qty >= 1)) throw new BooksError('Enter how many were sold.');
   amount = r2(+amount); if (!(amount > 0)) throw new BooksError('Enter the amount the customer paid.');
+  if (newItem) {
+    const nm = String(newItem.name || '').trim(); if (!nm) throw new BooksError('Type the name of the item that was sold.');
+    let np = S.products.find(x => x.name.toLowerCase() === nm.toLowerCase());
+    if (!np) { np = { id: uid(), sku: 'IS-' + (1001 + S.products.length), name: nm, brand: '', cat: newItem.cat || 'Accessories', price: r2(amount / qty), cost: r2(+newItem.cost || 0), serial: false, reorder: 0, warranty: 0, w: 1 }; S.products.push(np); audit('Item added', nm + ' (from an old sale)'); }
+    else if (!np.cost && +newItem.cost > 0) np.cost = r2(+newItem.cost);
+    pid = np.id; fromStock = false;
+  }
+  const p = product(pid); if (!p) throw new BooksError('Pick the item that was sold.');
+  // Not enough stock in the system: record it anyway, without taking it out of stock.
+  if (fromStock && (p.serial ? !unitId && !S.units.some(u => u.pid === p.id && u.br === br && u.status === 'in') : qtyOn(p.id, br) < qty)) fromStock = false;
   if (method === 'account' && !customerId) throw new BooksError('Pick the customer for a sale on account.');
   const price = r2(amount / qty), disc = r2(price * qty - amount), memoNote = note || 'Old sale entered on ' + fmtDate(today());
   if (fromStock) {
@@ -1561,43 +1570,48 @@ function oldSale({ date, br, pid, qty, amount, method, customerId = '', unitId =
   return sale;
 }
 function oldSaleForm() {
-  if (!S.products.length) { toast('Add the item on the Stock page first, then enter the old sale.', 'alert'); return; }
   const y = addDays(today(), -1), lock = S.settings.lockDate;
   const d = modal({ title: 'Enter an old sale', wide: true, body: `<p class="muted">For sales that happened before today, or before iSell Books was used. The sale is saved with the date you pick, and the activity log notes who entered it and when.</p>
     <div class="grid g2" style="margin-top:12px">
       ${field('Date of the sale', inp('oDate', { type: 'date', value: y, attrs: `max="${today()}"${lock ? ` min="${addDays(lock, 1)}"` : ''}` }), lock ? 'Months up to ' + fmtDate(lock) + ' are closed.' : '')}
       ${field('Shop', sel('oBr', branchOpts(), (ME && ME.branch) || 'main'))}
-      ${field('Item sold', sel('oP', prodOpts()))}
+      ${field('Item sold', sel('oP', [...prodOpts(), ['__new', '+ Item not on the stock list']], S.products.length ? '' : '__new'))}
       ${field('How many', inp('oQ', { type: 'number', value: 1, attrs: 'min="1" step="1" inputmode="numeric"' }))}
       ${field('Amount the customer paid (total)', moneyIn('oAmt'))}
       ${field('Paid by', sel('oM', [...payOpts(), ['account', 'On account (they still owe)']], 'cash'))}
       ${field('Customer', sel('oC', custOpts()))}
       ${field('Note (optional)', inp('oN', { ph: 'e.g. from the old sales book, page 12' }))}
     </div>
+    <div class="grid g2" id="oNewW" style="margin-top:4px;display:none">${field('Name of the item', inp('oNn', { ph: 'e.g. Samsung A15 charger' }))}${field('Kind', sel('oNc', [...new Set(['Phones', 'Laptops', 'Tablets', 'Accessories', 'Chargers & cables', 'Repairs', ...S.products.filter(x => !x.used).map(x => x.cat)])].map(c => [c, c]), 'Accessories'))}${field('What one cost you (optional)', moneyIn('oNk'), 'Used to work out profit. Leave empty if you don’t know.')}</div>
     <div class="grid g2" style="margin-top:4px">${field('Stock', sel('oS', [['1', 'Take it out of stock in the system'], ['0', 'Sold before the stock was entered here']]))}<div id="oSerW"></div></div>
     <p class="hint" id="oSum" aria-live="polite" style="margin-top:6px"></p>`,
     foot: '<button class="btn" data-close>Cancel</button><button class="btn primary" id="go">Save old sale</button>' });
   const upd = () => {
+    const isNew = val(d, 'oP') === '__new'; $('#oNewW', d).style.display = isNew ? '' : 'none'; $('#oS', d).disabled = isNew; if (isNew) $('#oS', d).value = '0';
+    if (isNew) { const amt = num(val(d, 'oAmt')) || 0, qty = Math.max(1, Math.round(num(val(d, 'oQ')) || 1)), k = r2((num(val(d, 'oNk')) || 0) * qty), vat = vatPart(amt);
+      $('#oSerW', d).innerHTML = ''; $('#oSum', d).textContent = 'This item will be added to your item list with no stock. ' + (amt ? `VAT ${money(vat)}` + (k ? ` · profit about ${money(r2(amt - vat - k))}` : '') : 'Enter the amount to see VAT.'); return; }
     const p = product(val(d, 'oP')), br = val(d, 'oBr'), qty = Math.max(1, Math.round(num(val(d, 'oQ')) || 1)), amt = num(val(d, 'oAmt')) || 0, from = val(d, 'oS') === '1';
     const w = $('#oSerW', d), units = p && p.serial ? S.units.filter(u => u.pid === p.id && u.br === br && u.status === 'in') : [];
     w.innerHTML = p && p.serial && from ? field('Serial / IMEI sold', sel('oU', [['', units.length ? 'Pick the serial…' : 'None in stock at this shop'], ...units.map(u => [u.id, u.serial])])) : '';
     const inStock = p ? (p.serial ? units.length : qtyOn(p.id, br)) : 0;
     if (!p) { $('#oSum', d).textContent = ''; return; }
     const vat = p.noVat ? 0 : vatPart(amt), cost = p.serial && from ? 0 : r2((p.cost || 0) * qty);
-    $('#oSum', d).textContent = `${inStock} in stock at ${branch(br).name}. ` + (amt ? `${money(r2(amt / qty))} each · VAT ${money(vat)}` + (cost ? ` · cost ${money(cost)} · profit about ${money(r2(amt - vat - cost))}` : '') : 'Enter the amount to see VAT and profit.') + (from ? '' : ' The item won’t be taken out of stock.');
+    $('#oSum', d).textContent = `${inStock} in stock at ${branch(br).name}. ` + (amt ? `${money(r2(amt / qty))} each · VAT ${money(vat)}` + (cost ? ` · cost ${money(cost)} · profit about ${money(r2(amt - vat - cost))}` : '') : 'Enter the amount to see VAT and profit.') + (from ? (inStock < qty ? ' Not enough in stock, so it will be saved without taking stock out.' : '') : ' The item won’t be taken out of stock.');
   };
   d.querySelector('#oP').onchange = () => { const p = product(val(d, 'oP')), br = val(d, 'oBr'); if (p) { const have = p.serial ? S.units.some(u => u.pid === p.id && u.br === br && u.status === 'in') : qtyOn(p.id, br) >= 1; $('#oS', d).value = have ? '1' : '0'; if (!val(d, 'oAmt')) $('#oAmt', d).value = r2(p.price * (Math.round(num(val(d, 'oQ'))) || 1)); } upd(); };
-  ['oBr', 'oQ', 'oAmt', 'oS'].forEach(id => d.querySelector('#' + id).addEventListener('input', upd));
+  ['oBr', 'oQ', 'oAmt', 'oS', 'oNk'].forEach(id => d.querySelector('#' + id).addEventListener('input', upd));
   d.querySelector('#oBr').onchange = upd; d.querySelector('#oS').onchange = upd;
   d.querySelector('#go').onclick = e => {
     if (!val(d, 'oDate')) return shake($('#oDate', d), 'Pick the date of the sale.');
     if (!val(d, 'oP')) return shake($('#oP', d), 'Pick the item that was sold.');
+    const isNew = val(d, 'oP') === '__new'; if (isNew && !val(d, 'oNn').trim()) return shake($('#oNn', d), 'Type the name of the item that was sold.');
     if (!(num(val(d, 'oAmt')) > 0)) return shake($('#oAmt', d), 'Enter the amount the customer paid.');
     attempt(e.currentTarget, () => {
-      const s = oldSale({ date: val(d, 'oDate'), br: val(d, 'oBr'), pid: val(d, 'oP'), qty: num(val(d, 'oQ')), amount: num(val(d, 'oAmt')), method: val(d, 'oM'), customerId: val(d, 'oC'), unitId: val(d, 'oU'), fromStock: val(d, 'oS') === '1', note: val(d, 'oN') });
+      const s = oldSale({ date: val(d, 'oDate'), br: val(d, 'oBr'), pid: val(d, 'oP'), qty: num(val(d, 'oQ')), amount: num(val(d, 'oAmt')), method: val(d, 'oM'), customerId: val(d, 'oC'), unitId: val(d, 'oU'), fromStock: val(d, 'oS') === '1', note: val(d, 'oN'), newItem: isNew ? { name: val(d, 'oNn'), cat: val(d, 'oNc'), cost: num(val(d, 'oNk')) } : null });
       if (!s) return; d.close(); toast(`Saved ${s.no}, dated ${fmtDate(s.date)}`, 'receipt'); rerender();
     });
   };
+  upd();
 }
 /* Shop picker: show Today, Sales and Reports for one shop or all of them. Kept per computer. */
 let SHOP = (() => { try { return localStorage.getItem('isell-books-shop') || ''; } catch { return ''; } })();
