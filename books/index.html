@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ubnz+Lr63jFW3VCl9jgrYccfzxCnqBJ6/ibSCvrzPwY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iEV9+oef1MOT7IGBUdMV3ZZxWdxHyV+4DHzRTvx2/oE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>iSell Books</title>
 <meta name="description" content="Sales, stock, serial numbers and the full books for every iSell shop, explained in plain words.">
@@ -777,7 +777,7 @@ async function pullChanges() {
 /* Document numbers come from the database in small blocks, so two tills never print the same number */
 function poolKey() { return 'isell-books-numbers-' + (ME ? ME.id : ''); }
 function savePool() { store.set(poolKey(), CLOUD.pool); }
-async function refill(kind, n = 3) {
+async function refill(kind, n = 10) {
   if (CLOUD.filling[kind]) return CLOUD.filling[kind];
   CLOUD.filling[kind] = rpc('books_take', { p_kind: kind, p_n: n }).then(start => { const p = CLOUD.pool[kind] || (CLOUD.pool[kind] = []); for (let i = 0; i < n; i++) p.push(+start + i); savePool(); }).catch(() => { }).finally(() => { CLOUD.filling[kind] = null; });
   return CLOUD.filling[kind];
@@ -785,8 +785,8 @@ async function refill(kind, n = 3) {
 async function fillPools() { const kept = store.get(poolKey()); CLOUD.pool = kept && typeof kept === 'object' ? kept : {}; await Promise.all(NO_KINDS.filter(k => !(CLOUD.pool[k] || []).length).map(k => refill(k))); }
 function nextNo(kind, prefix) {
   const p = CLOUD.pool[kind] || (CLOUD.pool[kind] = []); const n = p.shift(); savePool();
-  if (p.length < 2) refill(kind);
-  if (n == null) return prefix + '-' + (branch(ME && ME.branch).till || 'T') + '-' + Date.now().toString(36).toUpperCase();
+  if (p.length < 5) refill(kind);
+  if (n == null) { CLOUD.fb = (CLOUD.fb || 0) + 1; return prefix + "-" + (branch(ME && ME.branch).till || "T") + "-" + Date.now().toString(36).toUpperCase() + CLOUD.fb.toString(36).toUpperCase(); }
   return prefix + String(n).padStart(5, '0');
 }
 function verifyAudit() { return CLOUD.logOk && CLOUD.logOk.ok === false ? { ok: false, at: CLOUD.logOk.at || '?' } : { ok: true }; }
@@ -1294,7 +1294,8 @@ function tbl(head, rows, { foot = null, ids = null, empty = ['Nothing here yet',
   <tbody>${rows.map((r, i) => `<tr ${ids ? `class="click" tabindex="0" data-id="${esc(ids[i])}"` : ''}>${r.map((c, k) => `<td class="${head[k][1] || ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody>
   ${foot ? `<tfoot><tr>${foot.map((c, k) => `<td class="${head[k][1] || ''}">${c}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`;
 }
-function bindRows(root, fn) { root.addEventListener('click', e => { const tr = e.target.closest('tr.click'); if (tr && !e.target.closest('button,a,input,select')) fn(tr.dataset.id); }); root.addEventListener('keydown', e => { const tr = e.target.closest('tr.click'); if (tr && e.key === 'Enter') fn(tr.dataset.id); }); }
+/* Pages redraw into the same container, so the row handler is attached once and only swapped on later calls (otherwise one tap opened a receipt many times). */
+function bindRows(root, fn) { root._rowFn = fn; if (root._rowBound) return; root._rowBound = true; root.addEventListener('click', e => { const tr = e.target.closest('tr.click'); if (tr && root.contains(tr) && !e.target.closest('button,a,input,select')) root._rowFn(tr.dataset.id); }); root.addEventListener('keydown', e => { const tr = e.target.closest('tr.click'); if (tr && e.key === 'Enter') root._rowFn(tr.dataset.id); }); }
 const kpi = (k, v, d = '', tone = '', cls = 'span3') => `<div class="card kpi tilt rise ${cls}"><span class="k">${esc(k)}</span><span class="v num" data-pop="${esc(v)}">${esc(v)}</span><span class="d ${tone}">${d}</span></div>`;
 const moneyCell = v => `<span class="num">${money(v)}</span>`;
 const pageHead = (title, text, actions = '') => `<div class="head rise"><div><h1>${title}</h1>${text ? `<p>${text}</p>` : ''}</div><div class="row">${actions}</div></div>`;
@@ -1363,6 +1364,27 @@ function changePayForm(id) {
     <div style="margin-top:12px">${field('Paid by', sel('pm', PAY_METHODS.map(m => [m.id, m.label]), s.pays[0].method))}</div>`,
     foot: '<button class="btn" data-close>Cancel</button><button class="btn primary" id="go">Change payment</button>' });
   d.querySelector('#go').onclick = e => attempt(e.currentTarget, () => { changeSalePay(id, val(d, 'pm')); d.close(); toast(`${s.no} payment changed`); rerender(); });
+}
+/* Move several old sales from one date to another in one go (e.g. a day typed as the 5th that was really the 6th). */
+function bulkDateForm() {
+  const canMove = s => s.backdated && s.status !== 'refunded' && !(s.status === 'owing' && r2(s.owed) !== r2(s.total));
+  const lastDay = (S.sales.filter(canMove).map(s => s.date).sort().pop()) || today(), lock = S.settings.lockDate;
+  const d = modal({ title: 'Change dates of old sales', wide: true, body: `<p class="muted">Pick the date the sales are on now, tick the ones to move, then pick the right date. Each sale, its entry in the books and its stock movement move together, and the activity log keeps both dates.</p>
+    <div class="grid g2" style="margin-top:12px">${field('Sales now dated', inp('bdF', { type: 'date', value: lastDay, attrs: `max="${today()}"` }))}${field('Move them to', inp('bdT', { type: 'date', value: addDays(lastDay, 1) > today() ? lastDay : addDays(lastDay, 1), attrs: `max="${today()}"${lock ? ` min="${addDays(lock, 1)}"` : ''}` }))}</div>
+    <div id="bdL" style="margin-top:12px"></div>`,
+    foot: '<button class="btn" data-close>Cancel</button><button class="btn primary" id="go">Change dates</button>' });
+  const list = () => {
+    const from = val(d, 'bdF'), rows = S.sales.filter(s => s.date === from && canMove(s) && (!SHOP || s.br === SHOP));
+    $('#bdL', d).innerHTML = rows.length ? `<label class="row" style="gap:8px;margin-bottom:6px"><input type="checkbox" id="bdAll" checked> <b>All ${rows.length} old sales on ${fmtDate(from)}</b></label>` + rows.map(s => `<label class="row" style="gap:8px;padding:4px 0"><input type="checkbox" class="bdC" value="${s.id}" checked> <span class="num">${esc(s.no)}</span> · ${esc(s.lines.map(l => l.name).join(', '))} · ${money(s.total)}</label>`).join('')
+      : `<p class="muted">No old sales on ${fmtDate(from)} that can be moved.</p>`;
+    const all = $('#bdAll', d); if (all) all.onchange = () => d.querySelectorAll('.bdC').forEach(c => { c.checked = all.checked; });
+  };
+  d.querySelector('#bdF').addEventListener('change', list); d.querySelector('#bdF').addEventListener('input', list); list();
+  d.querySelector('#go').onclick = e => attempt(e.currentTarget, () => {
+    const ids = [...d.querySelectorAll('.bdC')].filter(c => c.checked).map(c => c.value), to = val(d, 'bdT');
+    if (!ids.length) throw new BooksError('Tick at least one sale.');
+    ids.forEach(id => changeSaleDate(id, to)); d.close(); toast(`${ids.length} sale${ids.length > 1 ? 's' : ''} moved to ${fmtDate(to)}`); rerender();
+  });
 }
 function changeDateForm(id) {
   const s = S.sales.find(x => x.id === id), lock = S.settings.lockDate;
@@ -1873,7 +1895,7 @@ PAGES.sales = {
   render(v) {
     const [from, to, label] = periodRange(SALES.p);
     if (SALES.sync !== SHOP) { SALES.br = SHOP; SALES.sync = SHOP; }
-    v.innerHTML = `${pageHead('Sales', 'Tap any sale to see the receipt, print it, take payment or refund it.', `<div class="row" style="gap:8px;flex-wrap:wrap">${MGR.includes(ME.role) ? `<button class="btn" id="oldS">${ic('calendar')}Old sale</button>` : ''}${can('till') ? `<button class="btn primary" data-go="till">${ic('plus')}New sale</button>` : ''}</div>`)}
+    v.innerHTML = `${pageHead('Sales', 'Tap any sale to see the receipt, print it, take payment or refund it.', `<div class="row" style="gap:8px;flex-wrap:wrap">${MGR.includes(ME.role) ? `<button class="btn" id="oldS">${ic('calendar')}Old sale</button><button class="btn" id="bulkD">${ic('calendar')}Change dates</button>` : ''}${can('till') ? `<button class="btn primary" data-go="till">${ic('plus')}New sale</button>` : ''}</div>`)}
     <div class="row rise" style="margin:18px 0;flex-wrap:wrap">${periodPicker('sP', SALES.p)}${sel('sBr', branchOpts(true), SALES.br, 'style="width:auto" aria-label="Shop"')}${seg('sOnly', [['', 'All'], ['owing', 'Owing'], ['refunded', 'Refunded']], SALES.only)}<div class="grow" style="min-width:200px">${searchBox('sQ', 'Receipt number, customer or serial', SALES.q)}</div>
     <button class="btn sm" id="sCsv">${ic('download')}CSV</button></div><div id="sBody"></div>`;
     const draw = () => {
@@ -1890,6 +1912,7 @@ PAGES.sales = {
     bindSeg(v, 'sP', p => { SALES.p = p; rerender(); }); bindSeg(v, 'sOnly', x => { SALES.only = x; draw(); });
     $('#sBr', v).onchange = e => { SALES.br = e.target.value; draw(); }; bindSearch(v, q => { SALES.q = q; draw(); }); bindRows(v, showSale); draw();
     const ob = $('#oldS', v); if (ob) ob.onclick = oldSaleForm;
+    const bd = $('#bulkD', v); if (bd) bd.onclick = bulkDateForm;
   },
 };
 /* customers */
@@ -2573,8 +2596,8 @@ function go(id, push = true) {
   CUR = id; if (push && location.hash !== '#' + id) history.pushState(null, '', '#' + id);
   $$('[data-go]').forEach(a => { if (a.dataset.go === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   movePill(); const p = PAGES[id]; $('#pTitle').textContent = p.title; $('#pSub').textContent = p.sub || ''; document.title = p.title + ' · iSell Books';
-  const v = $('#view'); const run = () => { v.innerHTML = ''; try { p.render(v); } catch (err) { console.error(err); v.innerHTML = `<section class="card rise"><h3>This page didn’t open</h3><p class="muted">Something went wrong while drawing ${esc(p.title)}. Your books are safe. Try another page, then come back.</p></section>`; } $$('.rise', v).forEach((el, i) => el.style.setProperty('--i', Math.min(i, 8))); bindTilt(v); popAll(v); window.scrollTo({ top: 0 }); };
-  if (document.startViewTransition && !reduced()) document.startViewTransition(run); else run();
+  const run = () => { const old = $('#view'), v = old.cloneNode(false); old.replaceWith(v); /* fresh container each draw, so click handlers from earlier draws don't pile up */ try { p.render(v); } catch (err) { console.error(err); v.innerHTML = `<section class="card rise"><h3>This page didn’t open</h3><p class="muted">Something went wrong while drawing ${esc(p.title)}. Your books are safe. Try another page, then come back.</p></section>`; } $$('.rise', v).forEach((el, i) => el.style.setProperty('--i', Math.min(i, 8))); bindTilt(v); popAll(v); window.scrollTo({ top: 0 }); };
+  if (document.startViewTransition && !reduced()) { const t = document.startViewTransition(run); t.ready.catch(() => { }); t.finished.catch(() => { }); } else run();
 }
 function palette() {
   const d = document.createElement('dialog'); d.className = 'palette'; d.setAttribute('closedby', 'any'); d.setAttribute('aria-label', 'Search everything');
