@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fmflZ0+gqE3QG24xXuUgV0IhawRG3bYdfFouRf+jT94='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8iStXgwrpwftm8TR5ATSWQXoOma2yfHD/qTcVrFfiOE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://asctcxkbhfigfdggksgi.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>iSell Books</title>
 <meta name="description" content="Sales, stock, serial numbers and the full books for every iSell shop, explained in plain words.">
@@ -178,7 +178,8 @@ hr{border:0;height:1px;background:var(--glass-line);margin:var(--s4) 0}
   .rail{display:none}
   .main{margin:0;padding:10px 12px calc(96px + env(safe-area-inset-bottom)) 12px}
   .topbar{top:8px;border-radius:20px;padding:8px 8px 8px 16px;gap:4px}
-  .topbar .where small,.topbar .kbd{display:none}
+  .topbar .where small,.topbar .kbd,.topbar .upl-l{display:none}
+  .topbar #shopSel{max-width:118px;padding-inline:10px!important}
   .topbar #me{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:36px}
   .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
   .bento .span3,.bento .span6{grid-column:span 12}.bento .span2{grid-column:span 6}
@@ -629,7 +630,7 @@ const SKEY = 'isell-books-session', MGR = ['owner', 'manager', 'accountant'];
 const CASHIER_COLS = ['sales', 'units', 'moves', 'customers', 'plans', 'repairs', 'cashups', 'audit', 'journal', 'products', 'agent'];
 const CASHIER_HIDDEN = ['staff', 'payruns', 'recurring', 'statements', 'closes', 'transfers', 'flags'];
 const NO_KINDS = ['sale', 'po', 'exp', 'je', 'job'];
-const CLOUD = { session: null, keep: true, sent: new Map(), ord: new Map(), pool: {}, filling: {}, busy: false, again: false, offline: false, err: '', since: '', logOk: { ok: true }, poll: 0, loaded: false };
+const CLOUD = { session: null, keep: true, sent: new Map(), ord: new Map(), pool: {}, filling: {}, busy: false, again: false, offline: false, err: '', since: '', logOk: { ok: true }, poll: 0, auto: 0, loaded: false, uploading: null, lastUpload: '' };
 class CloudError extends Error { constructor(m, status = 0, code = '') { super(m); this.status = status; this.code = code; } }
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k) ?? sessionStorage.getItem(k)); } catch { return null; } },
@@ -650,11 +651,18 @@ function keepSession(s, keep = CLOUD.keep) {
   store.del(SKEY); store.set(SKEY, { ...CLOUD.session, keep }, keep);
 }
 let refreshing = null;
+/* Another tab of iSell Books on this computer may have renewed the sign-in already; use its newer one instead of signing out */
+function adoptKeptSession() {
+  const k = store.get(SKEY), s = CLOUD.session;
+  if (!s || !k || !k.access_token || k.access_token === s.access_token || !(k.expires_at - 60 > nowS())) return false;
+  CLOUD.session = { access_token: k.access_token, refresh_token: k.refresh_token, expires_at: k.expires_at, email: k.email || s.email }; return true;
+}
 async function accessToken() {
   const s = CLOUD.session; if (!s) throw new CloudError('Signed out', 401);
   if (s.expires_at - 60 < nowS()) {
+    if (adoptKeptSession()) return CLOUD.session.access_token;
     refreshing = refreshing || authCall('token?grant_type=refresh_token', { refresh_token: s.refresh_token }).then(j => keepSession(j)).finally(() => { refreshing = null; });
-    try { await refreshing; } catch (e) { if (e.status === 400 || e.status === 401) { endSession('Your sign-in ended. Please sign in again.'); } throw e; }
+    try { await refreshing; } catch (e) { if (adoptKeptSession()) return CLOUD.session.access_token; if (e.status === 400 || e.status === 401) { endSession('Your sign-in ended. Please sign in again.'); } throw e; }
   }
   return CLOUD.session.access_token;
 }
@@ -716,7 +724,7 @@ function unsentCount() { if (!CLOUD.loaded || !ME) return 0; const { up, gone } 
 function syncUI() {
   const el = document.getElementById('sync'); if (!el) return;
   const n = CLOUD.busy ? 0 : unsentCount();
-  el.textContent = CLOUD.offline ? `Offline: ${n || 'some'} change${n === 1 ? '' : 's'} waiting. They send when the internet is back.` : CLOUD.busy ? 'Saving…' : CLOUD.err ? 'Last change was not saved: ' + CLOUD.err : 'Saved online · ' + (ME ? ROLES[ME.role].label + ': ' + ME.name : '');
+  el.textContent = CLOUD.offline ? `Offline: ${n || 'some'} change${n === 1 ? '' : 's'} waiting. They send when the internet is back.` : CLOUD.busy ? 'Saving…' : CLOUD.err ? 'Last change was not saved: ' + CLOUD.err : 'Saved online · ' + (ME ? ROLES[ME.role].label + ': ' + ME.name : '') + (CLOUD.lastUpload ? ' · Last upload ' + new Date(CLOUD.lastUpload).toTimeString().slice(0, 5) : '');
   el.dataset.state = CLOUD.offline || CLOUD.err ? 'bad' : CLOUD.busy ? 'busy' : 'ok';
 }
 /* Load every record this person may see, 1,000 rows at a time */
@@ -774,6 +782,46 @@ async function pullChanges() {
       if (!busy) go(CUR, false); }
   } catch (e) { if (e.code === 'offline') { CLOUD.offline = true; syncUI(); } }
 }
+/* Upload: send everything on this device that the database doesn't have yet, so everyone signed in sees it.
+   Runs from the Upload button (top bar and Settings › Upload) and by itself every 20 minutes while online.
+   It never overwrites what someone else saved: records already online are only sent if they were changed here. */
+const UPLOAD_EVERY = 20 * 60 * 1000;
+const pause = ms => new Promise(r => setTimeout(r, ms));
+async function waitForSave() { for (let i = 0; CLOUD.busy && i < 600; i++) await pause(100); }
+async function onlineKeys() {
+  const out = new Set(); for (let from = 0; ; from += 1000) {
+    const part = await api(`books_docs?select=col,id&order=col.asc,id.asc&offset=${from}&limit=1000`);
+    part.forEach(r => out.add(r.col + '/' + r.id)); if (part.length < 1000) break;
+  } return out;
+}
+function uploadAll(quiet = false) {
+  if (!ME || !CLOUD.loaded) return Promise.resolve({ ok: false, msg: 'Sign in first.' });
+  if (CLOUD.uploading) return CLOUD.uploading;
+  CLOUD.uploading = (async () => {
+    try {
+      if (navigator.onLine === false) throw new CloudError('No internet connection', 0, 'offline');
+      await accessToken();
+      await waitForSave(); const waiting = unsentCount();
+      CLOUD.err = ''; await pushChanges(); await waitForSave();
+      if (CLOUD.offline) throw new CloudError('No internet connection', 0, 'offline');
+      if (CLOUD.err) throw new CloudError(CLOUD.err);
+      const have = await onlineKeys(), cur = currentDocs();
+      const missing = [...cur].filter(([k]) => !have.has(k) && canWriteCol(k.startsWith('meta/') ? 'settings' : k.slice(0, k.indexOf('/'))));
+      for (let i = 0; i < missing.length; i += 200) { const part = missing.slice(i, i + 200); await api('books_docs?on_conflict=col,id', { method: 'POST', body: part.map(([k, v]) => rowOf(k, v)), headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } }); part.forEach(([k, v]) => CLOUD.sent.set(k, v)); }
+      await pullChanges();
+      CLOUD.lastUpload = new Date().toISOString(); store.set('isell-books-last-upload', CLOUD.lastUpload); CLOUD.offline = false; syncUI();
+      const n = waiting + missing.length;
+      return { ok: true, n, msg: n ? `Uploaded ${n} change${n === 1 ? '' : 's'}. Everyone signed in sees them within 15 seconds.` : 'Everything on this device is already online.' };
+    } catch (e) {
+      if (e.code === 'offline' || e.status === 0) { CLOUD.offline = true; syncUI(); return { ok: false, msg: 'No internet connection. Your entries are kept on this device and upload when the internet is back.' }; }
+      console.error(e); return { ok: false, msg: 'Upload did not finish: ' + e.message };
+    } finally { CLOUD.uploading = null; }
+  })().then(r => { if (!quiet || !r.ok) toast(r.msg, r.ok ? 'upload' : 'alert'); if (CUR === 'settings' && ST.tab === 'upload') { const b = $('#sB'); if (b && !document.querySelector('dialog[open]')) sUpload(b); } return r; });
+  return CLOUD.uploading;
+}
+function startAutoUpload() { clearInterval(CLOUD.auto); CLOUD.auto = setInterval(() => { if (navigator.onLine !== false) uploadAll(true); }, UPLOAD_EVERY); }
+function uploadBtn(btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); return uploadAll().finally(() => { btn.disabled = false; btn.removeAttribute('aria-busy'); }); }
+
 /* Document numbers come from the database in small blocks, so two tills never print the same number */
 function poolKey() { return 'isell-books-numbers-' + (ME ? ME.id : ''); }
 function savePool() { store.set(poolKey(), CLOUD.pool); }
@@ -791,7 +839,7 @@ function nextNo(kind, prefix) {
 }
 function verifyAudit() { return CLOUD.logOk && CLOUD.logOk.ok === false ? { ok: false, at: CLOUD.logOk.at || '?' } : { ok: true }; }
 function endSession(msg) {
-  const s = CLOUD.session; CLOUD.session = null; ME = null; CLOUD.loaded = false; clearInterval(CLOUD.poll); store.del(SKEY);
+  const s = CLOUD.session; CLOUD.session = null; ME = null; CLOUD.loaded = false; clearInterval(CLOUD.poll); clearInterval(CLOUD.auto); store.del(SKEY);
   if (s) fetch(SB_URL + '/auth/v1/logout', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + s.access_token } }).catch(() => { });
   renderLogin(msg);
 }
@@ -803,7 +851,9 @@ async function enterBooks() {
   await loadBooks(); await fillPools();
   audit('Signed in', ROLES[ME.role].label);
   clearInterval(CLOUD.poll); CLOUD.poll = setInterval(pullChanges, 15000);
+  CLOUD.lastUpload = store.get('isell-books-last-upload') || ''; startAutoUpload();
   start();
+  uploadAll(true);
 }
 
 /* Activity log: every entry carries the hash of the one before, so a quiet edit breaks the chain */
@@ -2434,9 +2484,9 @@ const ST = { tab: 'close' };
 PAGES.settings = {
   title: 'Settings', sub: 'Business details, users, month-end and backups', icon: 'gear',
   render(v) {
-    const tabs = [['close', 'Month-end close'], ['business', 'Business & tax'], ...(can('users') ? [['users', 'Staff']] : []), ['shops', 'Shops'], ['backup', 'Backup'], ['log', 'Activity log']];
+    const tabs = [['close', 'Month-end close'], ['business', 'Business & tax'], ...(can('users') ? [['users', 'Staff']] : []), ['shops', 'Shops'], ['upload', 'Upload'], ['backup', 'Backup'], ['log', 'Activity log']];
     v.innerHTML = `${pageHead('Settings', '')}<div class="rise" style="margin:14px 0 18px">${seg('sT', tabs, ST.tab)}</div><div id="sB"></div>`;
-    bindSeg(v, 'sT', t => { ST.tab = t; draw(); }); const draw = () => ({ close: sClose, business: sBiz, users: sUsers, shops: sShops, backup: sBackup, log: sLog })[ST.tab]($('#sB', v)); draw();
+    bindSeg(v, 'sT', t => { ST.tab = t; draw(); }); const draw = () => ({ close: sClose, business: sBiz, users: sUsers, shops: sShops, upload: sUpload, backup: sBackup, log: sLog })[ST.tab]($('#sB', v)); draw();
   },
 };
 function closeChecks(m) {
@@ -2495,6 +2545,18 @@ function staffForm(s, b) {
       if (!r || !r.ok) { btn.disabled = false; return shake($('#se', d), r && r.reason === 'self' ? 'You can’t remove your own owner access.' : 'No account uses that email yet. Ask them to tap “New staff? Create account” on the sign-in page first.'); }
       audit(s ? 'Staff changed' : 'Staff added', name + ' · ' + ROLES[val(d, 'sr')].label); d.close(); toast(s ? 'Saved' : name + ' can now sign in', 'users'); sUsers(b);
     } catch (x) { btn.disabled = false; toast(x.message, 'alert'); } };
+}
+function sUpload(b) {
+  const n = unsentCount(), last = CLOUD.lastUpload ? new Date(CLOUD.lastUpload) : null;
+  const when = last ? (last.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10) ? 'today at ' : fmtShort(last.toISOString().slice(0, 10)) + ' at ') + last.toTimeString().slice(0, 5) : 'not yet on this device';
+  b.innerHTML = `<div class="bento"><section class="card span6 rise"><h3>Upload to iSell online</h3><p class="muted" style="margin:6px 0 12px">Sends everything entered on this device to iSell’s online books, so everyone signed in with an iSell account sees it. Nothing someone else saved is overwritten.</p>
+    <p style="margin-bottom:6px">${n ? chip(n + ' change' + (n === 1 ? '' : 's') + ' waiting', 'warn') : chip('Nothing waiting', 'good')}</p>
+    <p class="muted" style="margin-bottom:12px">Last upload: <b>${esc(when)}</b>. It also uploads by itself every 20 minutes while this device is online.</p>
+    <button class="btn primary" id="upN">${ic('upload')}Upload now</button></section>
+    <section class="card span6 rise"><h3>Who sees the books</h3><p class="muted" style="margin:6px 0 12px">Only people on the staff list can open the books. Each person needs their own account: they tap “New staff? Create account” on the sign-in page, then the owner adds the same email in Settings › Staff. Someone not on the list sees “not on the staff list yet” instead of the books.</p>
+    ${can('users') ? `<button class="btn" id="toStaff">${ic('users')}Open the staff list</button>` : ''}</section></div>`;
+  $('#upN', b).onclick = e => uploadBtn(e.currentTarget);
+  const ts = $('#toStaff', b); if (ts) ts.onclick = () => { ST.tab = 'users'; go('settings', false); };
 }
 function sBackup(b) {
   b.innerHTML = `<div class="bento"><section class="card span6 rise"><h3>Download a backup</h3><p class="muted" style="margin:6px 0 12px">One file with every sale, bill and setting. Keep it somewhere safe, like a USB stick or Google Drive.</p><button class="btn primary" id="dl">${ic('download')}Download backup</button></section>
@@ -2599,6 +2661,7 @@ function shell() {
   <main class="main"><header class="topbar glass"><button class="btn icon ghost" id="openDrawer" aria-label="Open menu" style="display:none">${ic('menu')}</button>
     <div class="where"><b id="pTitle"></b><small id="pSub"></small></div>
     ${MGR.includes(ME.role) ? sel('shopSel', [['', 'All shops'], ...liveBranches().map(b => [b.id, b.name])], SHOP, 'aria-label="Show figures for" style="width:auto;min-height:40px;padding:6px 12px"') : ''}
+    <button class="btn ghost sm" id="upl" aria-label="Upload" title="Send everything entered on this device online, so everyone signed in sees it">${ic('upload')}<span class="upl-l">Upload</span></button>
     <button class="btn ghost sm" id="openPal" aria-label="Search everything">${ic('search')}<span class="kbd">Ctrl K</span></button>
     <button class="btn icon ghost" id="theme" aria-label="Switch light or dark">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
     <button class="btn ghost sm" id="me" aria-haspopup="menu">${esc(ME.name)}</button></header>
@@ -2614,7 +2677,7 @@ function shell() {
   dr.addEventListener('click', e => { if (e.target === dr) dr.close(); if (e.target.closest('[data-go]')) dr.close(); });
   $('#theme').onclick = e => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); const b = e.currentTarget; b.innerHTML = ic(t === 'dark' ? 'sun' : 'moon'); b.firstElementChild.animate([{ transform: 'scale(.6) rotate(-40deg)', filter: 'blur(3px)', opacity: 0 }, { transform: 'none', filter: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' }); };
   $('#me').onclick = e => popMenu(e.currentTarget, [{ label: ROLES[ME.role].label + ': ' + ME.name, icon: 'users', run() { } }, ...(INSTALL ? [{ label: 'Install as an app on this computer', icon: 'download', run() { const ev = INSTALL; INSTALL = null; ev.prompt(); ev.userChoice.then(c => { if (c.outcome === 'accepted') toast('Installed. Open iSell Books from the Start menu or desktop.', 'download'); }).catch(() => { }); } }] : []), { label: 'Sign out', icon: 'logout', run() { audit('Signed out'); pushChanges().finally(() => endSession()); } }]);
-  $('#openPal').onclick = palette;
+  $('#openPal').onclick = palette; $('#upl').onclick = e => uploadBtn(e.currentTarget);
   { const ss = $('#shopSel'); if (ss) ss.onchange = e => { setShop(e.target.value); rerender(); toast('Showing ' + shopName()); }; }
   bindParallax();
 }
@@ -2658,7 +2721,7 @@ function boot() {
   addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && ME) { e.preventDefault(); palette(); } });
   addEventListener('resize', debounce(movePill, 100));
   addEventListener('beforeunload', e => { if (ME && (CLOUD.busy || unsentCount())) { e.preventDefault(); e.returnValue = ''; } });
-  addEventListener('online', () => { if (ME) { pushChanges(); pullChanges(); } });
+  addEventListener('online', () => { if (ME) uploadAll(true); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pullChanges(); });
   S = blankBooks();
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; });
