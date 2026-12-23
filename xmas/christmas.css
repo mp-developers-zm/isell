@@ -16,7 +16,7 @@
 
 /* ---------- Santa hat on a word (placed by christmas.js over the first letter) ---------- */
 .xm-whost{position:relative}
-.xm-what{position:absolute;pointer-events:none;z-index:3;height:auto;filter:drop-shadow(0 4px 5px rgba(40,10,60,.25));
+.xm-what{position:absolute;max-width:none;pointer-events:none;z-index:3;height:auto;filter:drop-shadow(0 4px 5px rgba(40,10,60,.25));
   transform:rotate(-14deg);transform-origin:40% 85%;animation:xmWordHat 1s cubic-bezier(.34,1.56,.64,1) .5s both}
 @keyframes xmWordHat{from{opacity:0;transform:translateY(-40%) rotate(-30deg) scale(.7)}}
 
@@ -32,7 +32,7 @@ body.home-top .xm-cap{opacity:0}
 .xm-hang.l{left:clamp(140px,22vw,320px)}
 .xm-orn{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:xmSwing 4.8s ease-in-out infinite}
 .xm-orn i{display:block;width:1.5px;background:linear-gradient(#e9c46a,#b8862e);border-radius:1px}
-.xm-orn img{display:block;height:auto;filter:drop-shadow(0 6px 6px rgba(40,10,60,.22))}
+.xm-orn img{display:block;height:auto;max-width:none;filter:drop-shadow(0 6px 6px rgba(40,10,60,.22))}
 .xm-orn.bells{pointer-events:auto;cursor:pointer;background:none;border:0;padding:0}
 .xm-orn.bells:focus-visible{outline:2px solid #7D4BDB;outline-offset:4px;border-radius:8px}
 .xm-orn.bells.ring{animation:xmRing .9s ease-in-out}
@@ -46,7 +46,7 @@ body.home-top .xm-cap{opacity:0}
   background:linear-gradient(135deg,#C8102E 0%,#9E0B22 55%,#7A081A 100%);
   box-shadow:0 0 0 2px rgba(255,255,255,.85),0 14px 30px -10px rgba(122,8,26,.65),inset 0 1px 0 rgba(255,255,255,.35);
   transform:translateY(0);opacity:1;transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .3s}
-.xm-pill img{width:40px;height:40px;object-fit:contain;margin-top:-6px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.xm-pill img{max-width:none;width:40px;height:40px;object-fit:contain;margin-top:-6px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
 .xm-pill b{font-variant-numeric:tabular-nums;font-weight:700}
 .xm-pill small{display:block;font-size:11px;font-weight:500;opacity:.85;letter-spacing:.04em;text-transform:uppercase;line-height:1.1}
 .xm-pill span{display:flex;flex-direction:column;line-height:1.15;text-align:left}
@@ -78,7 +78,7 @@ dialog.xm-pop[open]::backdrop{animation:xmFade .4s ease both}
   background:url(pine.webp) center top/auto 78px repeat-x;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
 .xm-baub{position:absolute;top:22px;z-index:3;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:xmSwing 5.5s ease-in-out infinite;pointer-events:none}
 .xm-baub i{width:1.5px;background:linear-gradient(#f3d27a,#b8862e)}
-.xm-baub img{display:block;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
+.xm-baub img{display:block;max-width:none;height:auto;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
 .xm-x{position:absolute;right:14px;top:14px;z-index:5;width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;
   background:rgba(255,255,255,.16);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s,transform .2s}
 .xm-x:hover{background:rgba(255,255,255,.28);transform:rotate(90deg)}
