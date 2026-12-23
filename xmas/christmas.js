@@ -38,8 +38,13 @@ const fmt = n => 'K' + n.toLocaleString('en-US');
 /* ---------------- snow ---------------- */
 function makeFlakeSprite(size, blur){
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
-  const r = size / 2, grd = g.createRadialGradient(r, r, 0, r, r, r);
-  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(blur, 'rgba(255,255,255,.9)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  const r = size / 2;
+  // a faint violet shadow under each flake, so white snow still reads on the site's pale background
+  const sh = g.createRadialGradient(r, r + size * .04, 0, r, r + size * .04, r);
+  sh.addColorStop(0, 'rgba(70,45,140,.30)'); sh.addColorStop(.55, 'rgba(70,45,140,.12)'); sh.addColorStop(1, 'rgba(70,45,140,0)');
+  g.fillStyle = sh; g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2); g.fill();
+  const grd = g.createRadialGradient(r, r, 0, r, r, r * .78);
+  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(blur, 'rgba(255,255,255,.95)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grd; g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2); g.fill(); return c;
 }
 function snow(canvas, opts = {}){
@@ -62,7 +67,7 @@ function snow(canvas, opts = {}){
     const z = Math.random() ** 1.6;                         // most flakes far away, a few close
     const big = z > .93 && Math.random() < .5;
     return { x:Math.random() * W, y:any ? Math.random() * H : -20 - Math.random() * 40, z,
-      r:big ? 7 + z * 7 : .7 + z * 3.4, vy:.25 + z * 1.15 + Math.random() * .25, ph:Math.random() * 6.28, sw:.4 + Math.random() * 1.1,
+      r:big ? 7 + z * 7 : 1.1 + z * 3.8, vy:.25 + z * 1.15 + Math.random() * .25, ph:Math.random() * 6.28, sw:.4 + Math.random() * 1.1,
       rot:Math.random() * 6.28, vr:(Math.random() - .5) * .02, big, a:.35 + z * .6 };
   }
   function frame(t){
