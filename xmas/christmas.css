@@ -38,7 +38,7 @@ body.home-top .xm-cap{opacity:0}
 .xm-orn.bells.ring{animation:xmRing .9s ease-in-out}
 @keyframes xmSwing{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
 @keyframes xmRing{15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-7deg)}75%{transform:rotate(4deg)}}
-@media (max-width:640px){.xm-hang.l{display:none}.xm-hang.r{right:64px}}
+@media (max-width:640px){.xm-hang.l{display:none}.xm-hang.r{right:70px}.xm-orn.bells img{width:42px!important}}
 
 /* ---------- countdown pill (opens the pop-up) ---------- */
 .xm-pill{position:fixed;z-index:79;left:20px;bottom:20px;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 8px;border:0;border-radius:999px;cursor:pointer;
@@ -57,7 +57,8 @@ body.home-top .xm-cap{opacity:0}
 @keyframes xmShine{0%,70%{background-position:-200% 0}100%{background-position:200% 0}}
 body:has(.consent.on) .xm-pill,body.lock .xm-pill,body:has(dialog.xm-pop[open]) .xm-pill{opacity:0;pointer-events:none;transform:translateY(20px)}
 body:has(.cg-tray.on) .xm-pill{bottom:96px}
-@media (max-width:640px){.xm-pill{left:12px;bottom:14px;height:46px;font-size:13px;padding-right:14px}.xm-pill img{width:34px;height:34px}}
+@media (max-width:1080px){.xm-pill{left:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}body:has(.cg-tray.on) .xm-pill{bottom:calc(164px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:640px){.xm-pill{height:46px;font-size:13px;padding-right:14px}.xm-pill img{width:34px;height:34px}}
 
 /* ---------- the pop-up ---------- */
 dialog.xm-pop{width:min(760px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:0;border:0;border-radius:30px;overflow:hidden auto;
