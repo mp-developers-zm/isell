@@ -2,7 +2,7 @@
    - Pages: try the network first (3.5 s), fall back to the saved copy when the connection is bad.
    - Pictures, fonts: use the saved copy, refresh it quietly in the background.
    - Database (Supabase), analytics and staff pages are never saved here. */
-const VER = 'isell-v2';
+const VER = 'isell-v3';
 const SHELL = ['./', 'index.html', 'img/hero-silk.webp'];
 const NEVER = /\/(admin|accessories)\.html/;
 
@@ -20,10 +20,12 @@ function timeout(ms) { return new Promise((_, no) => setTimeout(() => no(new Err
 
 async function pageFirst(req) {
   const c = await caches.open(VER);
-  try {
-    const res = await Promise.race([fetch(req), timeout(3500)]);
-    if (res && res.ok) c.put('index.html', res.clone());
+  const net = fetch(req, { cache: 'no-store' }).then(res => {
+    if (res && res.ok) c.put('index.html', res.clone());   // keep the saved copy fresh even when the network was slow
     return res;
+  });
+  try {
+    return await Promise.race([net, timeout(8000)]);
   } catch (err) {
     return (await c.match('index.html')) || (await c.match('./')) || Response.error();
   }
