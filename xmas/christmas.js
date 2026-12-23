@@ -59,7 +59,7 @@ function snow(canvas, opts = {}){
     W = Math.max(1, b.width); H = Math.max(1, b.height);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const lite = root.classList.contains('phone') || root.classList.contains('lite') || innerWidth < 640;
-    const want = Math.round(Math.min(opts.max || 170, Math.max(28, W * H / (lite ? 15000 : 9500))));
+    const want = Math.round(Math.min(opts.max || 220, Math.max(36, W * H / (lite ? 11000 : 7000))));
     while (flakes.length < want) flakes.push(spawn(true));
     flakes.length = want;
   }
