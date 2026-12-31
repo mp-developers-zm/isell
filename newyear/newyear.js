@@ -130,14 +130,14 @@ function fireworks(canvas, opts){
       }
       wait = rnd(260, 620) * (lite() ? 1.5 : 1);
     } else if (mode === 'sky'){                                     // the pop-up's steady night sky
-      const x = rnd(W * .15, W * .85), y = rnd(H * .08, H * .32);
-      if (Math.random() < .55) rocket(x, y, null, rnd(.55, .8)); else burst(x, y, null, rnd(.5, .75));
+      const x = rnd(W * .12, W * .88), y = rnd(H * .06, H * .24);
+      if (Math.random() < .55) rocket(x, y, null, rnd(.36, .52)); else burst(x, y, null, rnd(.32, .48));
       wait = rnd(900, 1800);
     } else {                                                        // calm: a gentle burst now and then over the page
       const x = rnd(W * .08, W * .92), y = rnd(H * .1, H * .34);
-      burst(x, y, null, rnd(.32, .46) * (W < 640 ? 1.3 : 1));
+      burst(x, y, null, rnd(.4, .55) * (W < 640 ? 1.3 : 1));
       if (Math.random() < .3) setTimeout(() => running && burst(x + rnd(-120, 120), y + rnd(-30, 50), null, rnd(.26, .36)), 380);
-      wait = (isNew() ? rnd(9000, 15000) : rnd(6500, 10500)) * (lite() ? 1.4 : 1);
+      wait = (isNew() ? rnd(8000, 13000) : rnd(4200, 7500)) * (lite() ? 1.4 : 1);
     }
     timer = setTimeout(schedule, wait);
   }
@@ -225,7 +225,7 @@ let page = null;
 function startPage(){
   if (RM.matches || page) return;
   const c = el('canvas', 'ny-fw'); c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
-  page = fireworks(c, { mode:'calm', delay:2400 }); if (page) page.canvas = c;
+  page = fireworks(c, { mode:'calm', delay:1800 }); if (page) page.canvas = c;
 }
 function stopPage(){ if (page){ page.stop(); page.canvas.remove(); page = null; } }
 RM.addEventListener && RM.addEventListener('change', () => RM.matches ? stopPage() : startPage());
