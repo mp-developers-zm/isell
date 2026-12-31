@@ -358,7 +358,6 @@ function openPop(){
   if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   if (!RM.matches){
     sky = fireworks($('.ny-sky', dlg), { dark:true, host:$('.ny-in', dlg), mode:'sky', delay:500 });
-    if (sky && isNew()) setTimeout(() => sky && sky.burst(sky.W / 2, sky.H * .2, 'text', .55), 700);
   }
   $('.ny-x', dlg).focus({ preventScroll:true });
 }
@@ -388,7 +387,7 @@ function midnight(){
   if (dlg){
     dlg.classList.add('is-new', 'ny-turn');
     if (!dlg.open && !busy()) openPop();
-    if (sky){ sky.setMode('show'); sky.burst(sky.W / 2, sky.H * .22, 'text', .55); sky.confetti(90); setTimeout(() => sky && sky.setMode('sky'), 30000); }
+    if (sky){ sky.setMode('show'); sky.confetti(90); setTimeout(() => sky && sky.setMode('sky'), 30000); }
   } else if (!busy()){ openPop(); if (dlg) dlg.classList.add('ny-turn'); if (sky){ sky.setMode('show'); sky.confetti(90); setTimeout(() => sky && sky.setMode('sky'), 30000); } }
   if (page){
     page.setMode('show'); page.confetti(160);
